@@ -413,3 +413,9 @@ Pacote de planejamento preparado com auxílio do ChatGPT para orientar o desenvo
 - **Escopo:** menus de seleção, campos de data, confirmações, avisos e importação de backup. As confirmações já usavam Radix; a nova apresentação não remove nenhuma proteção contra exclusão ou substituição acidental.
 - **Alterações:** menus Radix estilizados, seletor de datas com setas e digitação DD/MM/AAAA, status dispensável para backup, e área de arrastar e soltar com validação de tamanho e confirmação antes de aplicar. O seletor seguro de arquivos do navegador continua disponível ao tocar em importar.
 - **Verificação:** lint, TypeScript, 75 testes, build de produção e fluxos no Chrome a 1440 px (claro) e 393 px (escuro). Confirmados filtros, seleção dentro de formulário, data por teclado/toque, cancelamento de exclusão, rejeição de backup inválido e confirmação/dismiss do backup válido. Sem implantação nesta etapa.
+
+### Movimento e transições de página
+
+- As rotas ganharam uma entrada breve de conteúdo; cabeçalho, navegação e estado do aplicativo permanecem montados. O template de rota usa CSS, sem nova biblioteca. Menus, diálogos e navegação móvel têm entrada e saída; botões, aba selecionada e barras do painel têm movimento curto e contextual.
+- A animação não bloqueia navegação, não desloca o layout e é omitida quando a preferência do sistema é reduzir movimento. A chegada de foco não é escondida pela transição.
+- Verificados lint, TypeScript, 75 testes e build. O Chrome confirmou navegação real entre rotas sem remontar o cabeçalho, entrada/saída de menus e confirmações, navegação móvel a 393 px e ausência das animações com movimento reduzido. Sem implantação nesta etapa.

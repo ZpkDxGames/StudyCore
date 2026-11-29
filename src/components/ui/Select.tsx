@@ -24,7 +24,7 @@ export function Select({ id, value, onValueChange, children, hasError, className
         <Primitive.Icon><ChevronDown className="size-4 shrink-0" aria-hidden="true" /></Primitive.Icon>
       </Primitive.Trigger>
       <Primitive.Portal>
-        <Primitive.Content position="popper" align="start" sideOffset={6} collisionPadding={12} className="study-select-menu study-enter z-[70]">
+        <Primitive.Content position="popper" align="start" sideOffset={6} collisionPadding={12} className="study-select-menu study-menu-motion z-[70]">
           <Primitive.ScrollUpButton className="grid h-6 place-items-center"><ChevronUp className="size-4" aria-hidden="true" /></Primitive.ScrollUpButton>
           <Primitive.Viewport className="p-1.5">{children}</Primitive.Viewport>
           <Primitive.ScrollDownButton className="grid h-6 place-items-center"><ChevronDown className="size-4" aria-hidden="true" /></Primitive.ScrollDownButton>
@@ -38,7 +38,7 @@ export function SelectOption({ value, children }: { value: string; children: Rea
   return (
     <Primitive.Item value={value} data-option-value={value}
       className="study-select-option relative flex min-h-10 select-none items-center gap-2 rounded-lg py-2 pr-2 pl-9 text-sm outline-none">
-      <Primitive.ItemIndicator className="absolute left-2.5"><Check className="size-4" aria-hidden="true" /></Primitive.ItemIndicator>
+      <Primitive.ItemIndicator className="study-option-icon absolute left-2.5"><Check className="size-4" aria-hidden="true" /></Primitive.ItemIndicator>
       <Primitive.ItemText>{children}</Primitive.ItemText>
     </Primitive.Item>
   );

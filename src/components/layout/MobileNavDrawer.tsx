@@ -19,11 +19,11 @@ export function MobileNavDrawer({ open, onOpenChange }: MobileNavDrawerProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] lg:hidden" />
+        <Dialog.Overlay className="study-overlay fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] lg:hidden" />
         <Dialog.Content
           id="mobile-nav-drawer"
           onCloseAutoFocus={handleCloseAutoFocus}
-          className="fixed inset-y-0 left-0 z-50 flex w-[280px] max-w-[85vw] flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] text-[var(--text-primary)] shadow-[var(--shadow-modal)] focus:outline-none lg:hidden"
+          className="study-drawer fixed inset-y-0 left-0 z-50 flex w-[280px] max-w-[85vw] flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] text-[var(--text-primary)] shadow-[var(--shadow-modal)] focus:outline-none lg:hidden"
         >
           <div className="flex h-[52px] items-center justify-between border-b border-[var(--border-subtle)] px-4">
             <Dialog.Title className="flex items-center">

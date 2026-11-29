@@ -81,7 +81,7 @@ export function CommandPalette({ disabled }: { disabled: boolean }) {
               returnFocus.current.focus();
             }
           }}
-          className="study-enter fixed inset-x-3 top-[max(1rem,9vh)] z-50 mx-auto flex max-h-[80dvh] max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] shadow-[var(--shadow-modal)]"
+          className="study-modal-motion fixed inset-x-3 top-[max(1rem,9vh)] z-50 mx-auto flex max-h-[80dvh] max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] shadow-[var(--shadow-modal)]"
         >
           <Dialog.Title className="sr-only">Busca rápida</Dialog.Title>
           <Dialog.Description className="sr-only">Encontre uma página do StudyCore. Use as setas e pressione Enter para abrir.</Dialog.Description>

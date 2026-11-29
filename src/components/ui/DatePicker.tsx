@@ -79,7 +79,7 @@ export function DatePicker({ id, value, onValueChange, required, hasError, "aria
         <div className="mt-3 grid grid-cols-7 gap-1 text-center text-xs font-medium text-[var(--text-secondary)]" aria-hidden="true">
           {["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((name) => <span key={name}>{name}</span>)}
         </div>
-        <div ref={grid} role="group" aria-label={monthLabel} className="mt-1 grid grid-cols-7 gap-1">
+        <div key={monthLabel} ref={grid} role="group" aria-label={monthLabel} className="study-enter mt-1 grid grid-cols-7 gap-1">
           {Array.from({ length: start }, (_, i) => <span key={"empty-" + i} aria-hidden="true" />)}
           {Array.from({ length: getDaysInMonth(year, month) }, (_, i) => {
             const date = formatLocalDateParts({ year, month, day: i + 1 });
