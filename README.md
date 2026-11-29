@@ -2,7 +2,7 @@
 
 Aplicação web *local-first* para organização acadêmica individual de estudantes universitários, centralizando disciplinas, atividades, avaliações, calendário mensal, sessões de estudo e indicadores de desempenho com privacidade local no navegador.
 
-> **Versão candidata local:** `1.1.0` em `release/1.1.0`, para revisão antes da publicação. A [versão acadêmica 1.0.0](https://github.com/ZpkDxGames/StudyCore/tree/4804a34091f07a36d20238c283487a3b2344f5c0) permanece como referência estável. Veja o [relatório de revisão da interface](docs/UI_REVAMP_REPORT.md).
+> **StudyCore 2.0.0 — Caderno de Semestre.** Agenda acionável, busca rápida e histórico de estudos, mantendo os dados no navegador. Veja [notas e evidências da versão 2.0](docs/RELEASE_2_0.md). A [versão acadêmica 1.0.0](https://github.com/ZpkDxGames/StudyCore/tree/4804a34091f07a36d20238c283487a3b2344f5c0) permanece como referência histórica.
 
 ---
 
@@ -34,18 +34,24 @@ O StudyCore atende dois objetivos complementares:
 
 ## Principais funcionalidades
 
-- **Dashboard (`/` — R01):** resumo em tempo real de disciplinas ativas, atividades pendentes com destaque para atrasos, próximas entregas com conclusão rápida, média aritmética das disciplinas ativas com notas lançadas (`—` quando não houver notas) e total semanal de estudos (Seg–Dom). Inclui estado inicial vazio e carregamento opcional (opt-in) de dados demonstrativos fictícios.
+- **Dashboard (`/` — R01):** resumo em tempo real de disciplinas ativas, atividades pendentes com destaque para atrasos, agenda de sete dias com conclusão rápida, opção de desfazer e links diretos para o calendário, média aritmética das disciplinas ativas com notas lançadas (`—` quando não houver notas) e total semanal de estudos (Seg–Dom). Inclui estado inicial vazio e carregamento opcional (opt-in) de dados demonstrativos fictícios.
 - **Disciplinas (`/disciplinas` — R02):** cadastro, edição, arquivamento, restauração e exclusão. Bloqueia exclusões com registros dependentes (exibindo as contagens vinculadas e oferecendo arquivamento para preservar histórico) e exige confirmação explícita quando a disciplina está vazia.
 - **Atividades (`/atividades` — R03):** CRUD completo com prazo local (`YYYY-MM-DD`), prioridade (`Baixa`, `Média`, `Alta`), status (`Pendente` / `Concluída`), filtros por disciplina e situação (`Atrasadas`), destacando entregas pendentes vencidas antes da data local atual.
 - **Avaliações (`/avaliacoes` — R04):** CRUD com nota opcional (`0,00` a `10,00`) e peso positivo (`> 0`). Nota `0,00` reduz a média normalmente; avaliações ainda sem nota aparecem como `Sem nota (—)` e não entram no denominador da média ponderada. Precisão numérica preservada integralmente até a exibição em formato `pt-BR`.
 - **Calendário (`/calendario` — R05):** grade mensal (Seg–Dom) com navegação entre meses e anos, suporte validado a anos bissextos (`29/02`), datas locais imunes a deslocamento de fuso horário e painel lateral com detalhes dos compromissos e selo para disciplinas arquivadas.
-- **Estudos (`/estudos` — R06):** registro, edição e exclusão de sessões manuais (`1` a `1440` minutos inteiros), indicador semanal (Seg–Dom), total acumulado e distribuição percentual por disciplina.
+- **Estudos (`/estudos` — R06):** registro, edição e exclusão de sessões manuais (`1` a `1440` minutos inteiros), indicador semanal (Seg–Dom), total acumulado, distribuição percentual por disciplina e mapa de minutos reais das últimas oito semanas.
 - **Desempenho (`/desempenho` — R07):** gráficos de barras Recharts (médias por disciplina ativa e minutos estudados por dia da semana) acompanhados de tabelas HTML acessíveis equivalentes, sem dados inventados e com histórico separado para disciplinas arquivadas.
 - **Configurações (`/configuracoes` — R08/R09):** alternância entre temas `Claro`, `Escuro` e `Sistema`, exportação e importação validada em JSON, diagnóstico de `studycore:v1`, carregamento explícito de demonstração fictícia (preservando preferência de tema) e limpeza total mediante confirmação.
+
+- **Busca rápida:** ícone da lupa ou `⌘K` / `Ctrl+K` em todas as rotas. Busque páginas por nome ou termos como “notas”, “agenda” e “sessões”; use as setas e Enter.
 
 ---
 
 ## Capturas reais da aplicação
+
+![Dashboard da versão 2.0 em tema claro com dados fictícios](docs/evidence/ui-2.0/dashboard-light-1440.png)
+
+As outras [capturas da versão 2.0](docs/RELEASE_2_0.md#evidências-visuais) mostram o mapa de estudos no celular e a busca no tema escuro.
 
 As capturas históricas da versão 1.0.0 abaixo foram obtidas diretamente da aplicação em execução local (sem dados pessoais reais). O conjunto completo de 20 capturas das Fases 3, 4 e 5 encontra-se em [docs/evidence/screenshots/](docs/evidence/screenshots).
 

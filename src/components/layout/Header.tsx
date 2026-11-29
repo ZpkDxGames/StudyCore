@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { BrandMark, SegmentedControl, type SegmentedControlOption } from "@/components/ui";
 import { useStudyCore } from "@/state";
 import type { ThemePreference } from "@/types";
+import { CommandPalette } from "./CommandPalette";
 import { getNavItemByPathname } from "./navigation";
 
 export interface HeaderProps {
@@ -60,7 +61,8 @@ export function Header({ onOpenMobileNav, mobileNavOpen }: HeaderProps) {
         </h1>
       </div>
 
-      <div className="flex shrink-0 items-center">
+      <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
+        <CommandPalette disabled={mobileNavOpen} />
         <SegmentedControl
           ariaLabel="Selecionar tema da interface"
           value={currentTheme}

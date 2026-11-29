@@ -74,7 +74,7 @@ describe("Milestone 4 secondary modules (/estudos, /desempenho, /configuracoes)"
       btn.textContent?.includes("Registrar sessão"),
     );
     expect(headerRegisterBtn).toBeTruthy();
-    expect(container.querySelector('[role="status"]')?.textContent).toContain("Exibindo 4 de 4");
+    expect(container.querySelector('[aria-label="Histórico de sessões de estudo"] [role="status"]')?.textContent).toContain("Exibindo 4 de 4");
 
     await act(async () => {
       headerRegisterBtn?.click();
@@ -102,7 +102,7 @@ describe("Milestone 4 secondary modules (/estudos, /desempenho, /configuracoes)"
       submitBtn?.click();
     });
 
-    expect(container.querySelector('[role="status"]')?.textContent).toContain("Exibindo 5 de 5");
+    expect(container.querySelector('[aria-label="Histórico de sessões de estudo"] [role="status"]')?.textContent).toContain("Exibindo 5 de 5");
     expect(container.textContent).toContain("45 min");
 
     const deleteButtons = Array.from(
@@ -120,7 +120,7 @@ describe("Milestone 4 secondary modules (/estudos, /desempenho, /configuracoes)"
       confirmDelete?.click();
     });
 
-    expect(container.querySelector('[role="status"]')?.textContent).toContain("Exibindo 4 de 4");
+    expect(container.querySelector('[aria-label="Histórico de sessões de estudo"] [role="status"]')?.textContent).toContain("Exibindo 4 de 4");
   });
 
   it("distinguishes recorded zero (0,00) from ungraded subjects (—) and keeps semantic tables in PerformanceView", async () => {

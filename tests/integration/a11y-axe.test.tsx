@@ -22,6 +22,7 @@ import { STUDYCORE_STORAGE_KEY } from "@/types";
 let mockPathname = "/";
 
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
   usePathname: () => mockPathname,
 }));
 
@@ -205,18 +206,18 @@ describe("accessibility (axe-core & WCAG 2.1 contrast tokens)", () => {
       path.resolve(process.cwd(), "src/app/globals.css"),
       "utf8",
     );
-    expect(css).toContain("--bg-canvas: #fafafa");
+    expect(css).toContain("--bg-canvas: #f8f7f3");
     expect(css).toContain("--bg-canvas: #09090b");
 
     const pairs: readonly [string, string, string, number][] = [
       // Architectural Light palette
-      ["light primary text on canvas", "#09090b", "#fafafa", 4.5],
-      ["light primary text on surface", "#09090b", "#ffffff", 4.5],
-      ["light secondary text on surface", "#3f3f46", "#ffffff", 4.5],
-      ["light muted text on surface", "#52525b", "#ffffff", 4.5],
-      ["light muted text on canvas", "#52525b", "#fafafa", 4.5],
-      ["light muted text on sidebar", "#52525b", "#f4f4f5", 4.5],
-      ["light accent text on surface", "#4338ca", "#ffffff", 4.5],
+      ["light primary text on canvas", "#09090b", "#f8f7f3", 4.5],
+      ["light primary text on surface", "#09090b", "#fffefa", 4.5],
+      ["light secondary text on surface", "#3f3f46", "#fffefa", 4.5],
+      ["light muted text on surface", "#52525b", "#fffefa", 4.5],
+      ["light muted text on canvas", "#52525b", "#f8f7f3", 4.5],
+      ["light muted text on sidebar", "#52525b", "#f1efe9", 4.5],
+      ["light accent text on surface", "#4338ca", "#fffefa", 4.5],
       ["light accent soft text on soft bg", "#3730a3", "#eef2ff", 4.5],
       ["light white on accent primary", "#ffffff", "#4f46e5", 4.5],
       ["light white on danger solid", "#ffffff", "#dc2626", 4.5],

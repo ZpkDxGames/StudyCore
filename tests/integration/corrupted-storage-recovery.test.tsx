@@ -21,6 +21,7 @@ import { useState } from "react";
 let currentPathname = "/";
 
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
   usePathname: () => currentPathname,
 }));
 

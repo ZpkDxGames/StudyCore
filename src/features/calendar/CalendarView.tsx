@@ -1,6 +1,7 @@
 "use client";
 
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import {
   Badge,
@@ -17,23 +18,26 @@ import {
   formatGradePtBR,
   formatLocalDatePtBR,
   formatMonthYearPtBR,
+  formatStudyDurationPtBR,
   getTodayLocalDate,
   parseLocalDateParts,
   shiftYearMonth,
 } from "@/lib/domain";
 import { cn } from "@/lib/utils";
 import { useStudyCore } from "@/state";
+import type { LocalDateString } from "@/types";
 
-export function CalendarView() {
+export function CalendarView({ initialDate }: { initialDate?: LocalDateString } = {}) {
   const { state } = useStudyCore();
   const today = getTodayLocalDate();
   const todayParts = parseLocalDateParts(today);
+  const startParts = parseLocalDateParts(initialDate ?? today);
 
   const [cursor, setCursor] = useState<{ year: number; month: number }>({
-    year: todayParts.year,
-    month: todayParts.month,
+    year: startParts.year,
+    month: startParts.month,
   });
-  const [selectedDate, setSelectedDate] = useState(today);
+  const [selectedDate, setSelectedDate] = useState(initialDate ?? today);
 
   if (state.status === "loading") {
     return <LoadingSkeleton label="Carregando calendário..." />;
@@ -49,6 +53,10 @@ export function CalendarView() {
     cells.find((cell) => cell.date === selectedDate) ??
     cells.find((cell) => cell.isCurrentMonth) ??
     cells[0];
+  const loggedMinutes = state.envelope.studySessions.reduce(
+    (total, session) => session.date === selectedCell?.date ? total + session.durationMinutes : total,
+    0,
+  );
 
   const handleGoToToday = () => {
     setCursor({ year: todayParts.year, month: todayParts.month });
@@ -204,6 +212,15 @@ export function CalendarView() {
             action={<CalendarDays className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />}
           />
           <CardContent className="space-y-4 pt-4">
+            {loggedMinutes > 0 ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3 py-2.5">
+                <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+                  <Clock className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
+                  {formatStudyDurationPtBR(loggedMinutes)} de estudo registrado
+                </p>
+                <Link href="/estudos" className="rounded text-xs font-medium text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">Ver histórico</Link>
+              </div>
+            ) : null}
             {!selectedCell ||
             (selectedCell.assignments.length === 0 &&
               selectedCell.assessments.length === 0) ? (

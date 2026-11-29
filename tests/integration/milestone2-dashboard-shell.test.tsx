@@ -10,6 +10,7 @@ import { loadEnvelopeFromStorage, saveEnvelopeToStorage } from "@/lib/storage";
 import { StudyCoreProvider } from "@/state";
 
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
   usePathname: () => "/",
 }));
 

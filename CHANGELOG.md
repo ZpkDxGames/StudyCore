@@ -6,7 +6,16 @@ O formato é inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ---
 
-## [1.1.0] — Candidata local
+## [2.0.0] — Caderno de Semestre
+
+- Agenda móvel de sete dias com entregas e avaliações, atrasos fixados, atalho para o dia no Calendário e indicação de minutos estudados.
+- Conclusão de atividades com feedback contextual e ação de desfazer; confirmação de estudo com os minutos lançados e aviso separado se o navegador não gravar.
+- Busca rápida de páginas com atalhos de teclado, busca tolerante a acentos e foco restaurado ao fechar.
+- Mapa de oito semanas com minutos reais, navegação semanal e valores por dia sem depender da cor.
+- Papel quente, grafite e gradientes índigo pontuais; transições curtas, foco visível e suporte a movimento reduzido.
+- Sem novas dependências ou migração de dados. Backups e armazenamento `studycore:v1` permanecem compatíveis.
+
+## [1.1.0] — Graphite Precision
 
 - Nova identidade Graphite Precision, tipografia Geist local, navegação responsiva e painel semanal redesenhado.
 - Disciplinas, Atividades e Avaliações receberam hierarquia consistente, ações primárias mais visíveis e filtros com feedback. A grade mensal mostra contagens no mobile e prévias no desktop.

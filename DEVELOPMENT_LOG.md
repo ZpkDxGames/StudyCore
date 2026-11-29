@@ -378,3 +378,21 @@ Pacote de planejamento preparado com auxílio do ChatGPT para orientar o desenvo
 - **Verificação:** 69 testes em 19 arquivos, lint, typecheck e build aprovados. Foram verificadas 112 combinações de rota, largura e tema/estado, sem overflow da página. Confirmados gráficos, retorno de foco, cancelamento da limpeza e persistência depois da recarga. Evidência e limites em `docs/UI_REVAMP_REPORT.md`.
 - **Refinamento final:** a inspeção móvel de Desempenho mostrou rótulos cortados em 320 px; o MetricStrip passou a quebrar texto e dimensionar os valores no espaço disponível. A captura que revelou o corte foi preservada em `docs/evidence/ui-revamp/after/`.
 - **Status:** candidata local, aguardando revisão visual do operador. Sem commit, push, merge ou deploy.
+
+---
+
+### Protótipo Caderno de Semestre — Dashboard e Calendário
+- **Data e fuso:** 2026-11-29, horário de Brasília (UTC−03:00).
+- **Solicitação:** avançar autonomamente com o plano de refinamento, começando por Dashboard e Calendário. O trabalho ficou separado em `feature/caderno-de-semestre`, a partir do candidato de release `fd37de0`.
+- **Implementação:** a agenda de sete dias reúne entregas, avaliações e minutos registrados. Entregas atrasadas ficam fixadas e podem ser concluídas no painel. As setas movem o foco pela agenda, e o link para o Calendário abre o mês e o dia escolhidos, inclusive na virada do mês. A UI não acrescenta registros, dependências ou mudanças no formato `studycore:v1`.
+- **Verificação:** lint, typecheck, 71 testes em 20 arquivos e build de produção aprovados. No Chrome, 320 px e 1440 px nos temas claro e escuro, sem rolagem horizontal no Dashboard; no mobile, a agenda vem antes dos indicadores. Foram confirmados foco com ArrowRight, abertura do dia selecionado no Calendário, fallback para Hoje em data inválida e zero erros de console observados. Não houve push do protótipo.
+
+---
+
+### Release 2.0.0 — Caderno de Semestre
+
+- **Data e fuso:** 2026-11-29, horário de Brasília (UTC−03:00).
+- **Solicitação efetiva:** concluir o refinamento de UI/UX autonomamente e publicar a versão final no GitHub. Implementação isolada em `release/2.0.0`; sem alteração da branch acadêmica `main` ou solicitação de deploy de produção.
+- **Mudanças:** identidade de papel quente/grafite, agenda semanal com status e desfazer, links com data selecionada, busca rápida Radix, mapa de oito semanas e confirmação de minutos de estudo. Motion por CSS, sem dependências novas, sem migração do envelope de dados.
+- **Correções detectadas no primeiro teste:** mocks antigos de `next/navigation` não incluíam o router da busca, uma asserção fixava a cor clara anterior e o teste do histórico selecionava a primeira região de status em vez do contador de sessões. Atualizados os mocks e os alvos; mantidos os testes de contraste e contagem. O Chrome headless abortou no sandbox inicial; o mesmo roteiro passou em perfil temporário isolado com a permissão de execução apropriada.
+- **Evidência:** `docs/RELEASE_2_0.md` registra a matriz no Chrome, os fluxos verificados e as capturas reais. Lint, typecheck, 75 testes em 21 arquivos e build aprovados. Dados de demonstração fictícios; sem dados pessoais.

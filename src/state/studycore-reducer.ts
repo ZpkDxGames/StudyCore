@@ -53,6 +53,7 @@ export type StudyCoreAction =
   | { type: "ADD_ASSIGNMENT"; id: string; input: CreateAssignmentInput }
   | { type: "UPDATE_ASSIGNMENT"; id: string; input: UpdateAssignmentInput }
   | { type: "TOGGLE_ASSIGNMENT_STATUS"; id: string }
+  | { type: "SET_ASSIGNMENT_STATUS"; id: string; status: Assignment["status"] }
   | { type: "DELETE_ASSIGNMENT"; id: string }
   | { type: "ADD_ASSESSMENT"; id: string; input: CreateAssessmentInput }
   | { type: "UPDATE_ASSESSMENT"; id: string; input: UpdateAssessmentInput }
@@ -91,6 +92,7 @@ const CORRUPTED_BLOCKED_ACTIONS: ReadonlySet<StudyCoreAction["type"]> = new Set(
   "ADD_ASSIGNMENT",
   "UPDATE_ASSIGNMENT",
   "TOGGLE_ASSIGNMENT_STATUS",
+  "SET_ASSIGNMENT_STATUS",
   "DELETE_ASSIGNMENT",
   "ADD_ASSESSMENT",
   "UPDATE_ASSESSMENT",
@@ -386,7 +388,8 @@ export function studyCoreReducer(
       };
     }
 
-    case "TOGGLE_ASSIGNMENT_STATUS": {
+    case "TOGGLE_ASSIGNMENT_STATUS":
+    case "SET_ASSIGNMENT_STATUS": {
       const target = state.envelope.assignments.find((item) => item.id === action.id);
       if (!target) {
         return withActionError(state, "Atividade não encontrada.");
@@ -400,7 +403,8 @@ export function studyCoreReducer(
             item.id === action.id
               ? {
                   ...item,
-                  status: item.status === "pending" ? "completed" : "pending",
+                  status: action.type === "SET_ASSIGNMENT_STATUS" ? action.status
+                    : item.status === "pending" ? "completed" : "pending",
                 }
               : item,
           ),

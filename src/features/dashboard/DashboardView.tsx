@@ -1,10 +1,8 @@
 "use client";
 
 import {
-  AlertCircle,
   ArrowRight,
   BookOpen,
-  CheckCircle2,
   Clock,
   GraduationCap,
   ListTodo,
@@ -14,7 +12,6 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import {
-  Badge,
   BrandMark,
   Button,
   ChartSurface,
@@ -34,10 +31,10 @@ import {
   formatLocalDatePtBR,
   formatStudyDurationPtBR,
   getTodayLocalDate,
-  isAssignmentOverdue,
 } from "@/lib/domain";
 import { cn } from "@/lib/utils";
 import { useStudyCore } from "@/state";
+import { WeekAgenda } from "./WeekAgenda";
 
 const ONBOARDING_STEPS = [
   {
@@ -72,7 +69,7 @@ export function DashboardView() {
   }
 
   const today = getTodayLocalDate();
-  const metrics = calculateDashboardMetrics(state.envelope, today, 6);
+  const metrics = calculateDashboardMetrics(state.envelope, today, state.envelope.assignments.length);
   const summaries = calculateSubjectAcademicSummaries(state.envelope, today).filter(
     (item) => item.subject.status === "active",
   );
@@ -103,7 +100,7 @@ export function DashboardView() {
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <section
             aria-label="Início rápido no StudyCore"
-            className="flex flex-col justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-xs)] sm:p-7 lg:col-span-7"
+            className="study-cover flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-xs)] sm:p-7 lg:col-span-7"
           >
             <div className="space-y-4">
               <BrandMark
@@ -244,195 +241,118 @@ export function DashboardView() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={`Resumo semanal · ${formatLocalDatePtBR(today)}`}
-        description="Acompanhe prazos prioritários, médias ponderadas e o ritmo de estudo das disciplinas ativas."
+        className="study-cover rounded-2xl border border-[var(--border-subtle)] p-4 shadow-[var(--shadow-xs)] sm:p-6"
+        eyebrow={`Caderno de semestre · ${formatLocalDatePtBR(today)}`}
+        title="Sua semana acadêmica"
+        description="Planeje os próximos dias sem perder de vista as médias e o ritmo de estudo."
         actions={
           <>
             <Link
               href="/atividades"
               className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             >
-              Nova atividade
+              Abrir atividades
             </Link>
             <Link
               href="/estudos"
               className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-3 text-xs font-medium text-white shadow-[var(--shadow-xs)] transition-colors duration-150 hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             >
-              Registrar estudo
+              Abrir estudos
             </Link>
           </>
         }
       />
 
-      <MetricStrip items={metricItems} ariaLabel="Indicadores principais" />
-
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-7">
-          <section
-            aria-label="Próximas entregas"
-            className="overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-xs)]"
-          >
-            <SectionHeader
-              title="Próximas entregas"
-              meta={`${metrics.pendingAssignmentsCount} pendente(s)`}
-              description="Atividades pendentes de disciplinas ativas ordenadas por prazo"
-              action={
-                <Link
-                  href="/atividades"
-                  className="inline-flex items-center gap-1 whitespace-nowrap rounded text-xs font-medium text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-                >
-                  Ver todas
-                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                </Link>
-              }
-            />
-
-            {metrics.upcomingAssignments.length === 0 ? (
-              <div className="px-4 py-8 text-center sm:px-5">
-                <p className="text-sm font-medium text-[var(--text-primary)]">
-                  Tudo em dia nas disciplinas ativas
-                </p>
-                <p className="mt-1 text-xs text-[var(--text-muted)]">
-                  Nenhuma atividade pendente encontrada no momento.
-                </p>
-              </div>
-            ) : (
-              <ul className="divide-y divide-[var(--border-hairline)]">
-                {metrics.upcomingAssignments.map((assignment) => {
-                  const subject = subjectById.get(assignment.subjectId);
-                  const overdue = isAssignmentOverdue(assignment, today);
-
-                  return (
-                    <li
-                      key={assignment.id}
-                      className="flex flex-col gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-[var(--bg-surface-subtle)]/55 sm:flex-row sm:items-center sm:justify-between sm:px-5"
-                    >
-                      <div className="flex min-w-0 flex-1 items-start gap-2.5">
-                        <span
-                          className="mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full"
-                          style={{ backgroundColor: subject?.color ?? "#64748B" }}
-                          aria-hidden="true"
-                        />
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-medium leading-snug text-[var(--text-primary)]">
-                              {assignment.title}
-                            </span>
-                            {overdue ? (
-                              <Badge variant="danger">
-                                <AlertCircle className="h-3 w-3" aria-hidden="true" />
-                                Atrasada
-                              </Badge>
-                            ) : null}
-                          </div>
-                          <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--text-muted)]">
-                            <span>{subject?.name ?? "Disciplina"}</span>
-                            <span aria-hidden="true">·</span>
-                            <span className="font-mono tabular-nums">
-                              Prazo: {formatLocalDatePtBR(assignment.dueDate)}
-                            </span>
-                          </p>
-                        </div>
-                      </div>
-
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="min-h-9 shrink-0 self-start sm:self-center"
-                        aria-label={`Concluir atividade ${assignment.title}`}
-                        onClick={() =>
-                          dispatch({
-                            type: "TOGGLE_ASSIGNMENT_STATUS",
-                            id: assignment.id,
-                          })
-                        }
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        Concluir
-                      </Button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-
-          <ChartSurface
-            title="Ritmo de estudo na semana"
-            description="Distribuição real de minutos registrados entre segunda e domingo"
-            meta={formatStudyDurationPtBR(metrics.weeklyStudyMinutes)}
-            action={
-              <Link
-                href="/estudos"
-                className="inline-flex items-center gap-1 whitespace-nowrap rounded text-xs font-medium text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-              >
-                Ver sessões
-                <ArrowRight className="h-3 w-3" aria-hidden="true" />
-              </Link>
-            }
-            footer={
-              metrics.weeklyStudyMinutes > 0
-                ? "Valores agregados a partir das sessões locais da semana atual."
-                : "Registre uma sessão no módulo Estudos para acompanhar o ritmo semanal."
-            }
-          >
-            <div
-              role="list"
-              aria-label="Minutos de estudo por dia na semana atual"
-              className="grid grid-cols-7 gap-1.5 sm:gap-3"
-            >
-              {weeklyDays.map((day) => {
-                const isToday = day.date === today;
-                const heightPercent =
-                  maxDailyMinutes > 0 && day.totalMinutes > 0
-                    ? Math.max(12, Math.round((day.totalMinutes / maxDailyMinutes) * 100))
-                    : 0;
-
-                return (
-                  <div
-                    key={day.date}
-                    role="listitem"
-                    aria-label={`${day.weekdayShortLabel} (${formatLocalDatePtBR(day.date)}): ${day.totalMinutes} minutos`}
-                    className="flex min-w-0 flex-col items-center gap-2"
-                  >
-                    <span className="font-mono text-[10px] tabular-nums text-[var(--text-muted)] sm:text-[11px]">
-                      {day.totalMinutes > 0 ? `${day.totalMinutes}m` : "—"}
-                    </span>
-
-                    <div className="flex h-24 w-full items-end justify-center border-b border-[var(--border-subtle)] pb-1">
-                      <div className="flex h-full w-full max-w-[26px] items-end justify-center rounded-t-[4px] bg-[var(--bg-surface-subtle)]/70">
-                        <div
-                          className={cn(
-                            "w-full rounded-t-[4px] transition-all duration-150",
-                            heightPercent > 0
-                              ? isToday
-                                ? "bg-[var(--chart-bar)]"
-                                : "bg-[var(--chart-bar)]/75"
-                              : "h-[3px] rounded-full bg-[var(--border-strong)]/60",
-                          )}
-                          style={
-                            heightPercent > 0 ? { height: `${heightPercent}%` } : undefined
-                          }
-                        />
-                      </div>
-                    </div>
-
-                    <span
-                      className={cn(
-                        "text-[11px] font-medium",
-                        isToday
-                          ? "text-[var(--accent-text)]"
-                          : "text-[var(--text-muted)]",
-                      )}
-                    >
-                      {day.weekdayShortLabel}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </ChartSurface>
+        <div className="min-w-0 lg:col-span-12">
+          <WeekAgenda
+            today={today}
+            envelope={state.envelope}
+            pending={metrics.upcomingAssignments}
+            storageStatus={state.status}
+            onComplete={(id) => dispatch({ type: "SET_ASSIGNMENT_STATUS", id, status: "completed" })}
+            onUndo={(id) => dispatch({ type: "SET_ASSIGNMENT_STATUS", id, status: "pending" })}
+          />
         </div>
+
+        <MetricStrip items={metricItems} ariaLabel="Indicadores principais" className="lg:col-span-12" />
+
+        <ChartSurface
+          className="min-w-0 lg:col-span-7"
+          title="Ritmo de estudo na semana"
+          description="Distribuição real de minutos registrados entre segunda e domingo"
+          meta={formatStudyDurationPtBR(metrics.weeklyStudyMinutes)}
+          action={
+            <Link
+              href="/estudos"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded text-xs font-medium text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            >
+              Ver sessões
+              <ArrowRight className="h-3 w-3" aria-hidden="true" />
+            </Link>
+          }
+          footer={
+            metrics.weeklyStudyMinutes > 0
+              ? "Valores agregados a partir das sessões locais da semana atual."
+              : "Registre uma sessão no módulo Estudos para acompanhar o ritmo semanal."
+          }
+        >
+          <div
+            role="list"
+            aria-label="Minutos de estudo por dia na semana atual"
+            className="grid grid-cols-7 gap-1.5 sm:gap-3"
+          >
+            {weeklyDays.map((day) => {
+              const isToday = day.date === today;
+              const heightPercent =
+                maxDailyMinutes > 0 && day.totalMinutes > 0
+                  ? Math.max(12, Math.round((day.totalMinutes / maxDailyMinutes) * 100))
+                  : 0;
+
+              return (
+                <div
+                  key={day.date}
+                  role="listitem"
+                  aria-label={`${day.weekdayShortLabel} (${formatLocalDatePtBR(day.date)}): ${day.totalMinutes} minutos`}
+                  className="flex min-w-0 flex-col items-center gap-2"
+                >
+                  <span className="font-mono text-[10px] tabular-nums text-[var(--text-muted)] sm:text-[11px]">
+                    {day.totalMinutes > 0 ? `${day.totalMinutes}m` : "—"}
+                  </span>
+
+                  <div className="flex h-24 w-full items-end justify-center border-b border-[var(--border-subtle)] pb-1">
+                    <div className="flex h-full w-full max-w-[26px] items-end justify-center rounded-t-[4px] bg-[var(--bg-surface-subtle)]/70">
+                      <div
+                        className={cn(
+                          "w-full rounded-t-[4px] transition-all duration-150",
+                          heightPercent > 0
+                            ? isToday
+                              ? "bg-[var(--chart-bar)]"
+                              : "bg-[var(--chart-bar)]/75"
+                            : "h-[3px] rounded-full bg-[var(--border-strong)]/60",
+                        )}
+                        style={
+                          heightPercent > 0 ? { height: `${heightPercent}%` } : undefined
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  <span
+                    className={cn(
+                      "text-[11px] font-medium",
+                      isToday
+                        ? "text-[var(--accent-text)]"
+                        : "text-[var(--text-muted)]",
+                    )}
+                  >
+                    {day.weekdayShortLabel}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </ChartSurface>
 
         <section
           aria-label="Panorama das disciplinas ativas"

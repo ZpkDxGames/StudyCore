@@ -1,5 +1,11 @@
-import { CalendarView } from "@/features/calendar/CalendarView";
+import { Suspense } from "react";
+import { LoadingSkeleton } from "@/components/ui";
+import { CalendarRoute } from "@/features/calendar/CalendarRoute";
 
 export default function CalendarPage() {
-  return <CalendarView />;
+  return (
+    <Suspense fallback={<LoadingSkeleton label="Carregando calendário..." />}>
+      <CalendarRoute />
+    </Suspense>
+  );
 }

@@ -34,7 +34,7 @@ export function PageHeader({
           </p>
         ) : null}
         {title ? (
-          <Heading className="text-lg font-semibold tracking-tight text-[var(--text-primary)] sm:text-xl">
+          <Heading className="text-2xl font-semibold tracking-[-0.035em] text-[var(--text-primary)] sm:text-3xl">
             {title}
           </Heading>
         ) : null}

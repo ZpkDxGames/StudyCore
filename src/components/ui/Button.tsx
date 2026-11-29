@@ -45,7 +45,7 @@ export function Button({
     <button
       type={type}
       className={cn(
-        "inline-flex max-w-full items-center justify-center whitespace-normal text-center transition-colors duration-150 cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] sm:whitespace-nowrap",
+        "study-press inline-flex max-w-full items-center justify-center whitespace-normal text-center  cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] sm:whitespace-nowrap",
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className,
@@ -75,7 +75,7 @@ export function IconButton({
     <button
       type={type}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center transition-colors duration-150 cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)]",
+        "study-press inline-flex shrink-0 items-center justify-center  cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)]",
         VARIANT_CLASSES[variant],
         ICON_SIZE_CLASSES[size],
         className,

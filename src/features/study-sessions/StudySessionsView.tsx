@@ -1,7 +1,8 @@
 "use client";
 
-import { BookOpen, CalendarDays, Clock, History, Pencil, Plus, Trash2 } from "lucide-react";
+import { BookOpen, CalendarDays, Check, Clock, History, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { StudyActivityMap } from "./StudyActivityMap";
 import { useState, type FormEvent } from "react";
 import {
   AlertBanner,
@@ -49,6 +50,7 @@ interface StudySessionFormErrors {
 
 export function StudySessionsView() {
   const { state, dispatch } = useStudyCore();
+  const [saved, setSaved] = useState<{ id: string; minutes: number; editing: boolean } | null>(null);
   const [subjectFilter, setSubjectFilter] = useState<string>("all");
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -157,6 +159,8 @@ export function StudySessionsView() {
       return;
     }
 
+    const id = editingItem?.id ?? crypto.randomUUID();
+    setSaved({ id, minutes: parsed.data.durationMinutes, editing: Boolean(editingItem) });
     if (editingItem) {
       dispatch({
         type: "UPDATE_STUDY_SESSION",
@@ -166,7 +170,7 @@ export function StudySessionsView() {
     } else {
       dispatch({
         type: "ADD_STUDY_SESSION",
-        id: crypto.randomUUID(),
+        id,
         input: parsed.data,
       });
     }
@@ -214,6 +218,10 @@ export function StudySessionsView() {
     },
   ];
 
+  const confirmed = saved && !state.lastActionError && state.envelope.studySessions.some(
+    (session) => session.id === saved.id && session.durationMinutes === saved.minutes,
+  );
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -237,7 +245,18 @@ export function StudySessionsView() {
         />
       ) : null}
 
-      <MetricStrip items={metricItems} ariaLabel="Indicadores de estudo" />
+      <div>
+        <div role="status" aria-atomic="true">
+          {confirmed && (
+            <p key={saved.id} className="study-enter mb-4 flex items-start gap-2 rounded-xl border border-[var(--status-success-border)] bg-[var(--status-success-bg)] px-4 py-3 text-sm text-[var(--status-success-text)]">
+              <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>{saved.editing ? "Sessão atualizada" : "Sessão registrada"}: {saved.minutes} min.{state.status !== "ready" && " Alteração na sessão, sem confirmação de gravação local."}</span>
+            </p>
+          )}
+        </div>
+        <MetricStrip items={metricItems} ariaLabel="Indicadores de estudo" />
+      </div>
+      {state.envelope.studySessions.length > 0 && <StudyActivityMap today={today} sessions={state.envelope.studySessions} />}
 
       {state.envelope.studySessions.length > 0 ? (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
