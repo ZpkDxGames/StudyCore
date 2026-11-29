@@ -1,0 +1,316 @@
+# Diário técnico de desenvolvimento
+
+## Estado inicial
+Pacote de planejamento preparado com auxílio do ChatGPT para orientar o desenvolvimento no Google Antigravity. Nenhuma implementação, teste, captura, publicação ou execução no Antigravity foi realizada neste pacote. As propostas de prompts não equivalem a prompts já enviados.
+
+## Registro por interação (preencher após cada etapa)
+- Data/hora real e fuso:
+- Fase e objetivo:
+- Ferramenta/modelo efetivamente utilizado (se exibido):
+- Prompt exato enviado ou caminho de transcrição:
+- Ações e arquivos modificados:
+- Decisões do estudante e justificativas:
+- Comandos executados e resultados observados:
+- Problemas reais / diagnóstico / correção / reteste (ou nenhum observado):
+- Evidências (caminhos de arquivos ou links reais):
+- Requisitos atendidos e pendências:
+- Estado da revisão (pendente/aprovado com registro):
+
+### Interação 1 — Fase 1: Planejamento
+- **Data/hora real e fuso:** 2026-11-29 10:18–10:25 (UTC-03:00)
+- **Fase e objetivo:** Fase 1 — Planejamento (`PROMPTS.md`): ler integralmente os documentos de especificação e a skill, inspecionar workspace e ambiente de desenvolvimento, elaborar o plano completo em `docs/IMPLEMENTATION_PLAN.md` e registrar os resultados reais em `DEVELOPMENT_LOG.md`, sem implementar código, instalar pacotes ou criar repositório remoto.
+- **Ferramenta/modelo efetivamente utilizado (se exibido):** Google Antigravity (Gemini 4)
+- **Prompt exato enviado ou caminho de transcrição:**
+  > Você atuará como engenheiro de software responsável pelo desenvolvimento orientado do StudyCore, uma aplicação acadêmica de organização universitária e projeto prático de Engenharia de Prompt.
+  > Leia integralmente os arquivos: AGENTS.md, PROJECT.md, PROMPTS.md, DEVELOPMENT_LOG.md, .agents/skills/studycore-development/SKILL.md.
+  > Utilize esses documentos como especificação de trabalho.
+  > Execute exclusivamente a **Fase 1 — Planejamento**, conforme definido no arquivo PROMPTS.md.
+  > Inspecione o workspace e o ambiente de desenvolvimento. Elabore um plano de implementação completo, considerando arquitetura, funcionalidades, modelo de dados, dependências, experiência de uso, segurança, testes e critérios de aceitação.
+  > Priorize qualidade técnica, organização, consistência visual, desempenho e manutenibilidade.
+  > A interface deverá utilizar português brasileiro, enquanto o código-fonte deverá utilizar inglês.
+  > Registre os resultados efetivamente observados em DEVELOPMENT_LOG.md e salve o plano em docs/IMPLEMENTATION_PLAN.md.
+  > Não inicie a implementação, não publique arquivos e não crie repositórios remotos nesta etapa.
+  > Ao concluir, apresente o plano para minha revisão e aguarde minha autorização para iniciar a Fase 2.
+  > *(Anexo enviado pelo estudante: `StudyCore_Antigravity_Starter.zip`)*
+- **Ações e arquivos modificados:**
+  - Inspeção inicial do workspace `<workspace>/StudyCore` (encontrado vazio) e do pacote anexado `StudyCore_Antigravity_Starter.zip`.
+  - Leitura integral de `AGENTS.md`, `PROJECT.md`, `PROMPTS.md`, `DEVELOPMENT_LOG.md`, `.agents/skills/studycore-development/SKILL.md` e dos arquivos complementares do pacote (`MASTER_PROMPT.md`, `README.md`, `.gitignore`, `docs/DIARIO_DE_BORDO_TEMPLATE.md`).
+  - Extração não destrutiva dos 10 arquivos do starter ZIP para a raiz do workspace (sem sobrescrita e com verificação de path traversal).
+  - Criação de `docs/IMPLEMENTATION_PLAN.md`.
+  - Atualização de `DEVELOPMENT_LOG.md`.
+- **Decisões do estudante e justificativas:** Pendente de revisão e resposta do estudante quanto ao plano elaborado, ao bloqueio de Node.js/npm e às 6 decisões pendentes listadas em `docs/IMPLEMENTATION_PLAN.md` (seção 10).
+- **Comandos executados e resultados observados:**
+  - `ls -la && find . -maxdepth 4 -not -path '*/.*'`: workspace inicialmente vazio (`total 0`).
+  - `unzip -l ...StudyCore_Antigravity_Starter.zip` e leitura via Python `zipfile`: confirmou 17 entradas (10 arquivos e 7 diretórios) sob o prefixo `StudyCore/`.
+  - Inspeção do ambiente (`uname -a`, `sw_vers`, verificação de binários, `git config --global`, `stat`, `df -h`):
+    - OS: `macOS 26.7.3` (`Build 25G342`), Darwin `25.6.0`, arquitetura `x86_64`, ~187 GiB livres.
+    - Disponíveis: `git` (`/usr/bin/git`, `git version 2.50.1 (Apple Git-155)`), `python3` (`/usr/bin/python3`, `Python 3.9.6`, `pip 21.2.4`), `curl`, `unzip`, `xcode-select`.
+    - Ausentes: `node`, `npm`, `npx`, `pnpm`, `yarn`, `bun`, `gh`, `docker`, `code`, `brew`; diretórios `~/.nvm`, `~/.volta`, `~/.fnm`, `~/.asdf`, `~/.nodenv`, `~/.mise`, `/usr/local/bin`, `/opt/homebrew`, `/opt/local` não encontrados.
+    - `git status`: `fatal: not a git repository (or any of the parent directories): .git`; `git config --global user.name` e `user.email` não definidos.
+    - Restrição de sandbox observada: listagem da pasta pai e de `/opt` retornou `Operation not permitted`.
+  - Extração via Python `zipfile` + `ls -la && find . -maxdepth 4`: extraiu com êxito os 10 arquivos iniciais para a raiz do workspace (`Extracted files: 10`).
+- **Problemas reais / diagnóstico / correção / reteste (ou nenhum observado):**
+  1. *Workspace vazio na abertura:* os arquivos esperados no prompt estavam apenas no anexo `StudyCore_Antigravity_Starter.zip`. Diagnóstico confirmado via `ls -la` e `unzip -l`; correção: extração não destrutiva na raiz do workspace e conferência via `find . -maxdepth 4`.
+  2. *Bloqueio para a Fase 2:* ausência de `node` e `npm` no sistema e ausência de rede no sandbox padrão. Documentado em `docs/IMPLEMENTATION_PLAN.md` (seções 2 e 10) para resolução prévia pelo estudante antes da Fase 2.
+- **Evidências (caminhos de arquivos ou links reais):**
+  - `docs/IMPLEMENTATION_PLAN.md`
+  - `DEVELOPMENT_LOG.md`
+  - *(Nenhuma captura de tela ou execução de testes automatizados foi realizada nesta fase de planejamento.)*
+- **Requisitos atendidos e pendências:** R01–R10 mapeados, modelados e com critérios verificáveis definidos em `docs/IMPLEMENTATION_PLAN.md` (0 requisitos implementados nesta etapa, conforme escopo estrito da Fase 1). Pendências: aprovação do plano pelo estudante, decisão dos 6 pontos abertos e instalação de Node.js LTS (`22.x` ou `20.x >= 20.9`) + `npm` antes da Fase 2.
+- **Estado da revisão (pendente/aprovado com registro):** Aprovada pelo estudante em 2026-11-29 com os 6 ajustes registrados na Interação 2.
+
+### Interação 2 — Fase 2: Fundação e domínio
+- **Data/hora real e fuso:** 2026-11-29 10:41–10:52 (UTC-03:00)
+- **Fase e objetivo:** Fase 2 — Fundação e domínio (`PROMPTS.md`): validar ambiente Node.js 24 LTS, atualizar `docs/IMPLEMENTATION_PLAN.md`, inicializar Next.js App Router + TypeScript strict + Tailwind CSS + ESLint + Vitest sem sobrescrever documentos existentes, implementar tipos, regras de domínio puras, validação Zod, persistência versionada `studycore:v1` com estado hidratável, inicializar Git local e executar lint, typecheck, testes e build.
+- **Ferramenta/modelo efetivamente utilizado (se exibido):** Google Antigravity — Orchestrator (effort High)
+- **Prompt exato enviado ou caminho de transcrição:**
+  > *(Síntese fiel do prompt de autorização enviado na sessão)* `# StudyCore — Phase 02: Foundation & Domain` — Autorização da Fase 1 com 6 decisões aprovadas (Node.js 24 LTS, rotas pt-BR com código em inglês, médias com 2 casas decimais e vírgula preservando precisão integral, preservação de histórico de disciplinas arquivadas excluindo-as de indicadores ativos, início vazio com dados demo opt-in e `git init` local sem remoto/push solicitando identidade Git se ausente) e instrução para executar Etapas A (Preflight), B (Fundação), C (Domínio), D (Validação) e E (Documentação e evidências), parando antes da Fase 3.
+- **Decisões do estudante e justificativas:**
+  1. Node.js 24 LTS (`v24.22.3` + `npm 11.19.1`), excluindo Node 20 (EOL), registrado em `.nvmrc` (`24`) e `package.json` (`engines.node: ">=24.0.0"`).
+  2. Rotas em pt-BR (planejadas para Fase 3) com código, tipos e identificadores em inglês.
+  3. Médias apresentadas com exatamente 2 casas decimais e vírgula (`formatGradePtBR`, ex.: `8,50`, `0,00`), mantendo precisão integral nos cálculos.
+  4. Disciplinas arquivadas preservam atividades, avaliações e sessões no histórico/calendário com identificação visual, ficando fora dos indicadores de disciplinas ativas.
+  5. Estado inicial vazio com carregamento opcional (opt-in) de demonstração fictícia (`createDemoEnvelope`).
+  6. Repositório Git local inicializado (`git init -b main`) sem remoto e sem push; nenhum commit realizado porque `user.name` e `user.email` não estão configurados no ambiente.
+- **Ações e arquivos modificados:**
+  - Atualização de `docs/IMPLEMENTATION_PLAN.md` com decisões aprovadas e diagnóstico atualizado do ambiente.
+  - Criação de configuração base: `.nvmrc`, `package.json`, `package-lock.json`, `next.config.ts`, `postcss.config.mjs`, `tsconfig.json`, `eslint.config.mjs`, `vitest.config.mts`.
+  - Criação dos tipos (`src/types/`): `entities.ts`, `storage.ts`, `domain.ts`, `index.ts`.
+  - Criação do domínio puro (`src/lib/domain/`): `dates.ts`, `grades.ts`, `archive.ts`, `study.ts`, `integrity.ts`, `dashboard.ts`, `demo-data.ts`, `index.ts`.
+  - Criação da validação (`src/lib/validation/`): `schemas.ts`, `index.ts`.
+  - Criação da persistência versionada (`src/lib/storage/`): `constants.ts`, `local-storage.ts`, `backup.ts`, `index.ts`.
+  - Criação do estado e hidratação (`src/state/`): `studycore-reducer.ts`, `studycore-context.tsx`, `index.ts`.
+  - Criação do shell mínimo (`src/app/layout.tsx`, `src/app/globals.css`, `src/app/page.tsx`, `src/components/FoundationStatus.tsx`, `src/features/.gitkeep`).
+  - Criação da suíte unitária (`tests/unit/`): `dates.test.ts`, `grades.test.ts`, `study.test.ts`, `integrity.test.ts`, `archive.test.ts`, `dashboard.test.ts`, `validation.test.ts`, `storage.test.ts`, `reducer.test.ts`.
+  - Inicialização do repositório Git local (`git init -b main`) e verificação das regras do `.gitignore`.
+- **Comandos executados e resultados observados:**
+  - Preflight (`node -v`, `npm -v`, `npx -v`, `git --version`, `uname -m`): `node v24.22.3`, `npm 11.19.1`, `npx 11.19.1`, `git 2.50.1`, arquitetura `x86_64` (macOS `26.7.3`). `~/.gitconfig` inexistente.
+  - `npm install next react react-dom zod` (fora do sandbox, apenas rede): exit `0`, 23 pacotes adicionados, `0 vulnerabilities`.
+  - `npm install -D typescript @types/node @types/react @types/react-dom tailwindcss @tailwindcss/postcss postcss eslint eslint-config-next vitest jsdom` (fora do sandbox): exit `0`, 390 pacotes adicionados, `0 vulnerabilities`.
+  - `npm run lint` (`eslint .`): exit `0`, sem erros ou avisos.
+  - `npm run typecheck` (`tsc --noEmit`): exit `0`, sem erros.
+  - `npm run test` (`vitest run`): exit `0`, 9 arquivos de teste, 31 testes aprovados em `1.16s`.
+  - `npm run build` (`next build --webpack`): exit `0`, compilado em `2.6s`, checagem TypeScript em `1854ms`, páginas estáticas `/` e `/_not-found` geradas `(3/3)`.
+  - `git init -b main` e `git check-ignore -v`: exit `0`; `node_modules/`, `.next/`, `.env.local`, `private/` e `*.tsbuildinfo` confirmados como ignorados.
+- **Problemas reais / diagnóstico / correção / reteste (ou nenhum observado):**
+  1. *Falha do Turbopack em `next build` (padrão do Next.js 16.4.6):* tanto no sandbox quanto fora dele, `next build` com Turbopack falhou ao processar `src/app/globals.css` (`TurbopackInternalError: Failed to write app endpoint /page` — worker Node encerrou antes da conexão IPC). Diagnóstico confirmado testando `npx next build --webpack` (sucesso em 5.5s). Correção aplicada: configurado `"build": "next build --webpack"` em `package.json`; retestado com `npm run build` (exit `0`).
+  2. *Aviso de carregamento CJS/ESM no Vitest:* `vitest.config.ts` gerou aviso de `configLoader: 'native'`. Correção: renomeado para `vitest.config.mts` com `import.meta.dirname`; retestado com `npm run test` (exit `0`, sem avisos).
+  3. *Identidade Git ausente:* `user.name` e `user.email` não configurados no sistema; nenhum commit foi criado para não inventar dados pessoais.
+- **Evidências (caminhos de arquivos ou links reais):**
+  - `package.json`, `package-lock.json`, `.nvmrc`, `tsconfig.json`, `eslint.config.mjs`, `vitest.config.mts`, `next.config.ts`
+  - `src/types/`, `src/lib/domain/`, `src/lib/validation/`, `src/lib/storage/`, `src/state/`, `src/app/`
+  - `tests/unit/*.test.ts` (31 testes passando)
+  - *Implementado e verificado:* modelo de dados, regras puras de domínio, validação Zod, persistência `studycore:v1`, reducer com hidratação e shell mínimo compilando. *Ainda planejado (não implementado nem verificado nesta fase):* páginas e UI completas de R01–R09 (Fase 3), identidade visual completa/temas no navegador e inspeção desktop/mobile (Fase 4), testes E2E no navegador e capturas reais (Fases 4–5).
+- **Identificadores dos commits locais realizados:** Nenhum commit realizado — aguardando nome e e-mail do estudante para configurar `git config user.name` e `user.email`.
+- **Requisitos atendidos e pendências:** Fundação técnica, persistência versionada (base de R09) e regras puras de domínio (base de R01–R08) implementadas e cobertas por testes unitários. Pendências: fornecimento de identidade Git para commits locais e autorização para iniciar a Fase 3 (Funcionalidades).
+- **Estado da revisão (pendente/aprovado com registro):** Aprovada pelo estudante em 2026-11-29 com ressalvas técnicas de baixa criticidade (alinhamento de `@types/node` v24 e verificação de `next dev` tratados no preflight da Fase 3).
+
+### Interação 3 — Fase 3: Implementação Funcional
+- **Data/hora real e fuso:** 2026-11-29 11:02–12:10 (UTC-03:00)
+- **Fase e objetivo:** Fase 3 — Funcionalidades (`PROMPTS.md`): executar preflight e ajustes pendentes da Fase 2 (`@types/node@^24`, teste de `next dev`), instalar bibliotecas de UI/gráficos previstas, implementar o shell compartilhado e os módulos funcionais R01–R09 em rotas pt-BR integrados ao domínio puro e `useStudyCore()`, ampliar testes e validar ponta a ponta no navegador (`1440×900` e `390×844`) com capturas preliminares em `docs/evidence/screenshots/`.
+- **Ferramenta/modelo efetivamente utilizado (se exibido):** Google Antigravity — Orchestrator com Gemini 4 Carbon (effort High)
+- **Prompt exato enviado ou caminho de transcrição:**
+  > *(Síntese fiel do prompt de autorização enviado na sessão)* `# StudyCore — Phase 03: Functional Implementation` — Autorização da Fase 3 com Gemini 4 Carbon (High): preflight (`git config`, `@types/node` v24, Webpack no build e verificação de `next dev`, reexecução de `lint`/`typecheck`/`test`/`build`), instalação de `lucide-react`, `recharts`, `@radix-ui/react-dialog`, `@radix-ui/react-alert-dialog`, `clsx`, `tailwind-merge`, implementação da estrutura compartilhada e módulos R01–R09, ampliação de testes, verificação real no navegador em `1440×900` e `390×844` e registro de evidências preliminares em `docs/evidence/screenshots/`, mais instrução complementar para prosseguir sem commits locais caso a identidade Git ainda não esteja configurada.
+- **Decisões do estudante e justificativas:**
+  - Prosseguir com desenvolvimento local sem commits enquanto `user.name` e `user.email` não estiverem configurados, sem inventar identidade nem alterar config global do Git.
+  - Manter foco da Fase 3 na completude funcional e consistência estrutural (identidade graphite/navy + indigo funcional, sem excesso de decoração), reservando o refinamento visual e auditoria de acessibilidade aprofundados para a Fase 4.
+- **Ações e arquivos modificados:**
+  - *Preflight e configuração:* alinhado `@types/node` para `24.19.4`; configurado `"dev": "next dev --webpack"` em `package.json`; adicionado `agentRules: false` em `next.config.ts` e restaurado `AGENTS.md` (após `next dev` inserir bloco automático); removidos placeholders `src/components/FoundationStatus.tsx` e `src/features/.gitkeep`.
+  - *Dependências instaladas:* `lucide-react@1.84.0`, `recharts@3.11.3`, `@radix-ui/react-dialog@1.3.1`, `@radix-ui/react-alert-dialog@1.2.1`, `clsx@2.1.1`, `tailwind-merge@3.7.1`.
+  - *Extensões puras de domínio e utilitários:* `src/lib/utils.ts`, `src/lib/domain/colors.ts`, `src/lib/domain/calendar.ts`, `src/types/domain.ts`, `src/lib/domain/grades.ts` (`parseOptionalGradeInput`, `parsePositiveWeightInput`, `calculateSubjectAcademicSummaries`, `calculatePerformanceGradeData`), `src/lib/domain/study.ts` (`formatStudyDurationPtBR`), `src/lib/domain/index.ts`.
+  - *UI reutilizável e shell (`src/components/`):* `ui/Button.tsx`, `ui/Card.tsx`, `ui/Badge.tsx`, `ui/FormControls.tsx`, `ui/ModalDialog.tsx`, `ui/ConfirmDialog.tsx`, `ui/EmptyState.tsx`, `ui/LoadingSkeleton.tsx`, `ui/index.ts`; `layout/navigation.ts`, `layout/ThemeEffect.tsx`, `layout/SkipLink.tsx`, `layout/StorageStatusBanner.tsx`, `layout/Sidebar.tsx`, `layout/MobileNavDrawer.tsx`, `layout/Header.tsx`, `layout/AppShell.tsx`, `layout/index.ts`; `src/app/layout.tsx` atualizado (sem `dangerouslySetInnerHTML`).
+  - *Módulos funcionais R01–R09 e rotas pt-BR:*
+    - `/` (`src/features/dashboard/DashboardView.tsx`, `src/app/page.tsx`) — R01
+    - `/disciplinas` (`src/features/subjects/SubjectsView.tsx`, `src/app/disciplinas/page.tsx`) — R02
+    - `/atividades` (`src/features/assignments/AssignmentsView.tsx`, `src/app/atividades/page.tsx`) — R03
+    - `/avaliacoes` (`src/features/assessments/AssessmentsView.tsx`, `src/app/avaliacoes/page.tsx`) — R04
+    - `/calendario` (`src/features/calendar/CalendarView.tsx`, `src/app/calendario/page.tsx`) — R05
+    - `/estudos` (`src/features/study-sessions/StudySessionsView.tsx`, `src/app/estudos/page.tsx`) — R06
+    - `/desempenho` (`src/features/performance/PerformanceView.tsx`, `src/app/desempenho/page.tsx`) — R07
+    - `/configuracoes` (`src/features/settings/SettingsView.tsx`, `src/app/configuracoes/page.tsx`) — R08/R09
+  - *Novos testes:* `tests/unit/calendar.test.ts`, `tests/unit/performance-helpers.test.ts`, `tests/integration/workflows.test.ts`.
+  - *Documentação:* `docs/IMPLEMENTATION_PLAN.md` e `DEVELOPMENT_LOG.md`.
+- **Comandos executados e resultados observados:**
+  - `git config --local/--global user.name/email`: não configurados (`UNSET`).
+  - `npm install -D @types/node@^24`: exit `0` (`@types/node@24.19.4`).
+  - Preflight `npm run lint && npm run typecheck && npm run test && npm run build`: exit `0` (`31` testes em `9` arquivos, build Webpack OK).
+  - `npm install lucide-react recharts @radix-ui/react-dialog @radix-ui/react-alert-dialog clsx tailwind-merge`: exit `0`, `65` pacotes adicionados, `0 vulnerabilities`.
+  - Verificação pós-implementação `npm run lint && npm run typecheck && npm run test && npm run build`: exit `0` — `eslint .` limpo, `tsc --noEmit` limpo, `vitest run` com **12 arquivos / 39 testes aprovados** em `1.93s`, `next build --webpack` gerando as **8 páginas funcionais** (`/`, `/atividades`, `/avaliacoes`, `/calendario`, `/configuracoes`, `/desempenho`, `/disciplinas`, `/estudos`) e a rota interna `/_not-found` (*nota corrigida na Fase 4: o total `10/10` do log do Next.js inclui artefato interno de pré-renderização*).
+  - Verificação no navegador (subagente `browser` contra `npm run dev` — `next dev --webpack` em `http://localhost:3000`):
+    - **Desktop `1440×900` (Rodada 1 — Estado vazio):** Dashboard vazio exibiu ações corretas, zero erros de console, `0` falhas HTTP (`14` requisições `200`).
+    - **Desktop `1440×900` (Rodada 2 — CRUD, validações, nota 0/null, atraso, arquivamento, calendário, estudos e persistência):** validou erro de nome vazio em Disciplinas, criação e edição de disciplinas, atividade atrasada (`Atrasada`) e filtros, nota `12` rejeitada, nota `0` (`0,00`), nota `8,5` (peso `2`) e sem nota (`Sem nota (—)`) resultando em média `5,67`, bloqueio de exclusão com dependências, arquivamento de `"Álgebra Linear I"` com selo `Arquivada` em `/calendario` (dezembro), sessão de `90 min` (`1h 30min`) em `/estudos` e persistência integral após `reload` em `/`, com `0` erros de console e `0` respostas HTTP 4xx/5xx.
+    - **Desktop `1440×900` (Rodada 3 — Desempenho e Configurações):** verificou 2 gráficos Recharts + 2 tabelas HTML acessíveis em `/desempenho`; alternância de tema (`Escuro`/`Claro` aplicando/removendo `.dark` em `<html>`); exportação `studycore-backup-2026-11-29.json`; rejeição de `invalid-backup.json` (`schemaVersion: 99`) preservando dados intactos; importação confirmada de `valid-backup.json`; restauração dos dados demonstrativos fictícios (média geral `6,00`, `4h 30min` semanais); `0` erros de console e `0` respostas HTTP 4xx/5xx.
+    - **Mobile `390×844` (Rodada 4 — Responsividade e Drawer):** verificou ausência de overflow horizontal (`html`/`body`/`header`/`main` em `375px` dentro do viewport `390px`) em `/desempenho`, `/calendario` e `/`, abertura/fechamento do `MobileNavDrawer` e navegação entre rotas; `0` erros de console e `0` respostas HTTP 4xx/5xx.
+- **Problemas reais / diagnóstico / correção / reteste (ou nenhum observado):**
+  1. *Falha do Turbopack em `next dev` (preflight):* `next dev` retornou HTTP `500` em `/` com `TurbopackInternalError` em `src/app/globals.css`. Correção: `"dev": "next dev --webpack"` em `package.json`; retestado no navegador (HTTP `200`, `0` erros).
+  2. *Sobrescrita automática de `AGENTS.md` pelo Next.js 16:* `next dev` anexou bloco `BEGIN:nextjs-agent-rules` ao `AGENTS.md`. Correção: `agentRules: false` em `next.config.ts` e restauração de `AGENTS.md`.
+  3. *Erro TypeScript em `PerformanceView.tsx` com Recharts v3:* `TooltipContentProps<number, string>` falhou no `tsc --noEmit` contra `ContentType<ValueType, NameType>`. Correção: usado `TooltipContentProps` com tipos genéricos padrão; retestado com `lint`, `typecheck`, `test` e `build` (todos exit `0`).
+- **Evidências (caminhos de arquivos ou links reais):**
+  - Capturas preliminares da Fase 3 em `docs/evidence/screenshots/`:
+    - `docs/evidence/screenshots/phase3-preliminary-empty-desktop-1440x900.png` (Dashboard vazio, `1440×900`)
+    - `docs/evidence/screenshots/phase3-preliminary-dashboard-desktop-1440x900.png` (Dashboard populado pós-CRUD e reload, `1440×900`)
+    - `docs/evidence/screenshots/phase3-preliminary-performance-desktop-1440x900.png` (Gráficos e tabelas de Desempenho com dados demo, `1440×900`)
+    - `docs/evidence/screenshots/phase3-preliminary-dashboard-mobile-390x844.png` (Dashboard mobile responsivo, `390×844`)
+  - Testes: `tests/unit/*.test.ts` e `tests/integration/workflows.test.ts` (39 testes passando).
+- **Identificadores dos commits locais realizados:** Nenhum commit realizado — identidade Git (`user.name` e `user.email`) ainda não configurada; conforme instrução complementar do estudante, o desenvolvimento prosseguiu localmente sem commits.
+- **Requisitos atendidos e pendências:** R01–R09 implementados e verificados funcionalmente (testes automatizados + navegador); base de R10 atendida (responsividade, foco, labels, erros acessíveis e estados vazios), com refinamento visual definitivo, script anti-FOUC (se aprovado sem riscos) e auditoria dedicada de design/acessibilidade reservados para a **Fase 4**. Pendência de versionamento: configuração futura da identidade Git para commits locais.
+- **Estado da revisão (pendente/aprovado com registro):** Aprovada pelo estudante em 2026-11-29 (autorizada a Fase 4).
+
+### Interação 4 — Fase 4: Design e Acessibilidade
+- **Data/hora real e fuso:** 2026-11-29 12:24–12:55 (UTC-03:00)
+- **Fase e objetivo:** Fase 4 — Design e acessibilidade (`PROMPTS.md`): auditar visualmente as 8 páginas funcionais e as capturas da Fase 3, consolidar design system graphite/navy + indigo, corrigir flash inicial de tema sem `dangerouslySetInnerHTML`, revisar acessibilidade (WCAG AA como referência) e validar responsividade nas resoluções `1440×900`, `768×1024` e `390×844` nos temas claro e escuro, salvando evidências reais `phase4-*.png` em `docs/evidence/screenshots/`.
+- **Ferramenta/modelo efetivamente utilizado (se exibido):** Google Antigravity — Orchestrator com Gemini 4 Neon (effort xHigh)
+- **Prompt exato enviado ou caminho de transcrição:**
+  > *(Síntese fiel do prompt de autorização enviado na sessão)* `# StudyCore — Phase 04: Professional Design & Accessibility` — Autorização da Fase 4 com Gemini 4 Neon (xHigh) no modo Orchestrator: baseline + auditoria visual, design system compartilhado, refinamento do shell e dos 8 módulos, correção do flash de tema sem `dangerouslySetInnerHTML`, revisão de acessibilidade (referência WCAG AA sem alegar conformidade integral sem auditoria completa), validação responsiva em `1440×900`, `768×1024` e `390×844` (claro e escuro), regressão (`lint`/`typecheck`/`test`/`build`), capturas `phase4-*.png` preservando `phase3-preliminary-*.png`, correção da contagem de rotas em documentação e entrega sem commits/push/deploy.
+- **Diagnóstico visual e de acessibilidade inicial (observado na Fase 3):**
+  1. Contraste insuficiente no botão primário em tema escuro (`dark:bg-indigo-500 dark:text-slate-950` produzia texto escuro sobre índigo médio).
+  2. Sidebar permanecia escura mesmo no tema claro, com destaque de item ativo em bloco sólido pesado e colisão visual do rodapé com o badge de desenvolvimento no canto inferior esquerdo.
+  3. Tokens dispersos, bordas muito arredondadas e cards aninhados dentro de cards em listas.
+  4. Em mobile (`390×844`), KPIs empilhavam em coluna única ocupando toda a dobra inicial e `"Ver todas"` quebrava em duas linhas.
+  5. Gráficos Recharts em `/desempenho` exibiam barras muito largas (`398px`), ticks irregulares no eixo Y (`0, 3, 6, 10`) e eixos sem adaptação semântica para o tema escuro.
+  6. Flash de tema inicial antes da hidratação e perda do tema escolhido ao executar `LOAD_DEMO_DATA`.
+  7. Ausência de regra explícita `prefers-reduced-motion: reduce`, ausência de `aria-controls` no gatilho do drawer mobile e ausência de `aria-label` contextual em botões repetidos de listas.
+- **Decisões de design e alterações realizadas:**
+  - *Design System (`src/app/globals.css`, `src/components/ui/`):* tokens semânticos unificados (`--bg-canvas`, `--bg-sidebar`, `--bg-surface`, `--bg-surface-subtle`, `--border-subtle`, `--border-strong`, `--text-primary/secondary/muted`, `--accent-primary/hover/soft-*`, `--status-*`, `--chart-*`), botão primário com texto `#FFFFFF` sobre `#4F46E5` nos dois temas, raios contidos (`6px–8px`), listas com `divide-y` sem aninhamento de cards e regra global `@media (prefers-reduced-motion: reduce)`.
+  - *Tema sem flash e sem `dangerouslySetInnerHTML`:* criado `src/lib/domain/theme.ts` (`resolveEffectiveTheme`, `readThemePreferenceFromRawStorage`), script estático same-origin `public/theme-init.js` carregado com `<script src="/theme-init.js" defer />` em `src/app/layout.tsx`, fallback CSS `@media (prefers-color-scheme: dark) { :root:not(.light) }`, atualização de `src/components/layout/ThemeEffect.tsx` e preservação de `state.envelope.preferences` em `LOAD_DEMO_DATA` (`src/state/studycore-reducer.ts`).
+  - *Application Shell (`src/components/layout/`):* `Sidebar.tsx` (`w-60`) harmonizada em claro e escuro com grupos lógicos (`Visão Geral`, `Acadêmico`, `Análise e Sistema`), barra vertical índigo discreta no item ativo e `pb-14` no rodapé; `Header.tsx` (`h-14`) com `aria-controls="mobile-nav-drawer"`; `MobileNavDrawer.tsx` (`id="mobile-nav-drawer"`).
+  - *Módulos (`src/features/`):* Dashboard com grid `2×2` mobile / `4` colunas desktop e links `whitespace-nowrap`; Disciplinas com faixa lateral colorida, contadores nas abas e indicadores alinhados; Atividades com `divide-y`, área de toque `h-8 w-8` e `aria-label` contextual; Avaliações destacando `0,00` vs `Sem nota (—)`; Calendário com legenda clara e destaque de hoje/selecionado; Estudos com barras limpas; Desempenho com `maxBarSize={56}`, ticks `0, 2, 4, 6, 8, 10`, truncamento seguro no eixo X e tokens semânticos nos gráficos/tooltips/tabelas; Configurações em `max-w-3xl` com `Zona de perigo` destacada.
+  - *Testes ampliados:* `tests/unit/theme.test.ts` (2 testes) e novo caso em `tests/unit/reducer.test.ts` validando preservação do tema em `LOAD_DEMO_DATA`.
+- **Comparação antes e depois e correções responsivas:**
+  - *Dashboard desktop claro/escuro (`1440×900`):* contraste alto em botões e badges, sidebar integrada ao tema claro e sem colisão no rodapé.
+  - *Dashboard mobile (`390×844`):* passou de 1 coluna empilhada + `"Ver\ntodas"` quebrado para grid `2×2` compacto e links em linha única (`height: 16px`), exibindo KPIs e todas as 3 próximas entregas acima da dobra.
+  - *Desempenho (`1440×900` e `390×844`):* barras passaram de `398px` para `56px` proporcionais com escala regular `0, 2, 4, 6, 8, 10` e contraste adaptado nos dois temas.
+- **Comandos executados e resultados observados:**
+  - Baseline pré-alterações: `npm run lint && npm run typecheck && npm run test && npm run build` -> exit `0` (`39` testes aprovados).
+  - Pós-refinamento (`task-460` + reteste `npm run lint` + `task-568` final):
+    - `npm run lint` (`eslint .`): exit `0`, **0 erros e 0 avisos** (após remover parâmetro `_err` não utilizado em `public/theme-init.js`).
+    - `npm run typecheck` (`tsc --noEmit`): exit `0`, **0 erros**.
+    - `npm run test` (`vitest run`): exit `0`, **13 arquivos, 41 testes aprovados** em `1.17s`.
+    - `npm run build` (`next build --webpack`): exit `0`, **8 páginas funcionais + rota interna `/_not-found`** pré-renderizadas sem falhas.
+  - Validação no navegador (`next dev --webpack` em `http://localhost:3000`, 11 rodadas):
+    - **Desktop `1440×900` (Rodadas 1–9):** verificadas todas as 8 páginas em claro e escuro; persistência de `Claro` e `Escuro` após `reload` via `/theme-init.js` (HTTP `200`, `0` erros de hidratação/console); `Tab` focando `SkipLink` e `Escape` fechando modal e restaurando foco ao acionar via teclado; regressão completa de CRUD/bloqueio de exclusão/arquivamento/atrasos/nota `0,00` vs `Sem nota (—)`/calendário/estudos/gráficos `56px`/exportação/importação inválida e válida/preservação de tema ao carregar demo.
+    - **Tablet `768×1024` (Rodada 10):** verificadas todas as 8 páginas funcionais em claro e escuro (`/`, `/disciplinas`, `/atividades`, `/avaliacoes`, `/calendario`, `/estudos`, `/desempenho`, `/configuracoes`), todas com largura `<= 768px` e zero overflow horizontal.
+    - **Mobile `390×844` (Rodadas 10–11):** verificadas todas as 8 páginas funcionais em claro e escuro (incluindo abertura/`Escape` do `MobileNavDrawer` com `aria-controls="mobile-nav-drawer"`), todas contidas em `375px` dentro do viewport `390px` com `0` erros de console.
+- **Problemas reais / diagnóstico / correção / reteste:**
+  - *Aviso ESLint em `public/theme-init.js`:* `@typescript-eslint/no-unused-vars` no parâmetro `_err` do `catch`. Corrigido para `catch {}` sem parâmetro; retestado com `npm run lint && npm run typecheck && npm run test && npm run build` (0 erros, 0 avisos).
+  - *Comportamento de retorno de foco ao fechar modal no Chromium/macOS:* quando aberto por clique de mouse, o foco retorna ao body; quando acionado por teclado (`Enter`), `Escape` restaura o foco diretamente ao botão disparador (`Nova disciplina`). Registrado como comportamento observado do navegador.
+- **Evidências (caminhos de arquivos reais):**
+  - Capturas preservadas da Fase 3: `docs/evidence/screenshots/phase3-preliminary-*.png` (4 arquivos).
+  - Capturas da Fase 4 em `docs/evidence/screenshots/`:
+    - `phase4-dashboard-desktop-light-1440x900.png` (Dashboard claro, `1440×900`)
+    - `phase4-dashboard-desktop-dark-1440x900.png` (Dashboard escuro, `1440×900`)
+    - `phase4-disciplinas-desktop-1440x900.png` (Disciplinas, `1440×900`)
+    - `phase4-atividades-desktop-1440x900.png` (Atividades, `1440×900`)
+    - `phase4-avaliacoes-desktop-1440x900.png` (Avaliações, `1440×900`)
+    - `phase4-calendario-desktop-1440x900.png` (Calendário, `1440×900`)
+    - `phase4-estudos-desktop-1440x900.png` (Estudos, `1440×900`)
+    - `phase4-desempenho-desktop-1440x900.png` (Desempenho, `1440×900`)
+    - `phase4-configuracoes-desktop-1440x900.png` (Configurações, `1440×900`)
+    - `phase4-dashboard-mobile-390x844.png` (Dashboard mobile, `390×844`)
+    - `phase4-calendario-mobile-390x844.png` (Calendário mobile, `390×844`)
+- **Identificadores dos commits locais realizados:** Nenhum commit realizado — identidade Git (`user.name` e `user.email`) segue não configurada; conforme instrução do estudante, todo o trabalho permanece no workspace local sem commits.
+- **Requisitos atendidos e pendências / limitações:** R01–R10 refinados e verificados visualmente e funcionalmente em 3 resoluções e 2 temas. Limitações: não foi executada auditoria formal automatizada (ex.: axe-core) nem teste com leitor de tela (VoiceOver/NVDA), portanto não se declara conformidade WCAG AA integral; scripts `dev` e `build` permanecem com `--webpack` devido à falha do Turbopack no ambiente. Aguardando revisão do estudante para autorizar a **Fase 5 — Testes e correções**.
+- **Estado da revisão (pendente/aprovado com registro):** Aprovada com ressalvas pelo estudante em 2026-11-29 (auditoria formal de acessibilidade, restauração de foco e confirmação da ausência de flash de tema; autorizada a Fase 5).
+
+### Interação 5 — Fase 5: Testes, Auditoria Formal e Hardening
+- **Data/hora real e fuso:** 2026-11-29 13:00–14:05 (UTC-03:00)
+- **Fase e objetivo:** Fase 5 — Qualidade, Integração e Hardening (`PROMPTS.md`): congelar escopo funcional em `R01–R10`, auditar requisitos individualmente em `docs/QA_REPORT.md`, testar persistência/recuperação de `studycore:v1` e concorrência multi-aba, auditar tema, acessibilidade (`axe-core`, contraste, foco em mouse/teclado), segurança (`npm audit`) e servidor de produção local (`next start`), corrigir falhas reais e expandir testes automatizados.
+- **Ferramenta/modelo efetivamente utilizado (se exibido):** Google Antigravity — Orchestrator com Gemini 4 Carbon (effort High)
+- **Prompt exato enviado ou caminho de transcrição:**
+  > *(Síntese fiel do prompt de autorização enviado na sessão)* `# StudyCore — Phase 05: Quality Assurance, Integration & Hardening` — Autorização integral da Fase 5 com escopo funcional congelado (`R01–R10`): baseline (`lint`/`typecheck`/`test`/`build`, `package.json`, Node 24), matriz R01–R10 em `docs/QA_REPORT.md`, regressão completa dos 8 módulos, persistência aprofundada (`studycore:v1`, payload corrompido sem sobrescrita silenciosa, `SecurityError`/`QuotaExceededError`, round-trip JSON, abas simultâneas), auditoria de tema e acessibilidade (`axe-core`, foco em teclado/mouse, contraste), segurança/privacidade (`npm audit`), verificação em servidor de produção local (`npm run start`), expansão da suíte automatizada, evidências `phase5-*.png` preservando as 15 capturas anteriores, sem commits/push/deploy.
+- **Baseline inicial observada:**
+  - `node -v`: `v24.22.3`; `npm -v`: `11.19.1`; todas as dependências de `package.json` verificadas e utilizadas (`0` não utilizadas).
+  - `npm audit`: `found 0 vulnerabilities`.
+  - `npm run lint && npm run typecheck && npm run test && npm run build`: exit `0` (**13 arquivos / 41 testes aprovados**, `0` avisos, build `--webpack` OK).
+- **Problemas reais encontrados, diagnóstico, correção e reteste (detalhes completos em `docs/QA_REPORT.md`):**
+  1. **`QA-001` (Crítico — Sobrescrita de `studycore:v1` corrompido e falha de gravação pós-recuperação):** no estado `corrupted`, o Dashboard vazio disparava `LOAD_DEMO_DATA` sem confirmação, o `studyCoreReducer` aceitava mutações CRUD sem bloqueio explícito e `StudyCoreProvider` mantinha `skipNextPersistRef.current = true` após `HYDRATE_CORRUPTED` impedindo a 1ª gravação depois de resetar/importar. *Correção:* `ConfirmDialog` no `DashboardView` quando `status === "corrupted"`, guarda `CORRUPTED_BLOCKED_ACTIONS` no `studyCoreReducer` + alertas `lastActionError` nas views, bloco diagnóstico com download em `SettingsView` e `skipNextPersistRef` limitado a `result.ok === true`.
+  2. **`QA-002` (Alto — Perda silenciosa entre abas simultâneas):** abas abertas não escutavam alterações de outra aba. *Correção:* listener `window.addEventListener("storage", ...)` em `StudyCoreProvider` filtrado para `STUDYCORE_STORAGE_KEY` sem loop de escrita.
+  3. **`QA-003` (Médio — Risco de reversão de tema pré-hidratação):** `ThemeEffect` aplicava `"system"` enquanto `status === "loading"` e `layout.tsx` usava `<script defer />`. *Correção:* guarda `if (state.status === "loading") return;` em `ThemeEffect.tsx` e `<Script src="/theme-init.js" strategy="beforeInteractive" />` sem `dangerouslySetInnerHTML`.
+  4. **`QA-004` (Médio — Restauração de foco em diálogos abertos por mouse):** no macOS/Chromium, cliques de mouse deixavam foco no `<body>` após `Escape`/`Fechar`. *Correção:* hook `useDialogFocusRestore` (`src/components/ui/useDialogFocusRestore.ts`) integrado a `ModalDialog`, `ConfirmDialog` e `MobileNavDrawer` (com fallback seguro para `#main-content` caso o disparador seja removido do DOM).
+  5. **`QA-005` (Baixo — Sufixo `(Arquivada)` duplicado em selects e foco visível em `EmptyState`):** criada `formatSubjectOptionLabel` em `src/lib/domain/archive.ts` e adicionados anéis `focus-visible` nos `<Link>` de `EmptyState`.
+  6. **`QA-006` (Médio — Acessibilidade detectada via `axe-core`):** input `#backup-import-input` (`sr-only`) sem rótulo acessível e `EmptyState` pulando de `<h1>` para `<h3>`. *Correção:* `aria-label` + `tabIndex={-1}` em `SettingsView.tsx` e `<h2>` em `EmptyState.tsx`.
+  7. **`QA-007` (Médio — Contraste WCAG no tema claro):** `--text-muted: #64748b` apresentava `4,45:1` sobre `--bg-canvas` (`#f6f7fb`). *Correção:* ajustado para `#526075` (`5,78:1` sobre `#f6f7fb`, `6,19:1` sobre `#ffffff`, `5,56:1` sobre `#f1f4f9`).
+- **Comandos executados pós-correções e resultados reais:**
+  - `npm install -D axe-core` + `npm audit`: exit `0`, **`found 0 vulnerabilities`**.
+  - `npm run lint` (`eslint .`): exit `0`, **`0` erros e `0` avisos**.
+  - `npm run typecheck` (`tsc --noEmit`): exit `0`, **`0` erros**.
+  - `npm run test` (`vitest run`): exit `0`, **16 arquivos / 56 testes aprovados** (41 preservados + 15 novos em `tests/unit/phase5-domain-edge-cases.test.ts`, `tests/integration/corrupted-storage-recovery.test.tsx` e `tests/integration/a11y-axe.test.tsx`).
+  - `npm run build` (`next build --webpack`): exit `0`, static output verificado com `<link rel="preload" href="/theme-init.js" as="script"/>`.
+  - Verificação em servidor de produção (`npm run start` em `http://localhost:3000`, 6 rodadas ponta a ponta):
+    - R01–R10 auditados com **status `PASS`**, incluindo nota `0,00` vs `Sem nota (—)` (`5,67`), exclusão livre vs bloqueada com dependências, arquivamento, calendário bissexto `01/02/2024` e `29/02/2024` + `31/12/2026`, durações `1`/`120` e rejeição `0`/`1441`, conjunto maior (`12` disciplinas / `40` atividades / `36` avaliações / `45` sessões) em `/desempenho`, sincronização ao vivo entre `tab1` e `tab2`, restauração de foco após clique de mouse e teclado, responsividade `1440×900` e `390×844` (com drawer mobile), exportação, rejeição de importação inválida, importação válida, cancelamento/execução de limpeza e recarga em tema claro/escuro com **`0` erros de console, `0` erros de hidratação e `0` requisições HTTP falhas**.
+- **Evidências (`docs/QA_REPORT.md` e `docs/evidence/screenshots/`):**
+  - Relatório formal completo: `docs/QA_REPORT.md`
+  - Capturas da Fase 5 (preservando todas as 15 capturas das Fases 3 e 4):
+    - `docs/evidence/screenshots/phase5-prod-dashboard-desktop-1440x900.png` (Dashboard em produção `next start`, `1440×900`, tema claro)
+    - `docs/evidence/screenshots/phase5-form-validation-avaliacoes-1440x900.png` (Validação de nota e peso com `aria-invalid` e `role="alert"`, `1440×900`)
+    - `docs/evidence/screenshots/phase5-delete-blocked-disciplinas-1440x900.png` (Bloqueio de exclusão com dependências e opção de arquivamento, `1440×900`)
+    - `docs/evidence/screenshots/phase5-invalid-import-configuracoes-1440x900.png` (Rejeição de backup inválido preservando registros, `1440×900`)
+    - `docs/evidence/screenshots/phase5-reset-confirmation-configuracoes-1440x900.png` (Confirmação destrutiva de limpeza total em Configurações, tema escuro, `1440×900`)
+- **Identificadores dos commits locais realizados:** Nenhum commit realizado (identidade Git local `user.name`/`user.email` não configurada; alterações mantidas apenas no workspace local sem push/deploy).
+- **Limitações remanescentes:**
+  - *Simulação visual de payload corrompido no navegador automatizado:* bloqueio de `page.evaluate(...)` no sandbox impediu injeção direta pelo runner do navegador; cenário integralmente coberto pelo teste de integração React 19 + `jsdom` (`tests/integration/corrupted-storage-recovery.test.tsx`).
+  - *Lighthouse e leitor de tela humano:* CLI `lighthouse` ausente no ambiente local (nenhuma pontuação inventada) e sem teste humano completo com VoiceOver/NVDA (portanto não se declara conformidade integral WCAG 2.1 AA).
+  - *Limitações estruturais local-first:* sem criptografia em repouso no `localStorage`, sem sincronização remota entre dispositivos e resolução *last-write-wins* para gravações simultâneas no mesmo milissegundo em abas distintas.
+  - *Build com Webpack:* mantido `--webpack` em `dev` e `build` pela incompatibilidade do Turbopack no ambiente.
+- **Estado da revisão (pendente/aprovado com registro):** Aprovada pelo estudante em 2026-11-29 (autorizada a Fase 6).
+
+### Interação 6 — Fase 6: Preparação da Entrega 1.0.0
+- **Data/hora real e fuso:** 2026-11-29 14:11–15:25 (UTC-03:00)
+- **Fase e objetivo:** Fase 6 — Preparação da entrega (`PROMPTS.md`): consolidar a release local `1.0.0` mantendo escopo congelado em `R01–R10`, revisar consistência técnica e higiene do repositório, preparar `package.json`/`package-lock.json` (`1.0.0`), criar `CHANGELOG.md` e `docs/RELEASE_CHECKLIST.md`, reestruturar `README.md` para apresentação pública, atualizar `docs/DIARIO_DE_BORDO_TEMPLATE.md`, validar reprodutibilidade completa a partir de cópia limpa (`npm ci` até `npm run start`) e manter licenciamento/commits/publicação como pendências explícitas até autorização da Fase 7.
+- **Ferramenta/modelo efetivamente utilizado (se exibido):** Google Antigravity — Orchestrator com Gemini 4 Neon (effort xHigh)
+- **Prompt exato enviado ou caminho de transcrição:**
+  > *(Síntese fiel do prompt de autorização enviado na sessão)* `# StudyCore — Phase 06: Release 1.0.0 Preparation` — Autorização integral da Fase 6 com Gemini 4 Neon (xHigh) no modo Orchestrator: release baseline (`lint`/`typecheck`/`test`/`build`/`npm audit` com 56 testes), revisão técnica final e documentação honesta das 7 limitações conhecidas, versionamento local `1.0.0` (`package.json`, `package-lock.json`, `CHANGELOG.md`), reestruturação profissional do `README.md` em `pt-BR` sem afirmações não verificadas ou links inexistentes, verificação de licenciamento (manter pendente sem aprovação explícita), higiene do repositório (remover caminhos absolutos locais e verificar privacidade), consolidação das evidências acadêmicas (incluindo os 11 marcos históricos e atualização de `docs/DIARIO_DE_BORDO_TEMPLATE.md`), verificação de reprodutibilidade em cópia limpa isolada (`npm ci` -> `npm run start`), criação de `docs/RELEASE_CHECKLIST.md`, validação final e entrega sem commits/tags/push/deploy.
+- **Baseline inicial observada:**
+  - `node v24.22.3`, `npm 11.19.1`; `npm run lint` (`0` erros/avisos), `npm run typecheck` (`0` erros), `npm run test` (`16` arquivos / `56` testes em `2.34s`), `npm run build` (`next build --webpack`, `8` rotas funcionais + `/_not-found`), `npm audit` (`found 0 vulnerabilities`).
+- **Achados reais da revisão de release e correções aplicadas:**
+  1. *Reprodutibilidade de `typecheck` em clone limpo (`next-env.d.ts`):* em Next.js 16, `next-env.d.ts` importa `./.next/types/routes.d.ts` e `./.next/types/root-params.d.ts`, que não existem antes do primeiro build. *Correção:* atualizado `"typecheck"` em `package.json` para `"next typegen --webpack && tsc --noEmit"` e adicionado `next-env.d.ts` ao `.gitignore`; confirmado na cópia limpa sem `.next/` prévio.
+  2. *Exposição de caminho absoluto local e usuário do SO em documentação:* `DEVELOPMENT_LOG.md` (linha 36) e `docs/IMPLEMENTATION_PLAN.md` (linha 31) continham o caminho absoluto do computador local. *Correção:* sanitizados para `<workspace>/StudyCore`, preservando o relato factual sem dados pessoais do host.
+  3. *Cabeçalho desatualizado em `docs/IMPLEMENTATION_PLAN.md` e distinção de prompts em `DEVELOPMENT_LOG.md`:* atualizado status da fase em `docs/IMPLEMENTATION_PLAN.md` e explicitada a distinção entre o prompt literal (Interação 1) e sínteses fiéis dos prompts de autorização recebidos na sessão (Interações 2–6).
+  4. *Licenciamento:* confirmado que não houve aprovação explícita da licença MIT nem definição formal do titular de direitos autorais; mantido sem arquivo `LICENSE` e registrado explicitamente como **`PENDING`** em `README.md`, `CHANGELOG.md`, `docs/RELEASE_CHECKLIST.md` e `DEVELOPMENT_LOG.md`.
+- **Consolidação dos 11 marcos de Engenharia de Prompt verificados neste diário:** descrição inicial (Interação 1), definição de arquitetura (Interações 1–2), instalação do ambiente Node.js 24 LTS (Interações 1–2), correção da falha do Turbopack com `--webpack` (Interações 2–3), implementação dos módulos R01–R09 (Interação 3), refinamento visual e tema (Interação 4), correção de tipagem do Recharts v3 (Interação 3), recuperação de armazenamento corrompido `QA-001` (Interação 5), sincronização entre abas `QA-002` (Interação 5), correções de acessibilidade `QA-004`/`QA-006`/`QA-007` (Interações 4–5) e evolução da suíte de testes (`31` -> `39` -> `41` -> `56` testes, Interações 2–5).
+- **Ações e arquivos criados/modificados:**
+  - Modificados: `.gitignore`, `package.json` (`version: "1.0.0"`, `description`, `typecheck` com `next typegen --webpack`), `package-lock.json`, `README.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/DIARIO_DE_BORDO_TEMPLATE.md`, `DEVELOPMENT_LOG.md`.
+  - Criados: `CHANGELOG.md`, `docs/RELEASE_CHECKLIST.md`.
+  - Preservados intactos: `AGENTS.md`, `PROJECT.md`, `PROMPTS.md`, `MASTER_PROMPT.md`, `.agents/skills/studycore-development/SKILL.md`, `docs/QA_REPORT.md`, todas as `20` capturas reais em `docs/evidence/screenshots/`, toda a base de código funcional e os `56` testes.
+- **Verificação de reprodutibilidade em cópia limpa isolada:**
+  - Copiados somente os arquivos candidatos à publicação (excluindo `.git`, `node_modules`, `.next`, `tsconfig.tsbuildinfo`, `next-env.d.ts`, `.DS_Store`, `private`, `.env*`) para diretório temporário isolado fora do workspace.
+  - `npm ci`: exit `0` (`478` pacotes instalados em `8s`, `found 0 vulnerabilities`).
+  - `npm run lint`: exit `0` (`0` erros, `0` avisos).
+  - `npm run typecheck`: exit `0` (`next typegen --webpack && tsc --noEmit` gerou tipos de rota e validou sem erros).
+  - `npm run test`: exit `0` (`16` arquivos / `56` testes aprovados em `3.12s`).
+  - `npm run build`: exit `0` (`next build --webpack`, `8` páginas funcionais + `/_not-found`).
+  - `npm run start -- -p 3001`: pronto em `180ms`; verificação no navegador (`http://localhost:3001`, `1440×900`) confirmou estado vazio inicial, carregamento de dados demonstrativos, todas as 8 rotas com HTTP `200`, 2 gráficos SVG Recharts (`1079×270`), persistência de tema escuro + dados após `reload`, `0` erros de console, `0` avisos de hidratação e `0` requisições com falha. Diretório temporário removido após encerrar o servidor de teste sem alterar o workspace original.
+- **Identificadores dos commits locais realizados:** Nenhum commit, tag, repositório remoto, push ou deploy realizados (conforme restrições da Fase 6; identidade Git segue pendente para a Fase 7).
+- **Limitações remanescentes:** mesmas 7 limitações técnicas documentadas em `README.md`, `CHANGELOG.md` e `docs/QA_REPORT.md` + 6 pendências de governança/publicação registradas em `docs/RELEASE_CHECKLIST.md`.
+- **Estado da revisão (pendente/aprovado com registro):** Aprovada pelo estudante em 2026-11-29 (autorizado o handoff final da Fase 7 para publicação manual pelo operador com licença MIT e titular `ZpkDxGames`).
+
+### Interação 7 — Fase 7: Handoff Final para Publicação Manual (v1.0.0)
+- **Data/hora real e fuso:** 2026-11-29 15:33–15:40 (UTC-03:00)
+- **Fase e objetivo:** Fase 7 — Handoff Final para Publicação Manual (`PROMPTS.md`): formalizar a licença **MIT** com titular `ZpkDxGames`, sincronizar metadados de licença em `package.json` e `package-lock.json`, atualizar documentação e `docs/RELEASE_CHECKLIST.md`, revisar higiene completa do workspace local `1.0.0`, executar bateria final de validação e entregar instruções objetivas para publicação manual no GitHub (`ZpkDxGames/StudyCore`, branch `main`), sem commits, tags, push ou deploy automáticos.
+- **Ferramenta/modelo efetivamente utilizado (se exibido):** Google Antigravity — Gemini 4 Carbon (effort Medium)
+- **Prompt exato enviado ou caminho de transcrição:**
+  > *(Prompt literal enviado nesta sessão)*
+  > `# StudyCore — Phase 07: Final Publication Handoff`
+  > A Fase 6 foi revisada e aprovada. Está autorizada a preparação final do StudyCore 1.0.0 para publicação manual pelo operador. Decisões aprovadas: Nome do projeto `StudyCore`; Repositório planejado `ZpkDxGames/StudyCore`; Visibilidade `pública`; Branch principal `main`; Licença `MIT`; Titular dos direitos autorais `ZpkDxGames`; Versão `1.0.0`. O operador realizará pessoalmente a configuração da identidade Git, criação do repositório remoto, commits, push e eventual deploy na Vercel. Execução em 13 itens (`LICENSE` MIT copyright `2026 ZpkDxGames`, metadados em `package.json`/`package-lock.json`, atualização de `README.md`/`RELEASE_CHECKLIST.md`/`DEVELOPMENT_LOG.md`, revisão de estrutura e higiene, preservação dos 56 testes, 20 capturas, limitações e `QA-001`–`QA-007`, execução de `lint`/`typecheck`/`test`/`build`/`npm audit`, instruções objetivas de publicação manual, URLs públicas pendentes até verificação, distinção entre prompts originais disponíveis e sínteses), respeitando as restrições de não adicionar funcionalidades, não alterar arquitetura/design, não configurar Git, não criar commits/tags/remotos, não executar push/deploy e encerrar o desenvolvimento após as verificações.
+- **Ações e arquivos modificados:**
+  - Criado: `LICENSE` (texto oficial da licença MIT, `Copyright (c) 2026 ZpkDxGames`).
+  - Modificados: `package.json` (`"license": "MIT"`), `package-lock.json` (`packages[""].license = "MIT"` via `npm install --package-lock-only --ignore-scripts`), `README.md`, `CHANGELOG.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/DIARIO_DE_BORDO_TEMPLATE.md`, `docs/RELEASE_CHECKLIST.md`, `DEVELOPMENT_LOG.md`.
+  - Preservados intactos: especificações originais (`AGENTS.md`, `PROJECT.md`, `PROMPTS.md`, `MASTER_PROMPT.md`, `.agents/skills/studycore-development/SKILL.md`), código-fonte (`src/`, `public/`), `docs/QA_REPORT.md`, os `56` testes (`tests/`) e todas as `20` capturas reais (`docs/evidence/screenshots/`).
+- **Comandos executados e resultados observados:**
+  - `npm install --package-lock-only --ignore-scripts`: exit `0`, lockfile sincronizado (`"version": "1.0.0"`, `"license": "MIT"`).
+  - Bateria final pós-edições (verificação registrada após última alteração): `npm run lint`, `npm run typecheck`, `npm run test` (`16` arquivos / `56` testes), `npm run build` (`next build --webpack`), `npm audit` (`found 0 vulnerabilities`), conferência de links/imagens relativos, `20` capturas `.png`, varredura de higiene (zero caminhos absolutos, credenciais, tokens ou dados pessoais) e checagem Git (sem commits, tags ou remotos).
+- **Identificadores dos commits locais realizados:** Nenhum commit, tag, repositório remoto, push ou deploy realizados — preparação local final entregue para publicação manual exclusiva do operador.
+- **Limitações remanescentes:** Mantidas integralmente as limitações técnicas documentadas na Fase 6 (`README.md`, `CHANGELOG.md`, `docs/QA_REPORT.md`); pendências restritas exclusivamente às ações manuais do operador (identidade Git, criação de `ZpkDxGames/StudyCore`, commits/push na branch `main`, deploy opcional na Vercel e preenchimento final do Diário de Bordo na Fase 8 após verificação das URLs públicas).
+- **Estado da revisão (pendente/aprovado com registro):** Handoff local da versão `1.0.0` concluído e pronto para publicação manual pelo operador.
+
+## Matriz inicial de acompanhamento
+| Fase | Estado | Evidência |
+|---|---|---|
+| 1 Planejamento no Antigravity | Aprovada pelo estudante | docs/IMPLEMENTATION_PLAN.md |
+| 2 Fundação | Aprovada pelo estudante | package.json, src/, tests/unit/ |
+| 3 Funcionalidades | Aprovada pelo estudante | src/features/, src/app/, docs/evidence/screenshots/phase3-preliminary-*.png |
+| 4 Design | Aprovada com ressalvas pelo estudante | src/app/globals.css, public/theme-init.js, docs/evidence/screenshots/phase4-*.png |
+| 5 Validação | Aprovada pelo estudante | docs/QA_REPORT.md, tests/, docs/evidence/screenshots/phase5-*.png |
+| 6 Entrega | Aprovada pelo estudante | package.json (`1.0.0`), README.md, CHANGELOG.md, docs/RELEASE_CHECKLIST.md |
+| 7 GitHub | Handoff local concluído (publicação manual pelo operador) | LICENSE (MIT — ZpkDxGames), docs/RELEASE_CHECKLIST.md, workspace final `1.0.0` |
+| 8 Diário de Bordo | Pendente (aguardando URL verificada pós-publicação) | docs/DIARIO_DE_BORDO_TEMPLATE.md |

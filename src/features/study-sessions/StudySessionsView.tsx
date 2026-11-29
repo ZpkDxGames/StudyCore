@@ -1,0 +1,493 @@
+"use client";
+
+import { Clock, Pencil, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  ConfirmDialog,
+  EmptyState,
+  FormField,
+  Input,
+  LoadingSkeleton,
+  ModalDialog,
+  Select,
+  Textarea,
+} from "@/components/ui";
+import {
+  calculateStudyDistributionBySubject,
+  calculateWeeklyStudyMinutes,
+  formatLocalDatePtBR,
+  formatStudyDurationPtBR,
+  formatSubjectOptionLabel,
+  getActiveSubjects,
+  getTodayLocalDate,
+  getWeekBounds,
+  isDateWithinRange,
+} from "@/lib/domain";
+import { createStudySessionInputSchema } from "@/lib/validation";
+import { useStudyCore } from "@/state";
+import type { StudySession } from "@/types";
+
+interface StudySessionFormErrors {
+  subjectId?: string;
+  date?: string;
+  durationMinutes?: string;
+  notes?: string;
+}
+
+export function StudySessionsView() {
+  const { state, dispatch } = useStudyCore();
+  const [subjectFilter, setSubjectFilter] = useState<string>("all");
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<StudySession | null>(null);
+
+  const [subjectId, setSubjectId] = useState("");
+  const [date, setDate] = useState("");
+  const [durationText, setDurationText] = useState("60");
+  const [notes, setNotes] = useState("");
+  const [errors, setErrors] = useState<StudySessionFormErrors>({});
+
+  const [deleteTarget, setDeleteTarget] = useState<StudySession | null>(null);
+
+  if (state.status === "loading") {
+    return <LoadingSkeleton label="Carregando sessões de estudo..." />;
+  }
+
+  const today = getTodayLocalDate();
+  const weekBounds = getWeekBounds(today);
+  const activeSubjects = getActiveSubjects(state.envelope.subjects);
+  const subjectById = new Map(
+    state.envelope.subjects.map((subject) => [subject.id, subject]),
+  );
+
+  const weeklyMinutes = calculateWeeklyStudyMinutes(
+    state.envelope.studySessions,
+    today,
+  );
+  const totalAllTimeMinutes = state.envelope.studySessions.reduce(
+    (sum, session) => sum + session.durationMinutes,
+    0,
+  );
+  const weeklySessionsCount = state.envelope.studySessions.filter((session) =>
+    isDateWithinRange(session.date, weekBounds.start, weekBounds.end),
+  ).length;
+  const distribution = calculateStudyDistributionBySubject(
+    state.envelope.subjects,
+    state.envelope.studySessions,
+  );
+
+  const filteredSessions = [...state.envelope.studySessions]
+    .filter((item) =>
+      subjectFilter === "all" ? true : item.subjectId === subjectFilter,
+    )
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  const selectableSubjectsForForm =
+    editingItem &&
+    subjectById.get(editingItem.subjectId)?.status === "archived"
+      ? [subjectById.get(editingItem.subjectId)!, ...activeSubjects]
+      : activeSubjects;
+
+  const openCreateModal = () => {
+    setEditingItem(null);
+    setSubjectId(activeSubjects[0]?.id ?? "");
+    setDate(today);
+    setDurationText("60");
+    setNotes("");
+    setErrors({});
+    setModalOpen(true);
+  };
+
+  const openEditModal = (session: StudySession) => {
+    setEditingItem(session);
+    setSubjectId(session.subjectId);
+    setDate(session.date);
+    setDurationText(String(session.durationMinutes));
+    setNotes(session.notes ?? "");
+    setErrors({});
+    setModalOpen(true);
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmedDuration = durationText.trim();
+    const durationNumber =
+      /^\d+$/.test(trimmedDuration) ? Number(trimmedDuration) : Number.NaN;
+
+    const parsed = createStudySessionInputSchema.safeParse({
+      subjectId,
+      date,
+      durationMinutes: durationNumber,
+      notes: notes.trim() || undefined,
+    });
+
+    if (!parsed.success) {
+      const nextErrors: StudySessionFormErrors = {};
+      for (const issue of parsed.error.issues) {
+        const field = issue.path[0];
+        if (field === "subjectId" && !nextErrors.subjectId) {
+          nextErrors.subjectId = "Selecione uma disciplina.";
+        } else if (field === "date" && !nextErrors.date) {
+          nextErrors.date = issue.message;
+        } else if (field === "durationMinutes" && !nextErrors.durationMinutes) {
+          nextErrors.durationMinutes = issue.message;
+        } else if (field === "notes" && !nextErrors.notes) {
+          nextErrors.notes = issue.message;
+        }
+      }
+      setErrors(nextErrors);
+      return;
+    }
+
+    if (editingItem) {
+      dispatch({
+        type: "UPDATE_STUDY_SESSION",
+        id: editingItem.id,
+        input: parsed.data,
+      });
+    } else {
+      dispatch({
+        type: "ADD_STUDY_SESSION",
+        id: crypto.randomUUID(),
+        input: parsed.data,
+      });
+    }
+    setModalOpen(false);
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <Card>
+          <CardHeader className="pb-1.5">
+            <CardDescription className="font-medium text-[var(--text-secondary)]">
+              Total na semana atual
+            </CardDescription>
+            <CardTitle className="text-2xl tabular-nums">
+              {formatStudyDurationPtBR(weeklyMinutes)}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs tabular-nums text-[var(--text-muted)]">
+            {weeklyMinutes} min ({formatLocalDatePtBR(weekBounds.start)} a{" "}
+            {formatLocalDatePtBR(weekBounds.end)})
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-1.5">
+            <CardDescription className="font-medium text-[var(--text-secondary)]">
+              Sessões nesta semana
+            </CardDescription>
+            <CardTitle className="text-2xl tabular-nums">
+              {weeklySessionsCount}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-[var(--text-muted)]">
+            Semana de segunda a domingo no fuso local
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-1.5">
+            <CardDescription className="font-medium text-[var(--text-secondary)]">
+              Total acumulado
+            </CardDescription>
+            <CardTitle className="text-2xl tabular-nums">
+              {formatStudyDurationPtBR(totalAllTimeMinutes)}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs tabular-nums text-[var(--text-muted)]">
+            {totalAllTimeMinutes} minutos em {state.envelope.studySessions.length}{" "}
+            sessão(ões)
+          </CardContent>
+        </Card>
+      </div>
+
+      {distribution.length > 0 ? (
+        <Card>
+          <CardHeader className="border-b border-[var(--border-subtle)] pb-3">
+            <CardTitle>Distribuição por disciplina</CardTitle>
+            <CardDescription>
+              Proporção acumulada do tempo dedicado por disciplina
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3 pt-4">
+            {distribution.map((item) => (
+              <div key={item.subjectId} className="space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="inline-block h-2.5 w-2.5 rounded-full"
+                      style={{ backgroundColor: item.color }}
+                      aria-hidden="true"
+                    />
+                    <span className="font-medium text-[var(--text-primary)]">
+                      {item.subjectName}
+                    </span>
+                    {item.isArchived ? (
+                      <Badge variant="archived">Arquivada</Badge>
+                    ) : null}
+                  </div>
+                  <span className="text-xs font-medium tabular-nums text-[var(--text-secondary)]">
+                    {formatStudyDurationPtBR(item.totalMinutes)} ({item.totalMinutes} min ·{" "}
+                    {item.percentage.toFixed(1).replace(".", ",")}%)
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-surface-hover)]">
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${Math.max(item.percentage, 2)}%`,
+                      backgroundColor: item.color,
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="w-full sm:max-w-xs">
+          <FormField id="filter-study-subject" label="Filtrar histórico por disciplina">
+            <Select
+              id="filter-study-subject"
+              value={subjectFilter}
+              onChange={(event) => setSubjectFilter(event.target.value)}
+            >
+              <option value="all">Todas as disciplinas</option>
+              {state.envelope.subjects.map((subject) => (
+                <option key={subject.id} value={subject.id}>
+                  {formatSubjectOptionLabel(subject)}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+        </div>
+
+        <Button onClick={openCreateModal} disabled={activeSubjects.length === 0}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Registrar sessão
+        </Button>
+      </div>
+
+      {state.lastActionError ? (
+        <div
+          role="alert"
+          className="rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-4 py-3 text-sm text-[var(--status-danger-text)]"
+        >
+          {state.lastActionError}
+        </div>
+      ) : null}
+
+      {activeSubjects.length === 0 ? (
+        <EmptyState
+          icon={<Clock className="h-5 w-5" aria-hidden="true" />}
+          title="Cadastre uma disciplina ativa primeiro"
+          description="Para registrar sessões de estudo, é necessário ter pelo menos uma disciplina ativa."
+          action={
+            <Link
+              href="/disciplinas"
+              className="inline-flex h-9 items-center justify-center rounded-md bg-[var(--accent-primary)] px-3.5 text-sm font-medium text-white hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)]"
+            >
+              Ir para Disciplinas
+            </Link>
+          }
+        />
+      ) : filteredSessions.length === 0 ? (
+        <EmptyState
+          icon={<Clock className="h-5 w-5" aria-hidden="true" />}
+          title="Nenhuma sessão de estudo registrada"
+          description="Registre suas sessões manuais informando disciplina, data e duração positiva em minutos."
+          action={
+            <Button onClick={openCreateModal}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Registrar primeira sessão
+            </Button>
+          }
+        />
+      ) : (
+        <Card>
+          <CardContent className="p-0">
+            <ul className="divide-y divide-[var(--border-subtle)]">
+              {filteredSessions.map((session) => {
+                const subject = subjectById.get(session.subjectId);
+                return (
+                  <li
+                    key={session.id}
+                    className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                  >
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: subject?.color ?? "#64748B" }}
+                          aria-hidden="true"
+                        />
+                        <span className="text-sm font-semibold text-[var(--text-primary)]">
+                          {subject?.name ?? "Disciplina"}
+                        </span>
+                        <Badge variant="indigo" className="tabular-nums">
+                          {formatStudyDurationPtBR(session.durationMinutes)} (
+                          {session.durationMinutes} min)
+                        </Badge>
+                        {subject?.status === "archived" ? (
+                          <Badge variant="archived">Arquivada</Badge>
+                        ) : null}
+                      </div>
+                      <p className="text-xs tabular-nums text-[var(--text-muted)]">
+                        Data: {formatLocalDatePtBR(session.date)}
+                      </p>
+                      {session.notes ? (
+                        <p className="text-xs text-[var(--text-secondary)]">
+                          {session.notes}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        aria-label={`Editar sessão de ${subject?.name ?? "estudo"} em ${formatLocalDatePtBR(session.date)}`}
+                        onClick={() => openEditModal(session)}
+                      >
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                        Editar
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label={`Excluir sessão de ${subject?.name ?? "estudo"} em ${formatLocalDatePtBR(session.date)}`}
+                        className="text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)]"
+                        onClick={() => setDeleteTarget(session)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        Excluir
+                      </Button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
+      <ModalDialog
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        title={editingItem ? "Editar sessão de estudo" : "Nova sessão de estudo"}
+        description="Informe a disciplina, data e duração inteira positiva em minutos."
+      >
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <FormField
+            id="study-subject"
+            label="Disciplina"
+            required
+            error={errors.subjectId}
+          >
+            <Select
+              id="study-subject"
+              value={subjectId}
+              onChange={(event) => setSubjectId(event.target.value)}
+              hasError={Boolean(errors.subjectId)}
+              aria-describedby={errors.subjectId ? "study-subject-error" : undefined}
+            >
+              {selectableSubjectsForForm.map((subject) => (
+                <option key={subject.id} value={subject.id}>
+                  {formatSubjectOptionLabel(subject)}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField id="study-date" label="Data" required error={errors.date}>
+              <Input
+                id="study-date"
+                type="date"
+                value={date}
+                onChange={(event) => setDate(event.target.value)}
+                hasError={Boolean(errors.date)}
+                aria-describedby={errors.date ? "study-date-error" : undefined}
+                required
+              />
+            </FormField>
+
+            <FormField
+              id="study-duration"
+              label="Duração (minutos)"
+              required
+              hint="Inteiro entre 1 e 1440"
+              error={errors.durationMinutes}
+            >
+              <Input
+                id="study-duration"
+                type="number"
+                min={1}
+                max={1440}
+                step={1}
+                value={durationText}
+                onChange={(event) => setDurationText(event.target.value)}
+                hasError={Boolean(errors.durationMinutes)}
+                aria-describedby={
+                  errors.durationMinutes ? "study-duration-error" : "study-duration-hint"
+                }
+                required
+              />
+            </FormField>
+          </div>
+
+          <FormField id="study-notes" label="Anotações" error={errors.notes}>
+            <Textarea
+              id="study-notes"
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              placeholder="Conteúdo revisado ou exercícios resolvidos (opcional)"
+              hasError={Boolean(errors.notes)}
+              aria-describedby={errors.notes ? "study-notes-error" : undefined}
+            />
+          </FormField>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="outline" onClick={() => setModalOpen(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit">
+              {editingItem ? "Salvar alterações" : "Registrar sessão"}
+            </Button>
+          </div>
+        </form>
+      </ModalDialog>
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeleteTarget(null);
+          }
+        }}
+        title="Excluir sessão de estudo"
+        description="Tem certeza que deseja excluir este registro de sessão de estudo?"
+        confirmLabel="Excluir sessão"
+        confirmVariant="danger"
+        onConfirm={() => {
+          if (deleteTarget) {
+            dispatch({ type: "DELETE_STUDY_SESSION", id: deleteTarget.id });
+            setDeleteTarget(null);
+          }
+        }}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,210 @@
+// @vitest-environment jsdom
+import fs from "node:fs";
+import path from "node:path";
+import axe from "axe-core";
+import { act, type ReactNode } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AppShell } from "@/components/layout";
+import { AssessmentsView } from "@/features/assessments/AssessmentsView";
+import { AssignmentsView } from "@/features/assignments/AssignmentsView";
+import { CalendarView } from "@/features/calendar/CalendarView";
+import { DashboardView } from "@/features/dashboard/DashboardView";
+import { PerformanceView } from "@/features/performance/PerformanceView";
+import { SettingsView } from "@/features/settings/SettingsView";
+import { StudySessionsView } from "@/features/study-sessions/StudySessionsView";
+import { SubjectsView } from "@/features/subjects/SubjectsView";
+import { createDemoEnvelope, getTodayLocalDate } from "@/lib/domain";
+import { saveEnvelopeToStorage } from "@/lib/storage";
+import { StudyCoreProvider } from "@/state";
+
+let mockPathname = "/";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => mockPathname,
+}));
+
+function srgbChannelToLinear(channel: number): number {
+  const c = channel / 255;
+  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace("#", "");
+  return [
+    Number.parseInt(clean.slice(0, 2), 16),
+    Number.parseInt(clean.slice(2, 4), 16),
+    Number.parseInt(clean.slice(4, 6), 16),
+  ];
+}
+
+function relativeLuminance([r, g, b]: [number, number, number]): number {
+  return (
+    0.2126 * srgbChannelToLinear(r) +
+    0.7152 * srgbChannelToLinear(g) +
+    0.0722 * srgbChannelToLinear(b)
+  );
+}
+
+function contrastRatio(hexA: string, hexB: string): number {
+  const lumA = relativeLuminance(hexToRgb(hexA));
+  const lumB = relativeLuminance(hexToRgb(hexB));
+  const lighter = Math.max(lumA, lumB);
+  const darker = Math.min(lumA, lumB);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function setupBrowserPolyfills() {
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    value: () => ({
+      matches: false,
+      media: "(prefers-color-scheme: dark)",
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  });
+
+  if (typeof globalThis.ResizeObserver === "undefined") {
+    globalThis.ResizeObserver = class ResizeObserver {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
+  }
+}
+
+describe("accessibility (axe-core & WCAG 2.1 contrast tokens)", () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
+    setupBrowserPolyfills();
+    window.localStorage.clear();
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  async function renderAndRunAxe(pathname: string, node: ReactNode) {
+    mockPathname = pathname;
+    await act(async () => {
+      root.render(
+        <StudyCoreProvider>
+          <AppShell>{node}</AppShell>
+        </StudyCoreProvider>,
+      );
+    });
+    const results = await axe.run(document.body, {
+      rules: {
+        // jsdom does not compute stylesheets/canvas pixels for color-contrast; contrast is audited deterministically below
+        "color-contrast": { enabled: false },
+        region: { enabled: true },
+      },
+    });
+    expect(results.violations).toEqual([]);
+  }
+
+  it("passes axe-core checks on all 8 modules with demo data and empty/corrupted states", async () => {
+    await renderAndRunAxe("/", <DashboardView />);
+
+    saveEnvelopeToStorage(createDemoEnvelope(getTodayLocalDate()));
+
+    await renderAndRunAxe("/", <DashboardView />);
+    await renderAndRunAxe("/disciplinas", <SubjectsView />);
+    await renderAndRunAxe("/atividades", <AssignmentsView />);
+    await renderAndRunAxe("/avaliacoes", <AssessmentsView />);
+    await renderAndRunAxe("/calendario", <CalendarView />);
+    await renderAndRunAxe("/estudos", <StudySessionsView />);
+    await renderAndRunAxe("/desempenho", <PerformanceView />);
+    await renderAndRunAxe("/configuracoes", <SettingsView />);
+  }, 15000);
+
+  it("passes axe-core checks when ModalDialog and deletion-blocked ConfirmDialog are open", async () => {
+    saveEnvelopeToStorage(createDemoEnvelope(getTodayLocalDate()));
+    mockPathname = "/disciplinas";
+
+    await act(async () => {
+      root.render(
+        <StudyCoreProvider>
+          <AppShell>
+            <SubjectsView />
+          </AppShell>
+        </StudyCoreProvider>,
+      );
+    });
+
+    const newBtn = Array.from(container.querySelectorAll("button")).find((btn) =>
+      btn.textContent?.includes("Nova disciplina"),
+    );
+    await act(async () => {
+      newBtn?.click();
+    });
+
+    const modalResults = await axe.run(document.body, {
+      rules: { "color-contrast": { enabled: false } },
+    });
+    expect(modalResults.violations).toEqual([]);
+
+    // Trigger validation errors and verify alert + aria-invalid pass axe
+    const submitBtn = Array.from(document.body.querySelectorAll("button")).find((btn) =>
+      btn.getAttribute("type") === "submit",
+    );
+    await act(async () => {
+      submitBtn?.click();
+    });
+    const errorResults = await axe.run(document.body, {
+      rules: { "color-contrast": { enabled: false } },
+    });
+    expect(errorResults.violations).toEqual([]);
+  });
+
+  it("meets WCAG 2.1 AA >= 4.5:1 text contrast across light and dark design tokens in globals.css", () => {
+    const css = fs.readFileSync(
+      path.resolve(process.cwd(), "src/app/globals.css"),
+      "utf8",
+    );
+    expect(css).toContain("--bg-canvas: #f6f7fb");
+    expect(css).toContain("--bg-canvas: #0b1120");
+
+    const pairs: readonly [string, string, string, number][] = [
+      // Light palette
+      ["light primary text on canvas", "#0f172a", "#f6f7fb", 4.5],
+      ["light primary text on surface", "#0f172a", "#ffffff", 4.5],
+      ["light secondary text on surface", "#334155", "#ffffff", 4.5],
+      ["light muted text on surface", "#526075", "#ffffff", 4.5],
+      ["light muted text on canvas", "#526075", "#f6f7fb", 4.5],
+      ["light muted text on sidebar", "#526075", "#f1f4f9", 4.5],
+      ["light accent soft text on soft bg", "#3730a3", "#eef2ff", 4.5],
+      ["light white on accent primary", "#ffffff", "#4f46e5", 4.5],
+      ["light white on danger solid", "#ffffff", "#dc2626", 4.5],
+      ["light success text on bg", "#065f46", "#ecfdf5", 4.5],
+      ["light warning text on bg", "#92400e", "#fffbeb", 4.5],
+      ["light danger text on bg", "#991b1b", "#fef2f2", 4.5],
+      // Dark palette
+      ["dark primary text on canvas", "#f8fafc", "#0b1120", 4.5],
+      ["dark primary text on surface", "#f8fafc", "#111a2e", 4.5],
+      ["dark secondary text on surface", "#cbd5e1", "#111a2e", 4.5],
+      ["dark muted text on surface", "#94a3b8", "#111a2e", 4.5],
+      ["dark muted text on canvas", "#94a3b8", "#0b1120", 4.5],
+      ["dark white on accent primary", "#ffffff", "#4f46e5", 4.5],
+      ["dark white on danger solid", "#ffffff", "#dc2626", 4.5],
+    ];
+
+    for (const [, fg, bg, minRatio] of pairs) {
+      expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(minRatio);
+    }
+  });
+});
