@@ -257,3 +257,175 @@ pre,
 .study-heat-cell[data-level="4"] { background: var(--accent-text); }
 .study-heat-cell[data-future="true"] { background: transparent; border-style: dashed; }
 .study-press[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+
+/* Desktop workspace: bright soft-glass surfaces above an independently toned backdrop. */
+:root {
+  --desk-violet: #ebe2ff;
+  --desk-peach: #ffe7e2;
+  --desk-base: #f8f6fd;
+  --desk-hero-ink: #241642;
+  --desk-hero-muted: #453761;
+  --desk-panel-shadow: 0 2px 5px #412b7010, 0 13px 36px -24px #4b287c5e;
+  --desk-float-shadow: 0 16px 38px -25px #493285a6, inset 0 1px #ffffff96;
+}
+
+:root.dark {
+  --desk-violet: #2d2153;
+  --desk-peach: #3a273d;
+  --desk-base: #13101c;
+  --desk-hero-ink: #fcf8ff;
+  --desk-hero-muted: #e0d4f2;
+  --desk-panel-shadow: 0 2px 6px #0005, 0 12px 32px -24px #000c;
+  --desk-float-shadow: 0 16px 38px -24px #000b, inset 0 1px #f4d2ff21;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --desk-violet: #2d2153;
+    --desk-peach: #3a273d;
+    --desk-base: #13101c;
+    --desk-hero-ink: #fcf8ff;
+    --desk-hero-muted: #e0d4f2;
+    --desk-panel-shadow: 0 2px 6px #0005, 0 12px 32px -24px #000c;
+    --desk-float-shadow: 0 16px 38px -24px #000b, inset 0 1px #f4d2ff21;
+  }
+}
+
+.study-workspace {
+  background: radial-gradient(ellipse 55rem 38rem at 77% -14rem, var(--desk-violet), transparent),
+    radial-gradient(ellipse 36rem 34rem at 100% 32rem, color-mix(in srgb,var(--desk-peach) 65%,transparent), transparent),
+    var(--desk-base);
+}
+.study-topbar { background: color-mix(in srgb, var(--bg-surface) 87%, transparent); }
+.study-sidebar {
+  background: linear-gradient(172deg, color-mix(in srgb,var(--bg-surface) 80%,var(--desk-violet)),
+    color-mix(in srgb,var(--bg-surface) 96%,var(--desk-violet)) 55%, var(--bg-surface));
+}
+.study-local-status {
+  background: linear-gradient(125deg, var(--accent-soft-bg), var(--bg-surface));
+  box-shadow: inset 0 1px color-mix(in srgb,var(--accent-text) 9%,transparent);
+}
+.study-nav-link[aria-current="page"] {
+  background: linear-gradient(111deg, var(--accent-soft-bg), color-mix(in srgb,var(--accent-soft-bg) 48%,var(--bg-surface)));
+  color: var(--accent-soft-text);
+  box-shadow: inset 0 0 0 1px var(--accent-soft-border);
+}
+.study-depth-panel {
+  border-radius: 1.15rem;
+  box-shadow: var(--desk-panel-shadow), inset 0 1px color-mix(in srgb,var(--accent-text) 6%,transparent);
+}
+.study-panel-header { padding-block: 1.1rem; }
+.study-agenda-tab[aria-selected="true"] { box-shadow: 0 3px 8px -5px var(--accent-text); }
+
+.study-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent-text) 15%, var(--border-subtle));
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(ellipse at 88% 14%, color-mix(in srgb,var(--desk-peach) 88%,transparent), transparent 62%),
+    radial-gradient(ellipse at 84% 100%, var(--desk-violet), transparent 68%),
+    linear-gradient(109deg, var(--bg-surface) 4%, color-mix(in srgb,var(--desk-violet) 78%,var(--bg-surface)));
+  box-shadow: var(--desk-float-shadow);
+}
+.study-hero::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 38%;
+  content: "";
+  pointer-events: none;
+  opacity: .52;
+  background-image: radial-gradient(color-mix(in srgb,var(--accent-text) 36%,transparent) .7px, transparent .7px);
+  background-size: 14px 14px;
+  mask-image: linear-gradient(90deg, transparent, black);
+}
+.study-hero-dashboard { min-height: 15rem; padding: clamp(1.25rem, 2.5vw, 2rem); }
+.study-hero-onboarding { min-height: 21rem; }
+.study-hero-content { position: relative; z-index: 1; }
+.study-hero-art { display: none; pointer-events: none; }
+.study-hero-chip {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: .47rem;
+  padding: .42rem .68rem; min-height: 1.9rem; border-radius: 999px;
+  background: color-mix(in srgb,var(--bg-surface) 78%,var(--desk-violet));
+  border: 1px solid color-mix(in srgb,var(--accent-text) 19%,var(--border-subtle));
+  color: var(--accent-text);
+  font: 600 .625rem/1.3 var(--font-geist-mono),monospace;
+  text-transform: uppercase; letter-spacing: .105em;
+}
+.study-hero-title {
+  margin-block: .75rem .55rem; max-width: 15ch;
+  font-size: clamp(2.25rem,4.4vw,4rem); line-height: .96; letter-spacing: -.072em; font-weight: 670;
+  color: var(--desk-hero-ink); text-wrap: balance;
+}
+.study-hero-title span { color: var(--accent-text); }
+.study-hero-copy { max-width: 39ch; font-size: clamp(.83rem,1.35vw,.97rem); line-height: 1.55; color: var(--desk-hero-muted); }
+.study-onboarding-title {
+  font-size: clamp(1.8rem,3.4vw,3.25rem); line-height: 1.01;
+  letter-spacing: -.053em; max-width: 15ch; color: var(--desk-hero-ink);
+}
+.study-hero-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 2.65rem; border-radius: .72rem; padding: .5rem .85rem;
+  font-size: .82rem; font-weight: 620; line-height: 1.25; text-align: center;
+}
+.study-hero-cta:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.study-primary {
+  color: white;
+  background: linear-gradient(115deg,#6540ce 0%,#4f36b4 100%);
+  box-shadow: 0 5px 14px -7px #372188b3, inset 0 1px #e8c8ff3f;
+}
+.study-primary:hover { background: linear-gradient(115deg,#5734bd,#442d9d); }
+.study-primary:disabled { box-shadow: none; }
+.study-hero-secondary { background: color-mix(in srgb,var(--bg-surface) 82%,transparent); border: 1px solid var(--border-strong); color: var(--text-primary); }
+.study-hero-secondary:hover { background: var(--bg-surface-hover); }
+
+.study-metric {
+  --metric-color: var(--accent-text);
+  --metric-wash: var(--desk-violet);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  background: radial-gradient(10rem 9rem at 100% 0%,color-mix(in srgb,var(--metric-wash) 76%,transparent),transparent),var(--bg-surface);
+  box-shadow: var(--desk-panel-shadow), inset 0 1px color-mix(in srgb,var(--metric-color) 9%,transparent);
+}
+.study-metric[data-tone="danger"] { --metric-color: var(--status-danger-text); --metric-wash: var(--status-danger-bg); }
+.study-metric[data-tone="success"] { --metric-color: var(--status-success-text); --metric-wash: var(--status-success-bg); }
+.study-metric:nth-child(4):not([data-tone="danger"]):not([data-tone="success"]) { --metric-wash: var(--desk-peach); }
+.study-metric-icon { color: var(--metric-color); background: color-mix(in srgb,var(--metric-wash) 76%,var(--bg-surface)); border: 1px solid color-mix(in srgb,var(--metric-color) 16%,transparent); }
+.study-dashboard-rhythm [role="listitem"] > div { background: linear-gradient(0deg, var(--bg-surface-subtle), transparent 95%); border-radius: .5rem; }
+
+@media (min-width: 700px) {
+  .study-hero-dashboard { min-height: 16.8rem; }
+  .study-hero-dashboard .study-hero-art {
+    display: block; position: absolute; z-index: 0; inset: 0 1% 0 auto; width: min(53%, 37rem);
+  }
+  .study-hero-dashboard .study-hero-content { max-width: 53%; }
+  .study-hero-art img { width: 100%; height: 100%; object-fit: contain; }
+}
+@media (min-width: 1120px) {
+  .study-hero-onboarding .study-hero-art-compact { display: block; position: absolute; z-index: 0; inset: 1rem 0 0 auto; width: 51%; opacity: .9; }
+  .study-hero-onboarding .study-hero-content { max-width: 57%; }
+  .study-dashboard-metrics { grid-row: 1; }
+  .study-dashboard-agenda, .study-dashboard-rhythm { grid-row: 2; }
+}
+@media (min-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .study-hero-art { animation: study-art-reveal 460ms cubic-bezier(.2,.75,.2,1) both; }
+}
+@keyframes study-art-reveal { from {opacity:0; transform:translateY(6px) scale(.98)} to {opacity:1; transform:translateY(0) scale(1)} }
+
+@media (min-width: 1024px) and (max-width: 1119px) {
+  .study-dashboard-agenda, .study-dashboard-rhythm { grid-column: span 12 / span 12; }
+}
+.study-metric:nth-child(1)[data-tone="default"] {
+  --metric-wash: light-dark(#dbebff, #23324d);
+  --metric-color: light-dark(#285698, #9ecaff);
+}
+.study-metric:nth-child(3)[data-tone="default"] {
+  --metric-wash: light-dark(#dbf4eb, #213c39);
+  --metric-color: light-dark(#22614e, #92dfc1);
+}
+.study-metric:nth-child(4)[data-tone="default"] { --metric-color: light-dark(#945133, #f6b596); }
+.study-dashboard-rhythm .study-chart-bar[data-filled="true"] {
+  background: linear-gradient(0deg, color-mix(in srgb,var(--chart-bar) 46%,var(--bg-surface)), var(--chart-bar));
+  box-shadow: inset 0 1px #faf4ff4a;
+}

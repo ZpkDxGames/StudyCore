@@ -36,7 +36,7 @@ export function StudyActivityMap({ today, sessions }: { today: LocalDateString; 
   const windowTotal = Array.from(totals.values()).reduce((sum, minutes) => sum + minutes, 0);
 
   return (
-    <section aria-labelledby="study-map-title" className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-xs)]">
+    <section aria-labelledby="study-map-title" className="study-depth-panel overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-xs)]">
       <div className="study-ruling flex flex-wrap items-end justify-between gap-2 border-b border-[var(--border-subtle)] p-4 sm:p-5">
         <div>
           <p className="flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-widest text-[var(--accent-text)]"><Activity className="size-3.5" aria-hidden="true" /> Caderno de semestre</p>

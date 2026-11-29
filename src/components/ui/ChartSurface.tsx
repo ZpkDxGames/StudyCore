@@ -24,7 +24,7 @@ export function ChartSurface({
   return (
     <section
       className={cn(
-        "overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]",
+        "study-depth-panel overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]",
         className,
       )}
     >

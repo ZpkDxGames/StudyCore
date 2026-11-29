@@ -41,7 +41,7 @@ export function Header({ onOpenMobileNav, mobileNavOpen }: HeaderProps) {
   const currentTheme = state.envelope.preferences.theme;
 
   return (
-    <header className="sticky top-0 z-30 flex h-[52px] items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/92 px-3 backdrop-blur-md sm:px-6 lg:px-8">
+    <header className="study-topbar sticky top-0 z-30 flex h-14 lg:h-16 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/92 px-3 backdrop-blur-md sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <button
           type="button"

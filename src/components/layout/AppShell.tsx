@@ -12,7 +12,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div className="study-workspace flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <SkipLink />
       <ThemeEffect />
       <Sidebar />
@@ -26,7 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 focus:outline-none"
+          className="mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 xl:px-10 focus:outline-none"
         >
           <StorageStatusBanner />
           {children}

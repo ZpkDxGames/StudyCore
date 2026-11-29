@@ -109,10 +109,10 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
   }
 
   return (
-    <section aria-labelledby="semester-agenda-title" className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
-      <div className="study-ruling flex flex-wrap items-end justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-4 sm:px-5">
+    <section aria-labelledby="semester-agenda-title" className="study-depth-panel overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+      <div className="study-ruling study-panel-header flex flex-wrap items-end justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-4 sm:px-5">
         <div className="min-w-0 space-y-0.5">
-          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.17em] text-[var(--accent-text)]">Caderno de semestre</p>
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.17em] text-[var(--accent-text)]">Agenda semanal</p>
           <h2 id="semester-agenda-title" className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">Próximas entregas</h2>
           <p className="text-xs leading-relaxed text-[var(--text-muted)]">Prazos e avaliações dos próximos sete dias.</p>
         </div>
@@ -155,6 +155,7 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
         <div role="tablist" aria-label="Próximos sete dias" className="grid grid-cols-7 gap-0.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-0.5 sm:gap-1">
           {days.map((date, index) => {
             const isSelected = date === selectedDate;
+            const shortDay = date === today ? "Hoje" : CALENDAR_WEEKDAY_HEADERS_PT_BR[getWeekdayMondayIndex(date)];
             const total = pending.filter((item) => item.dueDate === date).length
               + assessments.filter((item) => item.date === date).length;
             return (
@@ -167,18 +168,18 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
                 aria-selected={isSelected}
                 aria-current={date === today ? "date" : undefined}
                 aria-controls="semester-agenda-day"
-                aria-label={`${dateLabel(date)}, ${dayCount(total)}`}
+                aria-label={`${shortDay} ${date.slice(-2)} ${total === 0 ? "· " : ""}${dayCount(total)}, ${dateLabel(date)}`}
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setSelected(date)}
                 onKeyDown={(event) => moveDay(event, index)}
                 className={cn(
-                  "study-press flex min-h-14 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded border border-transparent px-0.5 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)] sm:min-h-16",
+                  "study-agenda-tab study-press flex min-h-14 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded border border-transparent px-0.5 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)] sm:min-h-16",
                   isSelected ? "border-[var(--accent-soft-border)] bg-[var(--accent-soft-bg)] text-[var(--accent-soft-text)]"
                     : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]",
                 )}
               >
-                <span className="text-[9px] font-medium uppercase sm:text-[10px]">{date === today ? "Hoje" : CALENDAR_WEEKDAY_HEADERS_PT_BR[getWeekdayMondayIndex(date)]}</span>
-                <span className="font-mono text-sm font-semibold tabular-nums sm:text-base">{date.slice(-2)}</span>
+                <span className="text-[9px] font-medium uppercase sm:text-[10px]">{shortDay}</span>{" "}
+                <span className="font-mono text-sm font-semibold tabular-nums sm:text-base">{date.slice(-2)}</span>{" "}
                 <span aria-hidden="true" className={cn("min-h-3 text-[9px] tabular-nums", total === 0 && "text-[var(--text-muted)]")}>{total || "·"}</span>
               </button>
             );

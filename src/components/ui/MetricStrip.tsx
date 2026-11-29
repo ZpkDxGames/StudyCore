@@ -24,7 +24,7 @@ const VALUE_TONE_CLASSES: Record<NonNullable<MetricStripItem["tone"]>, string> =
 };
 
 /**
- * Unified 4-cell metric container using hairline internal dividers to keep visual noise minimal.
+ * Compact metrics with a semantic tone and an optional default accent.
  */
 export function MetricStrip({
   items,
@@ -33,29 +33,20 @@ export function MetricStrip({
 }: MetricStripProps) {
   return (
     <section aria-label={ariaLabel} className={className}>
-      <div className="overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-xs)]">
-        <div className="grid grid-cols-2 lg:grid-cols-4">
-          {items.map((item, index) => {
-            const isLeftColMobile = index % 2 === 0;
-            const isTopRowMobile = index < 2;
-
-            return (
+      <div className="study-metric-shell">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+          {items.map((item) => (
               <div
                 key={item.id}
-                className={cn(
-                  "flex min-w-0 flex-col justify-between gap-2 px-4 py-3.5 sm:px-5 sm:py-4",
-                  // Clean hairline grid dividers across breakpoints without double borders
-                  !isLeftColMobile && "border-l border-[var(--border-hairline)]",
-                  !isTopRowMobile && "border-t border-[var(--border-hairline)] lg:border-t-0",
-                  index > 0 && "lg:border-l lg:border-[var(--border-hairline)]",
-                )}
+                data-tone={item.tone ?? "default"}
+                className="study-metric flex min-w-0 flex-col justify-between gap-2 p-3 sm:p-4"
               >
                 <div className="flex min-w-0 items-start justify-between gap-1.5 sm:items-center sm:gap-2">
                   <span className="min-w-0 break-words text-xs font-medium leading-snug text-[var(--text-muted)]">
                     {item.label}
                   </span>
                   {item.icon ? (
-                    <span className="mt-px shrink-0 text-[var(--text-muted)]" aria-hidden="true">
+                    <span className="study-metric-icon grid size-6 shrink-0 place-items-center rounded-lg sm:size-8" aria-hidden="true">
                       {item.icon}
                     </span>
                   ) : null}
@@ -74,8 +65,7 @@ export function MetricStrip({
                   </div>
                 ) : null}
               </div>
-            );
-          })}
+          ))}
         </div>
       </div>
     </section>

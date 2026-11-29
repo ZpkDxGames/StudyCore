@@ -396,3 +396,14 @@ Pacote de planejamento preparado com auxílio do ChatGPT para orientar o desenvo
 - **Mudanças:** identidade de papel quente/grafite, agenda semanal com status e desfazer, links com data selecionada, busca rápida Radix, mapa de oito semanas e confirmação de minutos de estudo. Motion por CSS, sem dependências novas, sem migração do envelope de dados.
 - **Correções detectadas no primeiro teste:** mocks antigos de `next/navigation` não incluíam o router da busca, uma asserção fixava a cor clara anterior e o teste do histórico selecionava a primeira região de status em vez do contador de sessões. Atualizados os mocks e os alvos; mantidos os testes de contraste e contagem. O Chrome headless abortou no sandbox inicial; o mesmo roteiro passou em perfil temporário isolado com a permissão de execução apropriada.
 - **Evidência:** `docs/RELEASE_2_0.md` registra a matriz no Chrome, os fluxos verificados e as capturas reais. Lint, typecheck, 75 testes em 21 arquivos e build aprovados. Dados de demonstração fictícios; sem dados pessoais.
+
+---
+
+### Revisão visual desktop — profundidade e cor
+
+- **Solicitação:** conduzir a revisão visual enquanto o estudante se prepara para a prova, preservando a organização aprovada. Usar como direção as três referências anexadas, adaptando-as à proporção desktop em vez de reproduzir as telas de celular.
+- **Ambiente:** Windows, checkout isolado sobre `v2.0.0`; comparação inicial pelo Chrome no grupo Study. A prévia local usa somente dados fictícios na nova origem.
+- **Decisão:** manter Next.js, React, Tailwind e Radix. A mudança é de composição e linguagem visual, com ilustração vetorial original, gradiente lavanda/pêssego, profundidade dos painéis e duas colunas no Dashboard amplo. Dados e regras de domínio permaneceram intactos.
+- **Correção observada:** a auditoria no Chrome real revelou que o texto visível compacto não correspondia ao nome acessível da busca e das abas da agenda. O atalho decorativo saiu do texto do botão e os nomes das abas passaram a incluir os rótulos visíveis com separação explícita entre as partes.
+- **Escopo:** trabalho local; nenhuma alteração da publicação `v2.0.0`, branch `main` ou Vercel.
+- **Resultado verificado:** lint, TypeScript, 75 testes, build de produção e 96 combinações no Chrome aprovados. Capturas e detalhes em `docs/DESKTOP_DEPTH_REPORT.md`.

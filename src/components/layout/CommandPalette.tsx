@@ -61,14 +61,16 @@ export function CommandPalette({ disabled }: { disabled: boolean }) {
 
   return (
     <Dialog.Root open={open} onOpenChange={changeOpen}>
+      <div className="relative flex">
       <Dialog.Trigger asChild>
         <button type="button" disabled={disabled} aria-label="Buscar páginas" aria-keyshortcuts="Meta+K Control+K"
-          className="study-press inline-flex h-10 w-10 items-center justify-center gap-2 rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] xl:w-auto xl:border xl:border-[var(--border-subtle)] xl:px-2.5">
+          className="study-press inline-flex h-10 w-10 items-center justify-center gap-2 rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] xl:w-auto xl:border xl:border-[var(--border-subtle)] xl:pr-[4.32rem] xl:pl-2.5">
           <Search className="size-4" aria-hidden="true" />
           <span className="hidden text-xs xl:inline">Buscar</span>
-          <kbd aria-hidden="true" className="hidden rounded border border-[var(--border-subtle)] px-1 text-[10px] xl:inline">⌘/Ctrl K</kbd>
         </button>
       </Dialog.Trigger>
+      <kbd aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-[var(--border-subtle)] px-1 text-[10px] xl:inline">⌘/Ctrl K</kbd>
+      </div>
       <Dialog.Portal>
         <Dialog.Overlay className="study-overlay fixed inset-0 z-50 bg-black/55 backdrop-blur-[3px]" />
         <Dialog.Content

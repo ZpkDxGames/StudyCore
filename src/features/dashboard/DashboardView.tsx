@@ -9,6 +9,7 @@ import {
   Plus,
   Sparkles,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -18,7 +19,6 @@ import {
   ConfirmDialog,
   LoadingSkeleton,
   MetricStrip,
-  PageHeader,
   SectionHeader,
   StatusIndicator,
   type MetricStripItem,
@@ -35,6 +35,14 @@ import {
 import { cn } from "@/lib/utils";
 import { useStudyCore } from "@/state";
 import { WeekAgenda } from "./WeekAgenda";
+
+function WorkspaceArt({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className={compact ? "study-hero-art study-hero-art-compact" : "study-hero-art"} aria-hidden="true">
+      <Image src="/study-companion.svg" width={600} height={350} alt="" priority unoptimized />
+    </div>
+  );
+}
 
 const ONBOARDING_STEPS = [
   {
@@ -100,18 +108,20 @@ export function DashboardView() {
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <section
             aria-label="Início rápido no StudyCore"
-            className="study-cover flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-xs)] sm:p-7 lg:col-span-7"
+            className="study-hero study-hero-onboarding flex flex-col justify-center p-5 sm:p-8 lg:col-span-8"
           >
-            <div className="space-y-4">
+            <WorkspaceArt compact />
+            <div className="study-hero-content space-y-4">
               <BrandMark
                 size="md"
                 showWordmark
                 subtitle="Workspace acadêmico local-first"
               />
               <div className="space-y-2 pt-1">
-                <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
-                  Nenhuma disciplina cadastrada ainda
+                <h2 className="study-onboarding-title font-semibold tracking-tight text-[var(--text-primary)]">
+                  Seu semestre começa aqui.
                 </h2>
+                <p className="text-sm font-semibold text-[var(--desk-hero-ink)]">Nenhuma disciplina cadastrada ainda</p>
                 <p className="max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
                   Comece cadastrando suas disciplinas ou carregue dados demonstrativos fictícios
                   para explorar todos os recursos do StudyCore. Seus registros permanecem no
@@ -120,7 +130,7 @@ export function DashboardView() {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-[var(--border-hairline)] pt-5">
+            <div className="study-hero-content mt-6 flex flex-wrap items-center gap-2.5 border-t border-[var(--border-hairline)] pt-5">
               <Link
                 href="/disciplinas"
                 className="inline-flex min-h-9 max-w-full items-center justify-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-center text-sm font-medium text-white shadow-[var(--shadow-xs)] transition-colors duration-150 hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)]"
@@ -137,7 +147,7 @@ export function DashboardView() {
 
           <aside
             aria-label="Fluxo recomendado"
-            className="overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-xs)] lg:col-span-5"
+            className="study-depth-panel overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:col-span-4"
           >
             <SectionHeader
               title="Fluxo recomendado"
@@ -240,31 +250,20 @@ export function DashboardView() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        className="study-cover rounded-2xl border border-[var(--border-subtle)] p-4 shadow-[var(--shadow-xs)] sm:p-6"
-        eyebrow={`Caderno de semestre · ${formatLocalDatePtBR(today)}`}
-        title="Sua semana acadêmica"
-        description="Planeje os próximos dias sem perder de vista as médias e o ritmo de estudo."
-        actions={
-          <>
-            <Link
-              href="/atividades"
-              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-            >
-              Abrir atividades
-            </Link>
-            <Link
-              href="/estudos"
-              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-3 text-xs font-medium text-white shadow-[var(--shadow-xs)] transition-colors duration-150 hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-            >
-              Abrir estudos
-            </Link>
-          </>
-        }
-      />
-
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-12">
+      <section className="study-hero study-hero-dashboard" aria-labelledby="workspace-hero-title">
+        <WorkspaceArt />
+        <div className="study-hero-content">
+          <p className="study-hero-chip"><Sparkles className="size-3.5" aria-hidden="true" /> Caderno de semestre <span aria-hidden="true">·</span> <time dateTime={today}>{formatLocalDatePtBR(today)}</time></p>
+          <h2 id="workspace-hero-title" className="study-hero-title">Sua semana<br className="hidden sm:block" /> acadêmica<span aria-hidden="true">.</span></h2>
+          <p className="study-hero-copy">Veja o que vem a seguir, acompanhe suas médias e mantenha seu ritmo de estudo.</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link href="/atividades" className="study-hero-cta study-press study-primary">Abrir atividades <ArrowRight className="size-4" aria-hidden="true" /></Link>
+            <Link href="/estudos" className="study-hero-cta study-press study-hero-secondary"><Clock className="size-4" aria-hidden="true" /> Abrir estudos</Link>
+          </div>
+        </div>
+      </section>
+      <div className="study-dashboard-grid grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        <div className="study-dashboard-agenda min-w-0 lg:col-span-7">
           <WeekAgenda
             today={today}
             envelope={state.envelope}
@@ -275,10 +274,10 @@ export function DashboardView() {
           />
         </div>
 
-        <MetricStrip items={metricItems} ariaLabel="Indicadores principais" className="lg:col-span-12" />
+        <MetricStrip items={metricItems} ariaLabel="Indicadores principais" className="study-dashboard-metrics lg:col-span-12" />
 
         <ChartSurface
-          className="min-w-0 lg:col-span-7"
+          className="study-dashboard-rhythm min-w-0 lg:col-span-5"
           title="Ritmo de estudo na semana"
           description="Distribuição real de minutos registrados entre segunda e domingo"
           meta={formatStudyDurationPtBR(metrics.weeklyStudyMinutes)}
@@ -324,13 +323,14 @@ export function DashboardView() {
                     <div className="flex h-full w-full max-w-[26px] items-end justify-center rounded-t-[4px] bg-[var(--bg-surface-subtle)]/70">
                       <div
                         className={cn(
-                          "w-full rounded-t-[4px] transition-all duration-150",
+                          "study-chart-bar w-full rounded-t-md transition-[height] duration-150",
                           heightPercent > 0
                             ? isToday
                               ? "bg-[var(--chart-bar)]"
                               : "bg-[var(--chart-bar)]/75"
                             : "h-[3px] rounded-full bg-[var(--border-strong)]/60",
                         )}
+                        data-filled={heightPercent > 0}
                         style={
                           heightPercent > 0 ? { height: `${heightPercent}%` } : undefined
                         }
@@ -356,7 +356,7 @@ export function DashboardView() {
 
         <section
           aria-label="Panorama das disciplinas ativas"
-          className="overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-xs)] lg:col-span-5"
+          className="study-depth-panel overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:col-span-12"
         >
           <SectionHeader
             title="Panorama das disciplinas ativas"
