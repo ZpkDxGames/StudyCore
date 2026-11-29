@@ -314,3 +314,47 @@ Pacote de planejamento preparado com auxílio do ChatGPT para orientar o desenvo
 | 6 Entrega | Aprovada pelo estudante | package.json (`1.0.0`), README.md, CHANGELOG.md, docs/RELEASE_CHECKLIST.md |
 | 7 GitHub | Handoff local concluído (publicação manual pelo operador) | LICENSE (MIT — ZpkDxGames), docs/RELEASE_CHECKLIST.md, workspace final `1.0.0` |
 | 8 Diário de Bordo | Pendente (aguardando URL verificada pós-publicação) | docs/DIARIO_DE_BORDO_TEMPLATE.md |
+
+---
+
+## Ciclo pós-release — StudyCore v1.1.0 (Reconstrução de Design & UI/UX)
+
+> **Distinção histórica:** As Interações 1–7 acima correspondem integralmente ao desenvolvimento acadêmico original da versão `1.0.0` (commit `4804a34` na branch `main`). O ciclo abaixo registra a evolução pós-release conduzida na branch isolada `feature/ui-revamp` sem alterar `main` nem os contratos funcionais `R01–R10`.
+
+### Milestone 1 — Descoberta, Auditoria Visual e Direção Criativa
+- **Data/hora real e fuso:** 2026-11-29 16:47–17:02 (UTC-03:00)
+- **Branch protegida:** `feature/ui-revamp` (criada a partir da `main` em `4804a34`)
+- **Ferramenta / modelo efetivamente utilizado:** Google Antigravity — Orchestrator com Gemini 4 Neon (effort xHigh), utilizando subagente navegador em modo de produção local (`npm run start` em `http://localhost:3000`).
+- **Prompt efetivamente enviado (síntese fiel com referência direta à sessão):** `# StudyCore — Professional Product Design & UI/UX Reconstruction` — Autorização exclusiva do **Milestone 1** (Fases A e B + `docs/UI_REVAMP_PLAN.md` com as 20 seções obrigatórias), preservando integralmente `R01–R10`, `56` testes, `studycore:v1`, `QA-001`–`QA-007` e `main`, parando para revisão do operador antes de iniciar implementação.
+- **Diagnósticos visuais reais observados no servidor de produção v1.0.0 (`next start`):**
+  - *Desktop `1440×900` (estado vazio):* caixa tracejada `1136×253 px` ocupando apenas `29,98%` da altura útil de `main` (`567 px` mortos abaixo).
+  - *Desktop `1440×900` (estado populado, claro e escuro):* composição repetitiva de `4` KPIs + `2` cards; `/avaliacoes` empurra `+ Nova avaliação` para `y = 374,5 px`; `/estudos` empurra `+ Registrar sessão` para `y = 552 px`; `/atividades` exibe `11` badges em `5` linhas; `/configuracoes` alinha `max-w-3xl` à esquerda deixando `385 px` vazios à direita e mostra `"Estado: ready"` em inglês; `/calendario` trunca `10` pílulas de `80,95 px` com legenda ambígua `"Hoje / Avaliação"`; `/desempenho` plota `2` barras soltas em SVG de `1079 px` com caption técnica visível (`"Tabela acessível — ..."`).
+  - *Tablet `768×1024`:* zero overflow horizontal, calendário empilhado sobre detalhes (`720×662,5` + `720×156,5`).
+  - *Mobile `390×844`:* defeito visual em `/` (`"Lista 3 — Integrais Múltiplas"` deixa o ponto colorido `10×10 px` órfão sozinho na linha 1); alvos de toque `< 36 px` (`28–32 px`) em controles e abas.
+  - *Compact Mobile `320×568`:* **overflow real em `/configuracoes`** (botão `"Restaurar dados demonstrativos (fictícios)"` com `whitespace-nowrap` mede `335,31 px` dentro de cartão de `273 px`) e tabela 1 de `/desempenho` (`304,5 px` dentro de `239 px`).
+  - *Nota de captura:* `capturePage` do webview sofreu *timeout* no ambiente (`CAPTURE_FAILED`); preservadas as `12` capturas oficiais da v1.0.0 (`4804a34`) em `docs/evidence/ui-revamp/before/`.
+- **Direção recomendada:** **Direção A — *Graphite Precision* com Modo Claro Neutro Arquitetônico Calibrado Independentemente** (`#09090B` / `#121215` escuro + `#FAFAFA` / `#FFFFFF` claro, `Geist Sans` + `Geist Mono`, símbolo SVG `StudyCoreMark`, razão de contraste verificada >= `6,29:1` em ações/textos primários e >= `7,03:1` em texto atenuado).
+- **Arquivos criados/modificados no Milestone 1:** `docs/UI_REVAMP_PLAN.md`, `docs/evidence/ui-revamp/before/*.png` (12 arquivos copiados de `docs/evidence/screenshots/`), `DEVELOPMENT_LOG.md` (nenhuma alteração em `src/`, `tests/`, `package.json` ou `main`).
+- **Estado da revisão:** Milestone 1 concluído; aguardando aprovação explícita da direção criativa pelo operador antes de iniciar o **Milestone 2**.
+
+---
+
+### Milestone 2 — Fundação, Design System 2.0, Shell e Dashboard Flagship
+- **Data/hora real e fuso:** 2026-11-29 17:06–17:21 (UTC-03:00)
+- **Branch protegida:** `feature/ui-revamp` (`package.json` mantido em `1.0.0`, `main` intocada em `4804a34`)
+- **Direção executada:** **Direção A — *Graphite Precision* com Modo Claro Arquitetônico Calibrado Independentemente**.
+- **Prompt efetivamente enviado (síntese fiel com referência direta à sessão):** `# StudyCore v1.1.0 — Milestone 2: Foundation & Flagship Experience` — Autorização exclusiva do Milestone 2 em `feature/ui-revamp` para construir o Design System 2.0, empacotar `Geist`, criar identidade visual original, reconstruir `src/components/ui/`, `AppShell`/`Sidebar`/`Header`/`MobileNavDrawer` e o `Dashboard` flagship, executar ciclo real de verificação/refinamento no navegador e pausar para revisão visual do operador antes do Milestone 3.
+- **Alterações implementadas:**
+  - **Design System 2.0 e Tipografia Local:** Instalação de `geist@1.9.2` (`npm audit` com `0` vulnerabilidades); integração de `GeistSans` e `GeistMono` em `src/app/layout.tsx`; criação de `src/app/icon.svg`; reescrita semântica de `src/app/globals.css` (Modo Escuro `#09090B`/`#121215`/`#18181B`/`#1E1E22` e Modo Claro `#FAFAFA`/`#FFFFFF`/`#F4F4F5`, contraste verificado `>= 4,5:1` com CTAs em `#4F46E5` e destaques em `#A5B4FC`/`#4338CA`); criação de `docs/DESIGN_SYSTEM.md`.
+  - **Primitivos UI (`src/components/ui/`):** Criação de `BrandMark.tsx` (`StudyCoreMark` geométrico em SVG), `PageHeader.tsx`, `MetricStrip.tsx`, `SectionHeader.tsx`, `SegmentedControl.tsx`, `StatusIndicator.tsx`, `AlertBanner.tsx` e `ChartSurface.tsx`; refinamento compatível de `Button.tsx` (com `IconButton` e quebra segura em `320 px`), `Card.tsx`, `Badge.tsx`, `FormControls.tsx`, `EmptyState.tsx`, `LoadingSkeleton.tsx`, `ModalDialog.tsx` e `ConfirmDialog.tsx`.
+  - **Shell (`src/components/layout/`):** Criação de `NavigationItem.tsx` (`NavigationLinkItem`); reconstrução de `Sidebar.tsx` (`232 px`, `BrandMark`, rodapé limpo sem padding artificial), `Header.tsx` (`52 px`, seletor segmentado `Claro | Escuro | Sistema`, botão móvel `44×44 px`), `MobileNavDrawer.tsx` (`44 px` por item e restauração de foco preservada), `AppShell.tsx` (`max-w-[1240px]`) e `StorageStatusBanner.tsx` (`AlertBanner` mantendo `QA-001`).
+  - **Dashboard Flagship (`src/features/dashboard/DashboardView.tsx`):** Estado vazio em duas colunas com `Fluxo recomendado` e proteção `ConfirmDialog` (`QA-001`); estado populado com `PageHeader`, `MetricStrip` unificado (4 células), grade assimétrica `7/5` (`Próximas entregas` sem ponto órfão no mobile + histograma semanal real `Ritmo de estudo na semana` via `calculateDailyStudyBreakdown` + `Panorama das disciplinas ativas` com barra proporcional `0–10` e valores em `Geist Mono`).
+  - **Ciclo de Refinamento Visual pós-inspeção:** Após medição real em `http://localhost:3000`, alinhadas as alturas da linha de metadados no `MetricStrip` (`107 px` idênticos nas 4 células desktop em `1440×900`), ajustado o histograma semanal para colunas arquitetônicas de `<= 26 px` sobre eixo inferior fino (eliminando barras largas/caixas em excesso) e reforçado o contraste da trilha `0–10`.
+- **Verificações e resultados reais observados:**
+  - `npm run lint`: **OK** (`0` erros).
+  - `npm run typecheck` (`next typegen --webpack && tsc --noEmit`): **OK** (`0` erros).
+  - `npm run test`: **17 arquivos, 60 testes aprovados** (56 originais preservados com atualização dos tokens WCAG em `tests/integration/a11y-axe.test.tsx` mantendo `>= 4,5:1` + 4 novos testes em `tests/integration/milestone2-dashboard-shell.test.tsx`).
+  - `npm run build` (`next build --webpack`) e `npm audit`: **OK** (todas as rotas geradas incluindo `/icon.svg`, `0` vulnerabilidades).
+  - Verificação no servidor de produção local (`next start`, subagente navegador `5f0c90e8`): pré-carregamento dos 2 arquivos `font/woff2` (`200 OK`), zero erros de console e zero falhas HTTP nas **8 rotas**, drawer móvel (`44 px` de altura por link), alternância e persistência `Claro`/`Escuro`/`Sistema`, ação rápida `Concluir` atualizando indicadores (`3 -> 2`), barras do histograma `26 px`, `MetricStrip` alinhado (`285,5×107 px` em `1440×900`) e **zero overflow horizontal em `320×568`** (inclusive `/configuracoes`, corrigindo o overflow observado no Milestone 1).
+- **Bloqueio transparente de captura de imagem:** O método `capturePage` do `webview_browser` sofreu *timeout* (`CAPTURE_FAILED: capturePage timed out`, `latest_screenshot: none`), e `page.evaluate` é bloqueado pelo sandbox do webview; por isso nenhum arquivo fictício foi salvo em `docs/evidence/ui-revamp/after/`.
+- **Estado da revisão:** Milestone 2 concluído e verificado em código, testes e navegador; aguardando revisão e aprovação visual explícita do operador antes de iniciar o **Milestone 3**.

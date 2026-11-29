@@ -176,29 +176,34 @@ describe("accessibility (axe-core & WCAG 2.1 contrast tokens)", () => {
       path.resolve(process.cwd(), "src/app/globals.css"),
       "utf8",
     );
-    expect(css).toContain("--bg-canvas: #f6f7fb");
-    expect(css).toContain("--bg-canvas: #0b1120");
+    expect(css).toContain("--bg-canvas: #fafafa");
+    expect(css).toContain("--bg-canvas: #09090b");
 
     const pairs: readonly [string, string, string, number][] = [
-      // Light palette
-      ["light primary text on canvas", "#0f172a", "#f6f7fb", 4.5],
-      ["light primary text on surface", "#0f172a", "#ffffff", 4.5],
-      ["light secondary text on surface", "#334155", "#ffffff", 4.5],
-      ["light muted text on surface", "#526075", "#ffffff", 4.5],
-      ["light muted text on canvas", "#526075", "#f6f7fb", 4.5],
-      ["light muted text on sidebar", "#526075", "#f1f4f9", 4.5],
+      // Architectural Light palette
+      ["light primary text on canvas", "#09090b", "#fafafa", 4.5],
+      ["light primary text on surface", "#09090b", "#ffffff", 4.5],
+      ["light secondary text on surface", "#3f3f46", "#ffffff", 4.5],
+      ["light muted text on surface", "#52525b", "#ffffff", 4.5],
+      ["light muted text on canvas", "#52525b", "#fafafa", 4.5],
+      ["light muted text on sidebar", "#52525b", "#f4f4f5", 4.5],
+      ["light accent text on surface", "#4338ca", "#ffffff", 4.5],
       ["light accent soft text on soft bg", "#3730a3", "#eef2ff", 4.5],
       ["light white on accent primary", "#ffffff", "#4f46e5", 4.5],
       ["light white on danger solid", "#ffffff", "#dc2626", 4.5],
       ["light success text on bg", "#065f46", "#ecfdf5", 4.5],
       ["light warning text on bg", "#92400e", "#fffbeb", 4.5],
       ["light danger text on bg", "#991b1b", "#fef2f2", 4.5],
-      // Dark palette
-      ["dark primary text on canvas", "#f8fafc", "#0b1120", 4.5],
-      ["dark primary text on surface", "#f8fafc", "#111a2e", 4.5],
-      ["dark secondary text on surface", "#cbd5e1", "#111a2e", 4.5],
-      ["dark muted text on surface", "#94a3b8", "#111a2e", 4.5],
-      ["dark muted text on canvas", "#94a3b8", "#0b1120", 4.5],
+      // Graphite Precision Dark palette
+      ["dark primary text on canvas", "#fafafa", "#09090b", 4.5],
+      ["dark primary text on surface", "#fafafa", "#121215", 4.5],
+      ["dark primary text on elevated", "#fafafa", "#1e1e22", 4.5],
+      ["dark secondary text on surface", "#d4d4d8", "#121215", 4.5],
+      ["dark muted text on surface", "#a1a1aa", "#121215", 4.5],
+      ["dark muted text on canvas", "#a1a1aa", "#09090b", 4.5],
+      ["dark muted text on sidebar", "#a1a1aa", "#0d0d10", 4.5],
+      ["dark muted text on subtle", "#a1a1aa", "#18181b", 4.5],
+      ["dark accent text on surface", "#a5b4fc", "#121215", 4.5],
       ["dark white on accent primary", "#ffffff", "#4f46e5", 4.5],
       ["dark white on danger solid", "#ffffff", "#dc2626", 4.5],
     ];

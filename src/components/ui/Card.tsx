@@ -23,7 +23,7 @@ export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingEle
   return (
     <h2
       className={cn(
-        "text-base font-semibold tracking-tight text-[var(--text-primary)]",
+        "text-[15px] font-semibold tracking-tight text-[var(--text-primary)]",
         className,
       )}
       {...props}

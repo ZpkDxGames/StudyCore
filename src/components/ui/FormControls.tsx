@@ -53,7 +53,7 @@ export function FormField({
 }
 
 const BASE_CONTROL_CLASSES =
-  "w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]";
+  "w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]";
 
 const ERROR_CONTROL_CLASSES =
   "border-[var(--status-danger-solid)] focus-visible:ring-[var(--status-danger-solid)]";
