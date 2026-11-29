@@ -17,6 +17,7 @@ import { SubjectsView } from "@/features/subjects/SubjectsView";
 import { createDemoEnvelope, getTodayLocalDate } from "@/lib/domain";
 import { saveEnvelopeToStorage } from "@/lib/storage";
 import { StudyCoreProvider } from "@/state";
+import { STUDYCORE_STORAGE_KEY } from "@/types";
 
 let mockPathname = "/";
 
@@ -98,11 +99,15 @@ describe("accessibility (axe-core & WCAG 2.1 contrast tokens)", () => {
     container.remove();
   });
 
-  async function renderAndRunAxe(pathname: string, node: ReactNode) {
+  async function renderAndRunAxe(
+    pathname: string,
+    node: ReactNode,
+    fixture: "empty" | "demo" | "corrupted",
+  ) {
     mockPathname = pathname;
     await act(async () => {
       root.render(
-        <StudyCoreProvider>
+        <StudyCoreProvider key={`${fixture}:${pathname}`}>
           <AppShell>{node}</AppShell>
         </StudyCoreProvider>,
       );
@@ -117,22 +122,46 @@ describe("accessibility (axe-core & WCAG 2.1 contrast tokens)", () => {
     expect(results.violations).toEqual([]);
   }
 
-  it("passes axe-core checks on all 8 modules with demo data and empty/corrupted states", async () => {
-    await renderAndRunAxe("/", <DashboardView />);
+  const routes = [
+    ["/", DashboardView],
+    ["/disciplinas", SubjectsView],
+    ["/atividades", AssignmentsView],
+    ["/avaliacoes", AssessmentsView],
+    ["/calendario", CalendarView],
+    ["/estudos", StudySessionsView],
+    ["/desempenho", PerformanceView],
+    ["/configuracoes", SettingsView],
+  ] as const;
 
-    saveEnvelopeToStorage(createDemoEnvelope(getTodayLocalDate()));
-
-    await renderAndRunAxe("/", <DashboardView />);
-    await renderAndRunAxe("/disciplinas", <SubjectsView />);
-    await renderAndRunAxe("/atividades", <AssignmentsView />);
-    await renderAndRunAxe("/avaliacoes", <AssessmentsView />);
-    await renderAndRunAxe("/calendario", <CalendarView />);
-    await renderAndRunAxe("/estudos", <StudySessionsView />);
-    await renderAndRunAxe("/desempenho", <PerformanceView />);
-    await renderAndRunAxe("/configuracoes", <SettingsView />);
+  it("passes axe-core checks on all 8 modules with empty storage", async () => {
+    for (const [pathname, View] of routes) {
+      await renderAndRunAxe(pathname, <View />, "empty");
+      expect(container.querySelector("main")).not.toBeNull();
+      expect(container.textContent).not.toContain("Cálculo II (Demonstração)");
+    }
   }, 15000);
 
-  it("passes axe-core checks when ModalDialog and deletion-blocked ConfirmDialog are open", async () => {
+  it("hydrates demo records before auditing all 8 populated modules", async () => {
+    expect(saveEnvelopeToStorage(createDemoEnvelope(getTodayLocalDate()))).toEqual({ ok: true });
+
+    for (const [pathname, View] of routes) {
+      await renderAndRunAxe(pathname, <View />, "demo");
+      expect(container.querySelector("main")).not.toBeNull();
+      if (pathname === "/disciplinas" || pathname === "/avaliacoes") {
+        expect(container.textContent).toContain("Cálculo II (Demonstração)");
+      }
+    }
+  }, 15000);
+
+  it("audits the storage warning without replacing the original corrupted data", async () => {
+    const invalid = '{"schemaVersion":999}';
+    window.localStorage.setItem(STUDYCORE_STORAGE_KEY, invalid);
+    await renderAndRunAxe("/configuracoes", <SettingsView />, "corrupted");
+    expect(container.textContent).toContain("Dados inválidos detectados");
+    expect(window.localStorage.getItem(STUDYCORE_STORAGE_KEY)).toBe(invalid);
+  });
+
+  it("passes axe-core checks on the subject dialog and its validation errors", async () => {
     saveEnvelopeToStorage(createDemoEnvelope(getTodayLocalDate()));
     mockPathname = "/disciplinas";
 

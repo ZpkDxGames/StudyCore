@@ -7,10 +7,9 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   LoadingSkeleton,
+  PageHeader,
+  SectionHeader,
 } from "@/components/ui";
 import {
   buildCalendarMonthCells,
@@ -58,61 +57,42 @@ export function CalendarView() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-lg font-semibold tracking-tight text-[var(--text-primary)] sm:text-xl">
-            {formatMonthYearPtBR(cursor.year, cursor.month)}
-          </h2>
-          <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)]">
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className="h-2 w-2 rounded-full bg-[var(--accent-primary)]"
-                aria-hidden="true"
-              />
-              Hoje / Avaliação
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className="h-2 w-2 rounded-full bg-[var(--status-danger-solid)]"
-                aria-hidden="true"
-              />
-              Entrega atrasada
-            </span>
-          </div>
-        </div>
+      <PageHeader
+        eyebrow="Organização acadêmica"
+        title="Planejamento mensal"
+        description="Veja prazos e avaliações do mês e selecione um dia para consultar a agenda."
+      />
 
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:px-4">
+        <h2 aria-live="polite" className="text-lg font-semibold tracking-tight first-letter:uppercase text-[var(--text-primary)] sm:text-xl">
+          {formatMonthYearPtBR(cursor.year, cursor.month)}
+        </h2>
+        <div role="group" aria-label="Navegação do calendário" className="flex flex-wrap items-center gap-2">
           <Button
-            size="sm"
+            className="min-h-10"
             variant="outline"
-            onClick={() =>
-              setCursor((prev) => shiftYearMonth(prev.year, prev.month, -1))
-            }
+            onClick={() => setCursor((prev) => shiftYearMonth(prev.year, prev.month, -1))}
             aria-label="Mês anterior"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            Anterior
           </Button>
-          <Button size="sm" variant="outline" onClick={handleGoToToday}>
+          <Button className="min-h-10" variant="secondary" onClick={handleGoToToday}>
             Hoje
           </Button>
           <Button
-            size="sm"
+            className="min-h-10"
             variant="outline"
-            onClick={() =>
-              setCursor((prev) => shiftYearMonth(prev.year, prev.month, 1))
-            }
+            onClick={() => setCursor((prev) => shiftYearMonth(prev.year, prev.month, 1))}
             aria-label="Próximo mês"
           >
-            Próximo
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
-          <CardContent className="p-3 sm:p-4">
+        <Card className="min-w-0 xl:col-span-2">
+          <CardContent className="p-2 sm:p-4">
             <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
               {CALENDAR_WEEKDAY_HEADERS_PT_BR.map((label) => (
                 <div key={label} className="py-1.5">
@@ -127,6 +107,18 @@ export function CalendarView() {
                   cell.assignments.length + cell.assessments.length;
                 const isSelected = selectedCell?.date === cell.date;
                 const hasOverdue = cell.assignments.some((item) => item.isOverdue);
+                const previews = [
+                  ...cell.assignments.slice(0, cell.assessments.length > 0 ? 1 : 2)
+                    .map((item) => ({ ...item, type: "assignment" as const })),
+                  ...cell.assessments.slice(0, cell.assignments.length > 0 ? 1 : 2)
+                    .map((item) => ({ ...item, type: "assessment" as const })),
+                ];
+                const hiddenCount = totalEvents - previews.length;
+                const dayLabel = [
+                  formatLocalDatePtBR(cell.date),
+                  totalEvents === 1 ? "1 compromisso" : `${totalEvents} compromissos`,
+                  hasOverdue ? "com entrega atrasada" : null,
+                ].filter(Boolean).join(", ");
 
                 return (
                   <button
@@ -134,20 +126,21 @@ export function CalendarView() {
                     type="button"
                     onClick={() => setSelectedDate(cell.date)}
                     aria-pressed={isSelected}
-                    aria-label={`${formatLocalDatePtBR(cell.date)}, ${totalEvents} compromisso(s)`}
+                    aria-current={cell.isToday ? "date" : undefined}
+                    aria-label={dayLabel}
                     className={cn(
-                      "flex min-h-14 flex-col items-start justify-between rounded-md border p-1.5 text-left transition-colors sm:min-h-24 sm:p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
+                      "flex min-h-14 min-w-0 flex-col items-start gap-1 rounded-md border p-0.5 text-left transition-colors sm:min-h-20 sm:p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
                       cell.isCurrentMonth
                         ? "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)]"
-                        : "border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-[var(--text-muted)] opacity-70",
+                        : "border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-[var(--text-muted)]",
                       isSelected &&
-                        "border-[var(--accent-primary)] bg-[var(--accent-soft-bg)] ring-1 ring-[var(--accent-primary)] opacity-100",
+                        "border-[var(--accent-primary)] bg-[var(--accent-soft-bg)] ring-1 ring-[var(--accent-primary)]",
                     )}
                   >
-                    <div className="flex w-full items-center justify-between gap-1">
+                    <div className="flex w-full min-w-0 items-center justify-between gap-0.5 sm:gap-1">
                       <span
                         className={cn(
-                          "inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium tabular-nums",
+                          "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] sm:h-6 sm:w-6 sm:text-xs font-medium tabular-nums",
                           cell.isToday &&
                             "bg-[var(--accent-primary)] font-semibold text-white",
                         )}
@@ -156,7 +149,7 @@ export function CalendarView() {
                       </span>
                       {hasOverdue ? (
                         <span
-                          className="h-2 w-2 rounded-full bg-[var(--status-danger-solid)]"
+                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--status-danger-solid)] sm:h-2 sm:w-2"
                           title="Possui entrega atrasada"
                           aria-hidden="true"
                         />
@@ -164,79 +157,52 @@ export function CalendarView() {
                     </div>
 
                     {totalEvents > 0 ? (
-                      <>
-                        <div className="mt-1 flex flex-wrap gap-1 sm:hidden">
-                          {cell.assignments.slice(0, 3).map((item) => (
-                            <span
-                              key={item.id}
-                              className="h-1.5 w-1.5 rounded-full"
-                              style={{ backgroundColor: item.subjectColor }}
-                              aria-hidden="true"
-                            />
-                          ))}
-                          {cell.assessments.slice(0, 3).map((item) => (
-                            <span
-                              key={item.id}
-                              className="h-1.5 w-1.5 rounded-xs"
-                              style={{ backgroundColor: item.subjectColor }}
-                              aria-hidden="true"
-                            />
-                          ))}
-                        </div>
-                        <div className="mt-1 hidden w-full space-y-1 sm:block">
-                          {cell.assignments.slice(0, 2).map((item) => (
+                      <div aria-hidden="true" className="w-full min-w-0">
+                        <span className="mx-auto block w-fit rounded bg-[var(--bg-surface-subtle)] px-1 font-mono text-[10px] font-medium tabular-nums text-[var(--text-secondary)] lg:hidden">
+                          {totalEvents}
+                        </span>
+                        <div className="hidden space-y-0.5 lg:block">
+                          {previews.map((item) => (
                             <div
-                              key={item.id}
-                              className="truncate rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--text-primary)]"
+                              key={`${item.type}-${item.id}`}
+                              className={cn(
+                                "truncate rounded px-1.5 py-0.5 text-[11px] font-medium",
+                                item.type === "assessment"
+                                  ? "bg-[var(--accent-soft-bg)] text-[var(--accent-soft-text)]"
+                                  : "bg-[var(--bg-surface-subtle)] text-[var(--text-primary)]",
+                              )}
                             >
-                              <span
-                                className="mr-1 inline-block h-1.5 w-1.5 rounded-full"
-                                style={{ backgroundColor: item.subjectColor }}
-                                aria-hidden="true"
-                              />
+                              <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: item.subjectColor }} />
                               {item.title}
                             </div>
                           ))}
-                          {cell.assessments.slice(0, 1).map((item) => (
-                            <div
-                              key={item.id}
-                              className="truncate rounded border border-[var(--accent-soft-border)] bg-[var(--accent-soft-bg)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--accent-soft-text)]"
-                            >
-                              {item.title}
-                            </div>
-                          ))}
-                          {totalEvents > 3 ? (
+                          {hiddenCount > 0 ? (
                             <span className="block px-1 text-[10px] text-[var(--text-muted)]">
-                              +{totalEvents - 3} mais
+                              +{hiddenCount} mais
                             </span>
                           ) : null}
                         </div>
-                      </>
+                      </div>
                     ) : null}
                   </button>
                 );
               })}
             </div>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border-subtle)] px-1 pt-3 text-xs text-[var(--text-muted)]">
+              <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--accent-primary)]" />Hoje</span>
+              <span className="inline-flex items-center gap-1.5 lg:hidden">Número de compromissos</span>
+              <span className="hidden items-center gap-1.5 lg:inline-flex"><span aria-hidden="true" className="h-2 w-2 rounded-sm bg-[var(--accent-soft-bg)] ring-1 ring-[var(--accent-soft-border)]" />Avaliação</span>
+              <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--status-danger-solid)]" />Entrega atrasada</span>
+            </div>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="border-b border-[var(--border-subtle)] pb-3">
-            <CardTitle className="flex items-center gap-2">
-              <CalendarDays
-                className="h-4 w-4 text-[var(--accent-primary)]"
-                aria-hidden="true"
-              />
-              <span className="tabular-nums">
-                {selectedCell
-                  ? formatLocalDatePtBR(selectedCell.date)
-                  : "Dia selecionado"}
-              </span>
-            </CardTitle>
-            <CardDescription>
-              Entregas e avaliações registradas para esta data
-            </CardDescription>
-          </CardHeader>
+        <Card className="min-w-0 self-start">
+          <SectionHeader
+            title="Agenda do dia"
+            description={selectedCell ? formatLocalDatePtBR(selectedCell.date) : "Selecione uma data"}
+            action={<CalendarDays className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />}
+          />
           <CardContent className="space-y-4 pt-4">
             {!selectedCell ||
             (selectedCell.assignments.length === 0 &&

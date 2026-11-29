@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  CheckCircle2,
   Download,
   Monitor,
   Moon,
@@ -12,15 +11,16 @@ import {
 } from "lucide-react";
 import { useRef, useState, type ChangeEvent } from "react";
 import {
-  Badge,
+  AlertBanner,
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   ConfirmDialog,
   LoadingSkeleton,
+  PageHeader,
+  SectionHeader,
+  StatusIndicator,
+  type StatusIndicatorVariant,
 } from "@/components/ui";
 import { getTodayLocalDate } from "@/lib/domain";
 import {
@@ -35,6 +35,7 @@ import {
   CURRENT_SCHEMA_VERSION,
   STUDYCORE_STORAGE_KEY,
   type ImportSummary,
+  type StorageHealthStatus,
   type StudyCoreEnvelope,
   type ThemePreference,
 } from "@/types";
@@ -48,13 +49,13 @@ const THEME_OPTIONS: readonly {
   {
     value: "light",
     label: "Claro",
-    description: "Fundo claro de alta legibilidade diurna",
+    description: "Papel neutro claro de alta legibilidade diurna",
     icon: Sun,
   },
   {
     value: "dark",
     label: "Escuro",
-    description: "Paleta graphite/navy de baixo brilho",
+    description: "Paleta Graphite Precision de baixo brilho",
     icon: Moon,
   },
   {
@@ -64,6 +65,28 @@ const THEME_OPTIONS: readonly {
     icon: Monitor,
   },
 ] as const;
+
+const STORAGE_STATUS_META: Record<
+  Exclude<StorageHealthStatus, "loading">,
+  { label: string; variant: StatusIndicatorVariant }
+> = {
+  ready: {
+    label: "Armazenamento local ativo",
+    variant: "success",
+  },
+  corrupted: {
+    label: "Dados corrompidos preservados",
+    variant: "warning",
+  },
+  "write-error": {
+    label: "Falha ao gravar localmente",
+    variant: "warning",
+  },
+  "storage-unavailable": {
+    label: "Somente em memória nesta sessão",
+    variant: "warning",
+  },
+};
 
 export function SettingsView() {
   const { state, dispatch } = useStudyCore();
@@ -84,6 +107,7 @@ export function SettingsView() {
   }
 
   const today = getTodayLocalDate();
+  const storageMeta = STORAGE_STATUS_META[state.status];
 
   const handleExportJson = () => {
     const json = exportEnvelopeToJson(state.envelope);
@@ -139,191 +163,274 @@ export function SettingsView() {
     URL.revokeObjectURL(url);
   };
 
+  const recordCounters = [
+    { label: "Disciplinas", value: state.envelope.subjects.length },
+    { label: "Atividades", value: state.envelope.assignments.length },
+    { label: "Avaliações", value: state.envelope.assessments.length },
+    { label: "Sessões", value: state.envelope.studySessions.length },
+  ] as const;
+
   return (
-    <div className="max-w-3xl space-y-5">
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Preferências e manutenção"
+        title="Configurações"
+        description="Gerencie a aparência da interface, backups em JSON, diagnóstico do armazenamento local e ações de manutenção."
+      />
+
       {feedbackMessage ? (
-        <div
+        <AlertBanner
+          variant="success"
           role="status"
-          className="flex items-center gap-2 rounded-lg border border-[var(--status-success-border)] bg-[var(--status-success-bg)] px-4 py-3 text-sm text-[var(--status-success-text)]"
-        >
-          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{feedbackMessage}</span>
-        </div>
+          title={feedbackMessage}
+        />
       ) : null}
 
-      <Card>
-        <CardHeader className="border-b border-[var(--border-subtle)] pb-3">
-          <CardTitle>Aparência e tema</CardTitle>
-          <CardDescription>
-            Escolha o tema da interface. A preferência fica salva localmente em{" "}
-            <code>{STUDYCORE_STORAGE_KEY}</code>.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-3 pt-4 sm:grid-cols-3">
-          {THEME_OPTIONS.map((option) => {
-            const Icon = option.icon;
-            const active = state.envelope.preferences.theme === option.value;
-            return (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={active}
-                onClick={() => dispatch({ type: "SET_THEME", theme: option.value })}
-                className={cn(
-                  "flex flex-col items-start gap-1.5 rounded-md border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
-                  active
-                    ? "border-[var(--accent-primary)] bg-[var(--accent-soft-bg)]"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] hover:bg-[var(--bg-surface-hover)]",
-                )}
-              >
-                <div className="flex w-full items-center justify-between gap-2 text-sm font-semibold text-[var(--text-primary)]">
-                  <span className="inline-flex items-center gap-2">
-                    <Icon className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
-                    {option.label}
+      <section
+        aria-labelledby="settings-appearance-heading"
+        className="grid grid-cols-1 gap-4 border-t border-[var(--border-hairline)] pt-5 lg:grid-cols-12 lg:gap-8"
+      >
+        <div className="space-y-1 lg:col-span-4">
+          <h3
+            id="settings-appearance-heading"
+            className="text-sm font-semibold tracking-tight text-[var(--text-primary)]"
+          >
+            Aparência
+          </h3>
+          <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+            Escolha entre o modo claro arquitetônico, o modo escuro Graphite Precision ou o tema automático do sistema.
+          </p>
+        </div>
+
+        <Card className="overflow-hidden lg:col-span-8">
+          <SectionHeader
+            title="Tema da interface"
+            meta={
+              <code className="font-mono text-[11px]">{STUDYCORE_STORAGE_KEY}</code>
+            }
+            headingLevel="h3"
+          />
+          <CardContent className="grid grid-cols-1 gap-3 pt-4 sm:grid-cols-3">
+            {THEME_OPTIONS.map((option) => {
+              const Icon = option.icon;
+              const active = state.envelope.preferences.theme === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => dispatch({ type: "SET_THEME", theme: option.value })}
+                  className={cn(
+                    "flex cursor-pointer flex-col items-start gap-2 rounded-md border p-3.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
+                    active
+                      ? "border-[var(--accent-primary)] bg-[var(--accent-soft-bg)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] hover:bg-[var(--bg-surface-hover)]",
+                  )}
+                >
+                  <div className="flex w-full items-center justify-between gap-2 text-sm font-semibold text-[var(--text-primary)]">
+                    <span className="inline-flex items-center gap-2">
+                      <Icon
+                        className={cn(
+                          "h-4 w-4",
+                          active
+                            ? "text-[var(--accent-text)]"
+                            : "text-[var(--text-muted)]",
+                        )}
+                        aria-hidden="true"
+                      />
+                      {option.label}
+                    </span>
+                    {active ? <StatusIndicator variant="accent" label="Ativo" /> : null}
+                  </div>
+                  <span className="text-xs leading-relaxed text-[var(--text-muted)]">
+                    {option.description}
                   </span>
-                  {active ? <Badge variant="indigo">Ativo</Badge> : null}
-                </div>
-                <span className="text-xs text-[var(--text-muted)]">
-                  {option.description}
-                </span>
-              </button>
-            );
-          })}
-        </CardContent>
-      </Card>
+                </button>
+              );
+            })}
+          </CardContent>
+        </Card>
+      </section>
 
-      <Card>
-        <CardHeader className="border-b border-[var(--border-subtle)] pb-3">
-          <CardTitle>Backup e restauração (JSON)</CardTitle>
-          <CardDescription>
-            Exporte todos os seus dados em JSON ou importe um arquivo validado pelo schema v
-            {CURRENT_SCHEMA_VERSION}. Importações inválidas preservam seus dados atuais.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4 pt-4">
-          <div className="flex flex-wrap gap-3">
-            <Button variant="primary" onClick={handleExportJson}>
-              <Download className="h-4 w-4" aria-hidden="true" />
-              Exportar backup JSON
-            </Button>
+      <section
+        aria-labelledby="settings-backup-heading"
+        className="grid grid-cols-1 gap-4 border-t border-[var(--border-hairline)] pt-5 lg:grid-cols-12 lg:gap-8"
+      >
+        <div className="space-y-1 lg:col-span-4">
+          <h3
+            id="settings-backup-heading"
+            className="text-sm font-semibold tracking-tight text-[var(--text-primary)]"
+          >
+            Backup e diagnóstico
+          </h3>
+          <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+            Exporte ou importe snapshots validados em JSON (schema v{CURRENT_SCHEMA_VERSION}) e acompanhe a integridade do armazenamento local.
+          </p>
+        </div>
 
-            <input
-              ref={fileInputRef}
-              id="backup-import-input"
-              type="file"
-              tabIndex={-1}
-              aria-label="Selecionar arquivo de backup JSON"
-              accept=".json,application/json"
-              onChange={handleFileChange}
-              className="sr-only"
+        <div className="space-y-4 lg:col-span-8">
+          <Card className="overflow-hidden">
+            <SectionHeader
+              title="Backup e restauração (JSON)"
+              description="Arquivos inválidos ou fora do contrato são rejeitados preservando integralmente seus dados atuais."
+              headingLevel="h3"
             />
-            <Button variant="outline" onClick={() => fileInputRef.current?.click()}>
-              <Upload className="h-4 w-4" aria-hidden="true" />
-              Importar backup JSON
-            </Button>
-          </div>
+            <CardContent className="space-y-4 pt-4">
+              <div className="flex flex-wrap gap-2.5">
+                <Button variant="primary" onClick={handleExportJson}>
+                  <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Exportar backup JSON
+                </Button>
 
-          {importErrors.length > 0 ? (
-            <div
-              role="alert"
-              className="rounded-md border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] p-4 text-sm text-[var(--status-danger-text)]"
-            >
-              <p className="font-semibold">
-                Importação rejeitada — os dados atuais foram preservados intactos:
-              </p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs">
-                {importErrors.map((err, index) => (
-                  <li key={index}>{err}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </CardContent>
-      </Card>
+                <input
+                  ref={fileInputRef}
+                  id="backup-import-input"
+                  type="file"
+                  tabIndex={-1}
+                  aria-label="Selecionar arquivo de backup JSON"
+                  accept=".json,application/json"
+                  onChange={handleFileChange}
+                  className="sr-only"
+                />
+                <Button
+                  variant="outline"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Upload className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Importar backup JSON
+                </Button>
+              </div>
 
-      <Card>
-        <CardHeader className="border-b border-[var(--border-subtle)] pb-3">
-          <CardTitle>Diagnóstico do armazenamento local</CardTitle>
-          <CardDescription>
-            Chave persistente: <code>{STUDYCORE_STORAGE_KEY}</code> · Schema v
-            {CURRENT_SCHEMA_VERSION}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3 pt-4 text-sm">
-          <div className="flex flex-wrap items-center gap-3">
-            <Badge variant={state.status === "ready" ? "success" : "warning"}>
-              Estado: {state.status}
-            </Badge>
-            <span className="text-xs tabular-nums text-[var(--text-secondary)]">
-              {state.envelope.subjects.length} disciplina(s) ·{" "}
-              {state.envelope.assignments.length} atividade(s) ·{" "}
-              {state.envelope.assessments.length} avaliação(ões) ·{" "}
-              {state.envelope.studySessions.length} sessão(ões)
-            </span>
-          </div>
-          {state.status === "corrupted" ? (
-            <div
-              role="alert"
-              className="space-y-2 rounded-md border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] p-3 text-xs text-[var(--status-warning-text)]"
-            >
-              <p className="font-semibold">
-                Conteúdo corrompido preservado sem sobrescrita automática.
-              </p>
-              {state.storageErrors.length > 0 ? (
-                <ul className="list-disc space-y-1 pl-5">
-                  {state.storageErrors.map((err, index) => (
-                    <li key={index}>{err}</li>
-                  ))}
-                </ul>
+              {importErrors.length > 0 ? (
+                <AlertBanner
+                  variant="danger"
+                  role="alert"
+                  title="Importação rejeitada — os dados atuais foram preservados intactos:"
+                  description={
+                    <ul className="mt-1 list-disc space-y-1 pl-5">
+                      {importErrors.map((err, index) => (
+                        <li key={index}>{err}</li>
+                      ))}
+                    </ul>
+                  }
+                />
               ) : null}
-              {state.corruptedRawPayload !== null ? (
-                <div className="pt-1">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={handleDownloadCorruptedRaw}
+            </CardContent>
+          </Card>
+
+          <Card className="overflow-hidden">
+            <SectionHeader
+              title="Diagnóstico do armazenamento local"
+              meta={
+                <span className="font-mono text-[11px]">
+                  {STUDYCORE_STORAGE_KEY} · Schema v{CURRENT_SCHEMA_VERSION}
+                </span>
+              }
+              action={
+                <StatusIndicator
+                  variant={storageMeta.variant}
+                  label={storageMeta.label}
+                />
+              }
+              headingLevel="h3"
+            />
+            <CardContent className="space-y-4 pt-4">
+              <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {recordCounters.map((counter) => (
+                  <div
+                    key={counter.label}
+                    className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface-subtle)]/70 px-3 py-2.5"
                   >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    Baixar conteúdo bruto
-                  </Button>
-                </div>
+                    <dt className="text-[11px] font-medium text-[var(--text-muted)]">
+                      {counter.label}
+                    </dt>
+                    <dd className="mt-1 font-mono text-base font-semibold tabular-nums text-[var(--text-primary)]">
+                      {counter.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              {state.status === "corrupted" ? (
+                <AlertBanner
+                  variant="warning"
+                  role="alert"
+                  title="Conteúdo corrompido preservado sem sobrescrita automática."
+                  description={
+                    state.storageErrors.length > 0 ? (
+                      <ul className="list-disc space-y-1 pl-5">
+                        {state.storageErrors.map((err, index) => (
+                          <li key={index}>{err}</li>
+                        ))}
+                      </ul>
+                    ) : undefined
+                  }
+                  actions={
+                    state.corruptedRawPayload !== null ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={handleDownloadCorruptedRaw}
+                      >
+                        <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        Baixar conteúdo bruto
+                      </Button>
+                    ) : undefined
+                  }
+                />
               ) : null}
-            </div>
-          ) : null}
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
 
-      <Card>
-        <CardHeader className="border-b border-[var(--border-subtle)] pb-3">
-          <CardTitle>Dados demonstrativos (fictícios)</CardTitle>
-          <CardDescription>
-            Substitui os registros atuais por um conjunto de exemplo para avaliação da interface,
-            preservando o tema selecionado.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="pt-4">
-          <Button variant="secondary" onClick={() => setDemoDialogOpen(true)}>
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-            Restaurar dados demonstrativos (fictícios)
-          </Button>
-        </CardContent>
-      </Card>
+      <section
+        aria-labelledby="settings-danger-heading"
+        className="grid grid-cols-1 gap-4 border-t border-[var(--border-hairline)] pt-5 lg:grid-cols-12 lg:gap-8"
+      >
+        <div className="space-y-1 lg:col-span-4">
+          <h3
+            id="settings-danger-heading"
+            className="text-sm font-semibold tracking-tight text-[var(--text-primary)]"
+          >
+            Manutenção e ações destrutivas
+          </h3>
+          <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+            Ações que substituem ou removem todos os registros locais exigem confirmação explícita antes de alterar o armazenamento.
+          </p>
+        </div>
 
-      <Card className="border-[var(--status-danger-border)]">
-        <CardHeader className="border-b border-[var(--status-danger-border)] pb-3">
-          <CardTitle className="text-[var(--status-danger-text)]">Zona de perigo</CardTitle>
-          <CardDescription>
-            Apaga permanentemente todas as disciplinas, atividades, avaliações e sessões salvas
-            neste navegador.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="pt-4">
-          <Button variant="danger" onClick={() => setResetDialogOpen(true)}>
-            <Trash2 className="h-4 w-4" aria-hidden="true" />
-            Apagar todos os dados
-          </Button>
-        </CardContent>
-      </Card>
+        <div className="space-y-4 lg:col-span-8">
+          <Card className="overflow-hidden">
+            <SectionHeader
+              title="Dados demonstrativos (fictícios)"
+              description="Substitui os registros atuais por um conjunto de exemplo para avaliação da interface, preservando o tema selecionado."
+              headingLevel="h3"
+            />
+            <CardContent className="pt-4">
+              <Button variant="secondary" onClick={() => setDemoDialogOpen(true)}>
+                <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Restaurar dados demonstrativos (fictícios)
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="overflow-hidden border-[var(--status-danger-border)]">
+            <SectionHeader
+              title="Zona de perigo"
+              description="Apaga permanentemente todas as disciplinas, atividades, avaliações e sessões salvas neste navegador."
+              headingLevel="h3"
+              className="border-[var(--status-danger-border)] bg-[var(--status-danger-bg)]/45"
+            />
+            <CardContent className="pt-4">
+              <Button variant="danger" onClick={() => setResetDialogOpen(true)}>
+                <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Apagar todos os dados
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
 
       <ConfirmDialog
         open={pendingImport !== null}
@@ -336,7 +443,7 @@ export function SettingsView() {
         description="O arquivo de backup foi validado com sucesso. Deseja substituir todos os dados atuais pelos registros do backup?"
         details={
           pendingImport ? (
-            <ul className="list-disc space-y-1 pl-5 text-xs tabular-nums text-[var(--text-secondary)]">
+            <ul className="list-disc space-y-1 pl-5 font-mono text-xs tabular-nums text-[var(--text-secondary)]">
               <li>{pendingImport.summary.subjectsCount} disciplina(s)</li>
               <li>{pendingImport.summary.assignmentsCount} atividade(s)</li>
               <li>{pendingImport.summary.assessmentsCount} avaliação(ões)</li>

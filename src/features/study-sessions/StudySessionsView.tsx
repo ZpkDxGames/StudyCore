@@ -1,26 +1,30 @@
 "use client";
 
-import { Clock, Pencil, Plus, Trash2 } from "lucide-react";
+import { BookOpen, CalendarDays, Clock, History, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import {
+  AlertBanner,
   Badge,
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+  ChartSurface,
   ConfirmDialog,
   EmptyState,
   FormField,
   Input,
   LoadingSkeleton,
+  MetricStrip,
   ModalDialog,
+  PageHeader,
+  SectionHeader,
   Select,
   Textarea,
+  type MetricStripItem,
 } from "@/components/ui";
 import {
+  calculateDailyStudyBreakdown,
   calculateStudyDistributionBySubject,
   calculateWeeklyStudyMinutes,
   formatLocalDatePtBR,
@@ -31,6 +35,7 @@ import {
   getWeekBounds,
   isDateWithinRange,
 } from "@/lib/domain";
+import { cn } from "@/lib/utils";
 import { createStudySessionInputSchema } from "@/lib/validation";
 import { useStudyCore } from "@/state";
 import type { StudySession } from "@/types";
@@ -83,6 +88,11 @@ export function StudySessionsView() {
     state.envelope.subjects,
     state.envelope.studySessions,
   );
+  const weeklyDays = calculateDailyStudyBreakdown(
+    state.envelope.studySessions,
+    today,
+  );
+  const maxDailyMinutes = Math.max(...weeklyDays.map((day) => day.totalMinutes), 0);
 
   const filteredSessions = [...state.envelope.studySessions]
     .filter((item) =>
@@ -163,201 +173,307 @@ export function StudySessionsView() {
     setModalOpen(false);
   };
 
+  const metricItems: readonly MetricStripItem[] = [
+    {
+      id: "weekly-minutes",
+      label: "Total na semana",
+      value: formatStudyDurationPtBR(weeklyMinutes),
+      icon: <Clock className="h-3.5 w-3.5" />,
+      tone: weeklyMinutes > 0 ? "accent" : "default",
+      meta: (
+        <span className="font-mono tabular-nums">
+          {weeklyMinutes} min · {formatLocalDatePtBR(weekBounds.start)}–
+          {formatLocalDatePtBR(weekBounds.end)}
+        </span>
+      ),
+    },
+    {
+      id: "weekly-sessions",
+      label: "Sessões na semana",
+      value: weeklySessionsCount,
+      icon: <CalendarDays className="h-3.5 w-3.5" />,
+      meta: "Segunda a domingo (local)",
+    },
+    {
+      id: "accumulated-total",
+      label: "Total acumulado",
+      value: formatStudyDurationPtBR(totalAllTimeMinutes),
+      icon: <History className="h-3.5 w-3.5" />,
+      meta: (
+        <span className="font-mono tabular-nums">
+          {totalAllTimeMinutes} min · {state.envelope.studySessions.length} sessão(ões)
+        </span>
+      ),
+    },
+    {
+      id: "studied-subjects",
+      label: "Disciplinas estudadas",
+      value: distribution.length,
+      icon: <BookOpen className="h-3.5 w-3.5" />,
+      meta: `${activeSubjects.length} ativa(s) no semestre`,
+    },
+  ];
+
   return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-1.5">
-            <CardDescription className="font-medium text-[var(--text-secondary)]">
-              Total na semana atual
-            </CardDescription>
-            <CardTitle className="text-2xl tabular-nums">
-              {formatStudyDurationPtBR(weeklyMinutes)}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs tabular-nums text-[var(--text-muted)]">
-            {weeklyMinutes} min ({formatLocalDatePtBR(weekBounds.start)} a{" "}
-            {formatLocalDatePtBR(weekBounds.end)})
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-1.5">
-            <CardDescription className="font-medium text-[var(--text-secondary)]">
-              Sessões nesta semana
-            </CardDescription>
-            <CardTitle className="text-2xl tabular-nums">
-              {weeklySessionsCount}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-[var(--text-muted)]">
-            Semana de segunda a domingo no fuso local
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-1.5">
-            <CardDescription className="font-medium text-[var(--text-secondary)]">
-              Total acumulado
-            </CardDescription>
-            <CardTitle className="text-2xl tabular-nums">
-              {formatStudyDurationPtBR(totalAllTimeMinutes)}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs tabular-nums text-[var(--text-muted)]">
-            {totalAllTimeMinutes} minutos em {state.envelope.studySessions.length}{" "}
-            sessão(ões)
-          </CardContent>
-        </Card>
-      </div>
-
-      {distribution.length > 0 ? (
-        <Card>
-          <CardHeader className="border-b border-[var(--border-subtle)] pb-3">
-            <CardTitle>Distribuição por disciplina</CardTitle>
-            <CardDescription>
-              Proporção acumulada do tempo dedicado por disciplina
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3 pt-4">
-            {distribution.map((item) => (
-              <div key={item.subjectId} className="space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="inline-block h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: item.color }}
-                      aria-hidden="true"
-                    />
-                    <span className="font-medium text-[var(--text-primary)]">
-                      {item.subjectName}
-                    </span>
-                    {item.isArchived ? (
-                      <Badge variant="archived">Arquivada</Badge>
-                    ) : null}
-                  </div>
-                  <span className="text-xs font-medium tabular-nums text-[var(--text-secondary)]">
-                    {formatStudyDurationPtBR(item.totalMinutes)} ({item.totalMinutes} min ·{" "}
-                    {item.percentage.toFixed(1).replace(".", ",")}%)
-                  </span>
-                </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-surface-hover)]">
-                  <div
-                    className="h-full rounded-full"
-                    style={{
-                      width: `${Math.max(item.percentage, 2)}%`,
-                      backgroundColor: item.color,
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      ) : null}
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="w-full sm:max-w-xs">
-          <FormField id="filter-study-subject" label="Filtrar histórico por disciplina">
-            <Select
-              id="filter-study-subject"
-              value={subjectFilter}
-              onChange={(event) => setSubjectFilter(event.target.value)}
-            >
-              <option value="all">Todas as disciplinas</option>
-              {state.envelope.subjects.map((subject) => (
-                <option key={subject.id} value={subject.id}>
-                  {formatSubjectOptionLabel(subject)}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-        </div>
-
-        <Button onClick={openCreateModal} disabled={activeSubjects.length === 0}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Registrar sessão
-        </Button>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Rotina de estudos"
+        title="Sessões de estudo"
+        description="Registre sessões manuais por disciplina e acompanhe a carga horária semanal."
+        actions={
+          <Button onClick={openCreateModal} disabled={activeSubjects.length === 0}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Registrar sessão
+          </Button>
+        }
+      />
 
       {state.lastActionError ? (
-        <div
+        <AlertBanner
+          variant="danger"
           role="alert"
-          className="rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-4 py-3 text-sm text-[var(--status-danger-text)]"
-        >
-          {state.lastActionError}
+          title="Não foi possível concluir a alteração"
+          description={state.lastActionError}
+        />
+      ) : null}
+
+      <MetricStrip items={metricItems} ariaLabel="Indicadores de estudo" />
+
+      {state.envelope.studySessions.length > 0 ? (
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <ChartSurface
+              title="Ritmo na semana (Seg–Dom)"
+              description="Minutos reais registrados no intervalo semanal atual"
+              meta={<span className="font-mono">{formatStudyDurationPtBR(weeklyMinutes)}</span>}
+              footer={
+                weeklyMinutes > 0
+                  ? "Somatório diário a partir das sessões gravadas."
+                  : "Nenhuma sessão registrada dentro desta semana."
+              }
+            >
+              <div
+                role="list"
+                aria-label="Minutos estudados por dia nesta semana"
+                className="grid grid-cols-7 gap-1.5 sm:gap-2.5"
+              >
+                {weeklyDays.map((day) => {
+                  const isToday = day.date === today;
+                  const heightPercent =
+                    maxDailyMinutes > 0 && day.totalMinutes > 0
+                      ? Math.max(12, Math.round((day.totalMinutes / maxDailyMinutes) * 100))
+                      : 0;
+
+                  return (
+                    <div
+                      key={day.date}
+                      role="listitem"
+                      aria-label={`${day.weekdayShortLabel} (${formatLocalDatePtBR(day.date)}): ${day.totalMinutes} minutos`}
+                      className="flex min-w-0 flex-col items-center gap-2"
+                    >
+                      <span className="font-mono text-[10px] tabular-nums text-[var(--text-muted)] sm:text-[11px]">
+                        {day.totalMinutes > 0 ? `${day.totalMinutes}m` : "—"}
+                      </span>
+                      <div className="flex h-24 w-full items-end justify-center border-b border-[var(--border-subtle)] pb-1">
+                        <div className="flex h-full w-full max-w-[24px] items-end justify-center rounded-t-[4px] bg-[var(--bg-surface-subtle)]/70">
+                          <div
+                            className={cn(
+                              "w-full rounded-t-[4px] transition-all duration-150",
+                              heightPercent > 0
+                                ? isToday
+                                  ? "bg-[var(--chart-bar)]"
+                                  : "bg-[var(--chart-bar)]/75"
+                                : "h-[3px] rounded-full bg-[var(--border-strong)]/60",
+                            )}
+                            style={
+                              heightPercent > 0 ? { height: `${heightPercent}%` } : undefined
+                            }
+                          />
+                        </div>
+                      </div>
+                      <span
+                        className={cn(
+                          "text-[11px] font-medium",
+                          isToday
+                            ? "text-[var(--accent-text)]"
+                            : "text-[var(--text-muted)]",
+                        )}
+                      >
+                        {day.weekdayShortLabel}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </ChartSurface>
+          </div>
+
+          <Card className="overflow-hidden lg:col-span-7">
+            <SectionHeader
+              title="Distribuição por disciplina"
+              meta={`${distribution.length} disciplina(s)`}
+              description="Proporção acumulada do tempo dedicado por matéria"
+              headingLevel="h3"
+            />
+            <CardContent className="space-y-3.5 pt-4">
+              {distribution.map((item) => (
+                <div key={item.subjectId} className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span
+                        className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: item.color }}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate font-medium text-[var(--text-primary)]">
+                        {item.subjectName}
+                      </span>
+                      {item.isArchived ? (
+                        <Badge variant="archived">Arquivada</Badge>
+                      ) : null}
+                    </div>
+                    <span className="font-mono text-xs font-medium tabular-nums text-[var(--text-secondary)]">
+                      {formatStudyDurationPtBR(item.totalMinutes)} ({item.totalMinutes} min ·{" "}
+                      {item.percentage.toFixed(1).replace(".", ",")}%)
+                    </span>
+                  </div>
+                  <div
+                    className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-surface-hover)]"
+                    aria-hidden="true"
+                  >
+                    <div
+                      className="h-full rounded-full transition-all duration-150"
+                      style={{
+                        width: `${Math.max(item.percentage, 2)}%`,
+                        backgroundColor: item.color,
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
         </div>
       ) : null}
 
-      {activeSubjects.length === 0 ? (
-        <EmptyState
-          icon={<Clock className="h-5 w-5" aria-hidden="true" />}
-          title="Cadastre uma disciplina ativa primeiro"
-          description="Para registrar sessões de estudo, é necessário ter pelo menos uma disciplina ativa."
-          action={
-            <Link
-              href="/disciplinas"
-              className="inline-flex h-9 items-center justify-center rounded-md bg-[var(--accent-primary)] px-3.5 text-sm font-medium text-white hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)]"
-            >
-              Ir para Disciplinas
-            </Link>
-          }
-        />
-      ) : filteredSessions.length === 0 ? (
-        <EmptyState
-          icon={<Clock className="h-5 w-5" aria-hidden="true" />}
-          title="Nenhuma sessão de estudo registrada"
-          description="Registre suas sessões manuais informando disciplina, data e duração positiva em minutos."
-          action={
-            <Button onClick={openCreateModal}>
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Registrar primeira sessão
-            </Button>
-          }
-        />
-      ) : (
-        <Card>
-          <CardContent className="p-0">
-            <ul className="divide-y divide-[var(--border-subtle)]">
+      <section aria-label="Histórico de sessões de estudo" className="space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="w-full sm:max-w-xs">
+            <FormField id="filter-study-subject" label="Filtrar histórico por disciplina">
+              <Select
+                id="filter-study-subject"
+                value={subjectFilter}
+                onChange={(event) => setSubjectFilter(event.target.value)}
+              >
+                <option value="all">Todas as disciplinas</option>
+                {state.envelope.subjects.map((subject) => (
+                  <option key={subject.id} value={subject.id}>
+                    {formatSubjectOptionLabel(subject)}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+          </div>
+
+          <p
+            role="status"
+            aria-live="polite"
+            className="font-mono text-xs tabular-nums text-[var(--text-muted)]"
+          >
+            Exibindo {filteredSessions.length} de {state.envelope.studySessions.length}{" "}
+            sessão(ões)
+          </p>
+        </div>
+
+        {activeSubjects.length === 0 ? (
+          <EmptyState
+            icon={<Clock className="h-5 w-5" aria-hidden="true" />}
+            title="Cadastre uma disciplina ativa primeiro"
+            description="Para registrar sessões de estudo, é necessário ter pelo menos uma disciplina ativa."
+            action={
+              <Link
+                href="/disciplinas"
+                className="inline-flex min-h-9 items-center justify-center rounded-md bg-[var(--accent-primary)] px-3.5 text-sm font-medium text-white shadow-[var(--shadow-xs)] hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)]"
+              >
+                Ir para Disciplinas
+              </Link>
+            }
+          />
+        ) : filteredSessions.length === 0 ? (
+          <EmptyState
+            icon={<Clock className="h-5 w-5" aria-hidden="true" />}
+            title="Nenhuma sessão de estudo registrada"
+            description={
+              subjectFilter === "all"
+                ? "Registre suas sessões manuais informando disciplina, data e duração positiva em minutos."
+                : "Nenhuma sessão corresponde à disciplina selecionada no filtro."
+            }
+            action={
+              subjectFilter === "all" ? (
+                <Button onClick={openCreateModal}>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Registrar primeira sessão
+                </Button>
+              ) : (
+                <Button variant="outline" onClick={() => setSubjectFilter("all")}>
+                  Limpar filtro
+                </Button>
+              )
+            }
+          />
+        ) : (
+          <Card className="overflow-hidden">
+            <SectionHeader
+              title="Histórico de sessões"
+              meta={`${filteredSessions.length} registro(s)`}
+              headingLevel="h3"
+            />
+            <ul className="divide-y divide-[var(--border-hairline)]">
               {filteredSessions.map((session) => {
                 const subject = subjectById.get(session.subjectId);
                 return (
                   <li
                     key={session.id}
-                    className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                    className="flex flex-col gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-[var(--bg-surface-subtle)]/55 sm:flex-row sm:items-center sm:justify-between sm:px-5"
                   >
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-                          style={{ backgroundColor: subject?.color ?? "#64748B" }}
-                          aria-hidden="true"
-                        />
-                        <span className="text-sm font-semibold text-[var(--text-primary)]">
-                          {subject?.name ?? "Disciplina"}
-                        </span>
-                        <Badge variant="indigo" className="tabular-nums">
-                          {formatStudyDurationPtBR(session.durationMinutes)} (
-                          {session.durationMinutes} min)
-                        </Badge>
-                        {subject?.status === "archived" ? (
-                          <Badge variant="archived">Arquivada</Badge>
+                    <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                      <span
+                        className="mt-1.5 inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: subject?.color ?? "#64748B" }}
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="break-words text-sm font-semibold leading-snug text-[var(--text-primary)]">
+                            {subject?.name ?? "Disciplina"}
+                          </span>
+                          {subject?.status === "archived" ? (
+                            <Badge variant="archived">Arquivada</Badge>
+                          ) : null}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                          <span className="font-medium text-[var(--accent-text)]">
+                            {formatStudyDurationPtBR(session.durationMinutes)} (
+                            {session.durationMinutes} min)
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>Data: {formatLocalDatePtBR(session.date)}</span>
+                        </div>
+
+                        {session.notes ? (
+                          <p className="break-words text-xs leading-relaxed text-[var(--text-secondary)]">
+                            {session.notes}
+                          </p>
                         ) : null}
                       </div>
-                      <p className="text-xs tabular-nums text-[var(--text-muted)]">
-                        Data: {formatLocalDatePtBR(session.date)}
-                      </p>
-                      {session.notes ? (
-                        <p className="text-xs text-[var(--text-secondary)]">
-                          {session.notes}
-                        </p>
-                      ) : null}
                     </div>
 
-                    <div className="flex shrink-0 flex-wrap gap-2">
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
                       <Button
                         size="sm"
                         variant="outline"
+                        className="min-h-9"
                         aria-label={`Editar sessão de ${subject?.name ?? "estudo"} em ${formatLocalDatePtBR(session.date)}`}
                         onClick={() => openEditModal(session)}
                       >
@@ -367,8 +483,8 @@ export function StudySessionsView() {
                       <Button
                         size="sm"
                         variant="ghost"
+                        className="min-h-9 text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)]"
                         aria-label={`Excluir sessão de ${subject?.name ?? "estudo"} em ${formatLocalDatePtBR(session.date)}`}
-                        className="text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)]"
                         onClick={() => setDeleteTarget(session)}
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -379,9 +495,9 @@ export function StudySessionsView() {
                 );
               })}
             </ul>
-          </CardContent>
-        </Card>
-      )}
+          </Card>
+        )}
+      </section>
 
       <ModalDialog
         open={modalOpen}

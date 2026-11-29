@@ -358,3 +358,23 @@ Pacote de planejamento preparado com auxílio do ChatGPT para orientar o desenvo
   - Verificação no servidor de produção local (`next start`, subagente navegador `5f0c90e8`): pré-carregamento dos 2 arquivos `font/woff2` (`200 OK`), zero erros de console e zero falhas HTTP nas **8 rotas**, drawer móvel (`44 px` de altura por link), alternância e persistência `Claro`/`Escuro`/`Sistema`, ação rápida `Concluir` atualizando indicadores (`3 -> 2`), barras do histograma `26 px`, `MetricStrip` alinhado (`285,5×107 px` em `1440×900`) e **zero overflow horizontal em `320×568`** (inclusive `/configuracoes`, corrigindo o overflow observado no Milestone 1).
 - **Bloqueio transparente de captura de imagem:** O método `capturePage` do `webview_browser` sofreu *timeout* (`CAPTURE_FAILED: capturePage timed out`, `latest_screenshot: none`), e `page.evaluate` é bloqueado pelo sandbox do webview; por isso nenhum arquivo fictício foi salvo em `docs/evidence/ui-revamp/after/`.
 - **Estado da revisão:** Milestone 2 concluído e verificado em código, testes e navegador; aguardando revisão e aprovação visual explícita do operador antes de iniciar o **Milestone 3**.
+
+---
+
+### Milestone 3 — Interface dos módulos acadêmicos
+- **Data e fuso:** 2026-11-29, horário de Brasília (UTC−03:00).
+- **Solicitação:** continuar o projeto a partir da conversa de planejamento, com melhorias de UI. Primeira rodada limitada aos quatro módulos acadêmicos planejados, em `release/1.1.0`, sem publicar ou alterar `main`.
+- **Implementação (R02–R05 e R10):** Disciplinas ganhou filtros com estado acessível e cartões mais legíveis; Atividades ganhou ação principal em destaque, filtros agrupados e menos sinalizações redundantes; Avaliações separa médias e lançamentos, mantendo nota zero distinta de nota ausente; Calendário mostra contagens no mobile, prévias e excedente no desktop, e indica a data atual, o dia selecionado e entregas atrasadas. Não houve mudança em domínio, persistência, dependências ou versão do pacote.
+- **Testes:** `npm run lint`, `npm run typecheck`, `npm run test` (18 arquivos, 64 testes aprovados) e `npm run build` aprovados. Quatro testes novos cobrem filtro de disciplinas, concluir atividade atrasada, notas zero/ausentes e navegação da agenda. O typecheck inicial apontou que os fixtures indexados podiam ser indefinidos; a preparação dos fixtures foi corrigida com `slice`/`map` antes do reteste.
+- **Navegador:** build de produção local com dados fictícios; as quatro rotas não apresentaram overflow horizontal nos viewports de 320×568 e 1440×900, em claro e escuro. Verificados avanço para o próximo mês, retorno a Hoje, indicação de atraso e retorno de foco a “Nova disciplina” após Escape. Capturas foram inspecionadas no navegador, sem novos PNGs versionados.
+- **Status:** mudanças locais, ainda sem commit ou deploy. Aguardando revisão visual do estudante.
+
+---
+
+### Milestones 4–6 — Módulos restantes, auditoria e candidata local
+- **Data e fuso:** 2026-11-29, horário de Brasília (UTC−03:00).
+- **Solicitação:** conduzir a conclusão da revisão de interface junto da conversa existente no navegador e do Antigravity no desktop.
+- **Divisão real de trabalho:** ChatGPT no navegador revisou a direção de design e propôs a matriz de aceitação, sem editar arquivos. Antigravity implementou as views de Estudos, Desempenho e Configurações e acrescentou testes. Plexy corrigiu a hidratação de fixtures no teste axe, validou uma cópia isolada, executou a auditoria no Chrome e preparou os metadados locais de 1.1.0.
+- **Verificação:** 69 testes em 19 arquivos, lint, typecheck e build aprovados. Foram verificadas 112 combinações de rota, largura e tema/estado, sem overflow da página. Confirmados gráficos, retorno de foco, cancelamento da limpeza e persistência depois da recarga. Evidência e limites em `docs/UI_REVAMP_REPORT.md`.
+- **Refinamento final:** a inspeção móvel de Desempenho mostrou rótulos cortados em 320 px; o MetricStrip passou a quebrar texto e dimensionar os valores no espaço disponível. A captura que revelou o corte foi preservada em `docs/evidence/ui-revamp/after/`.
+- **Status:** candidata local, aguardando revisão visual do operador. Sem commit, push, merge ou deploy.

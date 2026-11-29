@@ -21,6 +21,8 @@ import {
   Input,
   LoadingSkeleton,
   ModalDialog,
+  PageHeader,
+  SectionHeader,
   Select,
   Textarea,
 } from "@/components/ui";
@@ -186,8 +188,20 @@ export function AssignmentsView() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <PageHeader
+        eyebrow="Organização acadêmica"
+        title="Entregas e tarefas"
+        description="Organize entregas por prazo e acompanhe o que ainda precisa ser feito."
+        actions={
+          <Button onClick={openCreateModal} disabled={activeSubjects.length === 0}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Nova atividade
+          </Button>
+        }
+      />
+
+      <div className="flex flex-col gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-4 md:flex-row md:items-end md:justify-between">
+        <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
           <FormField id="filter-assignment-subject" label="Filtrar por disciplina">
             <Select
               id="filter-assignment-subject"
@@ -218,13 +232,9 @@ export function AssignmentsView() {
         </div>
 
         <div className="flex items-center justify-between gap-3 md:justify-end">
-          <span className="text-xs tabular-nums text-[var(--text-muted)]">
+          <span role="status" className="text-xs tabular-nums text-[var(--text-muted)]">
             Exibindo {filteredAssignments.length} de {state.envelope.assignments.length}
           </span>
-          <Button onClick={openCreateModal} disabled={activeSubjects.length === 0}>
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Nova atividade
-          </Button>
         </div>
       </div>
 
@@ -263,6 +273,7 @@ export function AssignmentsView() {
         />
       ) : (
         <Card>
+          <SectionHeader title="Lista de entregas" />
           <CardContent className="p-0">
             <ul className="divide-y divide-[var(--border-subtle)]">
               {filteredAssignments.map((assignment) => {
@@ -288,7 +299,7 @@ export function AssignmentsView() {
                             ? `Marcar "${assignment.title}" como pendente`
                             : `Marcar "${assignment.title}" como concluída`
                         }
-                        className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--accent-soft-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                        className="mt-0.5 inline-flex h-11 w-11 shrink-0 sm:h-9 sm:w-9 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--accent-soft-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                       >
                         {completed ? (
                           <CheckCircle2
@@ -304,7 +315,7 @@ export function AssignmentsView() {
                         <div className="flex flex-wrap items-center gap-2">
                           <span
                             className={cn(
-                              "text-sm font-semibold",
+                              "min-w-0 break-words text-sm font-semibold",
                               completed
                                 ? "line-through text-[var(--text-muted)]"
                                 : "text-[var(--text-primary)]",
@@ -320,11 +331,13 @@ export function AssignmentsView() {
                           ) : completed ? (
                             <Badge variant="success">Concluída</Badge>
                           ) : (
-                            <Badge variant="indigo">Pendente</Badge>
+                            <span className="text-xs text-[var(--text-muted)]">Pendente</span>
                           )}
-                          <Badge variant={PRIORITY_VARIANTS[assignment.priority]}>
-                            {PRIORITY_LABELS[assignment.priority]}
-                          </Badge>
+                          {assignment.priority !== "low" && !completed ? (
+                            <Badge variant={PRIORITY_VARIANTS[assignment.priority]}>
+                              {PRIORITY_LABELS[assignment.priority]}
+                            </Badge>
+                          ) : null}
                           {subject?.status === "archived" ? (
                             <Badge variant="archived">Arquivada</Badge>
                           ) : null}
@@ -336,20 +349,24 @@ export function AssignmentsView() {
                             style={{ backgroundColor: subject?.color ?? "#64748B" }}
                             aria-hidden="true"
                           />
-                          {subject?.name ?? "Disciplina"} · Prazo:{" "}
+                          {subject?.name ?? "Disciplina"} ·{" "}
+                          {assignment.priority === "low" || completed
+                            ? `${PRIORITY_LABELS[assignment.priority]} · `
+                            : ""}
+                          Prazo:{" "}
                           <span className="font-medium tabular-nums text-[var(--text-secondary)]">
                             {formatLocalDatePtBR(assignment.dueDate)}
                           </span>
                         </p>
                         {assignment.description ? (
-                          <p className="text-xs text-[var(--text-secondary)]">
+                          <p className="break-words text-xs text-[var(--text-secondary)]">
                             {assignment.description}
                           </p>
                         ) : null}
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 flex-wrap gap-2 pl-11 sm:pl-0">
+                    <div className="flex shrink-0 flex-wrap gap-2 pl-14 sm:pl-0">
                       <Button
                         size="sm"
                         variant="outline"

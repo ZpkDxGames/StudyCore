@@ -6,6 +6,13 @@ O formato é inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ---
 
+## [1.1.0] — Candidata local
+
+- Nova identidade Graphite Precision, tipografia Geist local, navegação responsiva e painel semanal redesenhado.
+- Disciplinas, Atividades e Avaliações receberam hierarquia consistente, ações primárias mais visíveis e filtros com feedback. A grade mensal mostra contagens no mobile e prévias no desktop.
+- Estudos ganhou indicadores e histórico mais legíveis; Desempenho mantém a distinção entre zero e ausência de nota; Configurações separa tema, backups, diagnóstico e manutenção.
+- As regras acadêmicas, a validação de backups e o formato `studycore:v1` permanecem compatíveis com a versão anterior.
+
 ## [1.0.0] — Preparada localmente (não publicada)
 
 > **Estado da release:** versão `1.0.0` preparada e validada no workspace local (ainda sem commits Git, tags, release remota no GitHub ou publicação em hospedagem).

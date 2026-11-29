@@ -16,6 +16,8 @@ import {
   Input,
   LoadingSkeleton,
   ModalDialog,
+  PageHeader,
+  SegmentedControl,
 } from "@/components/ui";
 import {
   calculateSubjectAcademicSummaries,
@@ -142,41 +144,31 @@ export function SubjectsView() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div
-          className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1"
-          role="tablist"
-          aria-label="Filtro de disciplinas"
-        >
-          {(
-            [
-              { key: "active", label: `Ativas (${activeCount})` },
-              { key: "archived", label: `Arquivadas (${archivedCount})` },
-              { key: "all", label: `Todas (${allSummaries.length})` },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={filter === tab.key}
-              onClick={() => setFilter(tab.key)}
-              className={cn(
-                "rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
-                filter === tab.key
-                  ? "bg-[var(--accent-soft-bg)] text-[var(--accent-soft-text)] font-semibold"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+      <PageHeader
+        eyebrow="Organização acadêmica"
+        title="Suas disciplinas"
+        description="Acompanhe suas matérias, médias e pendências em um só lugar."
+        actions={
+          <Button onClick={openCreateModal}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Nova disciplina
+          </Button>
+        }
+      />
 
-        <Button onClick={openCreateModal}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Nova disciplina
-        </Button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SegmentedControl
+          ariaLabel="Filtro de disciplinas"
+          value={filter}
+          onChange={setFilter}
+          size="md"
+          className="[&_button]:min-h-9"
+          options={[
+            { value: "active", label: `Ativas (${activeCount})` },
+            { value: "archived", label: `Arquivadas (${archivedCount})` },
+            { value: "all", label: `Todas (${allSummaries.length})` },
+          ]}
+        />
       </div>
 
       {state.lastActionError ? (
@@ -218,20 +210,20 @@ export function SubjectsView() {
             return (
               <Card
                 key={subject.id}
-                className={cn("overflow-hidden border-l-4", archived && "opacity-90")}
-                style={{ borderLeftColor: subject.color }}
+                className="min-w-0"
               >
-                <CardHeader className="flex-row items-start justify-between gap-3 pb-2">
+                <CardHeader className="flex-row items-start gap-3 pb-2">
+                  <BookOpen className="mt-0.5 h-5 w-5 shrink-0" style={{ color: subject.color }} aria-hidden="true" />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <CardTitle className="truncate">{subject.name}</CardTitle>
+                      <CardTitle className="min-w-0 break-words">{subject.name}</CardTitle>
                       {archived ? (
                         <Badge variant="archived">
                           <Archive className="h-3 w-3" aria-hidden="true" />
                           Arquivada
                         </Badge>
                       ) : (
-                        <Badge variant="success">Ativa</Badge>
+                        <span className="text-xs font-medium text-[var(--status-success-text)]">Ativa</span>
                       )}
                     </div>
                     <CardDescription className="mt-1">
@@ -242,14 +234,14 @@ export function SubjectsView() {
                 </CardHeader>
 
                 <CardContent className="space-y-4">
-                  <dl className="grid grid-cols-2 divide-x divide-y divide-[var(--border-subtle)] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-xs sm:grid-cols-4 sm:divide-y-0">
-                    <div className="p-2.5">
+                  <dl className="grid grid-cols-2 gap-x-3 gap-y-4 rounded-md bg-[var(--bg-surface-subtle)] p-3 text-xs sm:grid-cols-4">
+                    <div className="min-w-0">
                       <dt className="text-[var(--text-muted)]">Média</dt>
                       <dd className="mt-1 text-sm font-semibold tabular-nums text-[var(--text-primary)]">
                         {summary.formattedAverage}
                       </dd>
                     </div>
-                    <div className="p-2.5">
+                    <div className="min-w-0">
                       <dt className="text-[var(--text-muted)]">Pendentes</dt>
                       <dd className="mt-1 text-sm font-semibold tabular-nums text-[var(--text-primary)]">
                         {summary.pendingAssignmentsCount}
@@ -260,14 +252,14 @@ export function SubjectsView() {
                         ) : null}
                       </dd>
                     </div>
-                    <div className="p-2.5">
+                    <div className="min-w-0">
                       <dt className="text-[var(--text-muted)]">Avaliações</dt>
                       <dd className="mt-1 text-sm font-semibold tabular-nums text-[var(--text-primary)]">
                         {summary.gradedCount} /{" "}
                         {summary.gradedCount + summary.ungradedCount}
                       </dd>
                     </div>
-                    <div className="p-2.5">
+                    <div className="min-w-0">
                       <dt className="text-[var(--text-muted)]">Estudo</dt>
                       <dd className="mt-1 text-sm font-semibold tabular-nums text-[var(--text-primary)]">
                         {formatStudyDurationPtBR(summary.totalStudyMinutes)}
@@ -275,7 +267,7 @@ export function SubjectsView() {
                     </div>
                   </dl>
 
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-3">
                     <Button
                       size="sm"
                       variant="outline"

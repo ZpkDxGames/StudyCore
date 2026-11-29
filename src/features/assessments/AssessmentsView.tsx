@@ -8,15 +8,14 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   ConfirmDialog,
   EmptyState,
   FormField,
   Input,
   LoadingSkeleton,
   ModalDialog,
+  PageHeader,
+  SectionHeader,
   Select,
 } from "@/components/ui";
 import {
@@ -178,14 +177,24 @@ export function AssessmentsView() {
 
   return (
     <div className="space-y-5">
+      <PageHeader
+        eyebrow="Organização acadêmica"
+        title="Notas e avaliações"
+        description="Registre notas e pesos e confira as médias de cada disciplina."
+        actions={
+          <Button onClick={openCreateModal} disabled={activeSubjects.length === 0}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Nova avaliação
+          </Button>
+        }
+      />
+
       {summaries.length > 0 ? (
         <Card>
-          <CardHeader className="border-b border-[var(--border-subtle)] pb-3">
-            <CardTitle>Médias ponderadas por disciplina</CardTitle>
-            <CardDescription>
-              Avaliações sem nota (—) não entram no cálculo. Nota 0,00 é contabilizada normalmente.
-            </CardDescription>
-          </CardHeader>
+          <SectionHeader
+            title="Médias ponderadas por disciplina"
+            description="Notas zero entram na média. Avaliações sem nota não entram no cálculo."
+          />
           <CardContent className="grid grid-cols-1 gap-3 pt-4 sm:grid-cols-2 lg:grid-cols-3">
             {summaries.map((item) => (
               <div
@@ -199,7 +208,7 @@ export function AssessmentsView() {
                       style={{ backgroundColor: item.subject.color }}
                       aria-hidden="true"
                     />
-                    <span className="truncate text-sm font-medium text-[var(--text-primary)]">
+                    <span className="min-w-0 break-words text-sm font-medium text-[var(--text-primary)]">
                       {item.subject.name}
                     </span>
                     {item.subject.status === "archived" ? (
@@ -219,8 +228,8 @@ export function AssessmentsView() {
         </Card>
       ) : null}
 
-      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="flex flex-col gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-4 md:flex-row md:items-end md:justify-between">
+        <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
           <FormField id="filter-assessment-subject" label="Filtrar por disciplina">
             <Select
               id="filter-assessment-subject"
@@ -249,10 +258,9 @@ export function AssessmentsView() {
           </FormField>
         </div>
 
-        <Button onClick={openCreateModal} disabled={activeSubjects.length === 0}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Nova avaliação
-        </Button>
+        <p role="status" className="text-xs tabular-nums text-[var(--text-muted)]">
+          Exibindo {filteredAssessments.length} de {state.envelope.assessments.length}
+        </p>
       </div>
 
       {state.lastActionError ? (
@@ -290,6 +298,7 @@ export function AssessmentsView() {
         />
       ) : (
         <Card>
+          <SectionHeader title="Avaliações registradas" />
           <CardContent className="p-0">
             <ul className="divide-y divide-[var(--border-subtle)]">
               {filteredAssessments.map((assessment) => {
@@ -306,7 +315,7 @@ export function AssessmentsView() {
                           style={{ backgroundColor: subject?.color ?? "#64748B" }}
                           aria-hidden="true"
                         />
-                        <span className="text-sm font-semibold text-[var(--text-primary)]">
+                        <span className="min-w-0 break-words text-sm font-semibold text-[var(--text-primary)]">
                           {assessment.title}
                         </span>
                         {assessment.grade === null ? (

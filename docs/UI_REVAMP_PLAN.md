@@ -280,10 +280,10 @@ Superar o grid genérico de `4 KPIs + 2 cards` com uma composição de **três z
 |---|---|---|---|
 | **Milestone 1** | Auditoria visual (Fases A/B) + `docs/UI_REVAMP_PLAN.md` + capturas `before/` | Plano em 20 seções aprovado pelo operador | **Aprovado** |
 | **Milestone 2** | Design System 2.0 ([DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)), `Geist`, `BrandMark`/`icon.svg`, `AppShell` + `Dashboard` | Dashboard flagship + shell validados visualmente pelo operador | **Concluído — aguardando aprovação visual** |
-| **Milestone 3** | Módulos acadêmicos (`/disciplinas`, `/atividades`, `/avaliacoes`, `/calendario`) | Fluxos CRUD, atraso, notas `0`/vazia e calendário revalidados | **Pendente** |
-| **Milestone 4** | Módulos `/estudos`, `/desempenho`, `/configuracoes` + refinamento de interações/transições | Gráficos, backups, recuperação de storage e temas validados | **Pendente** |
-| **Milestone 5** | Auditoria responsiva (`1920` a `320`), `axe-core`, regressão completa `R01–R10`, `before/` vs. `after/`, `UI_REVAMP_REPORT.md` | 56+ testes verdes, build produção OK, zero regressões | **Pendente** |
-| **Milestone 6** | Release candidate `v1.1.0` (`package.json`, `CHANGELOG.md`, `README.md`, `DEVELOPMENT_LOG.md`) | Workspace pronto em `feature/ui-revamp` para revisão final | **Pendente** |
+| **Milestone 3** | Módulos acadêmicos (`/disciplinas`, `/atividades`, `/avaliacoes`, `/calendario`) | Fluxos CRUD, atraso, notas `0`/vazia e calendário revalidados | **Implementado em `release/1.1.0` — aguardando revisão visual** |
+| **Milestone 4** | Módulos `/estudos`, `/desempenho`, `/configuracoes` + refinamento de interações/transições | Gráficos, backups, recuperação de storage e temas validados | **Implementado — aguardando revisão visual** |
+| **Milestone 5** | Auditoria responsiva (`1920` a `320`), `axe-core`, regressão completa `R01–R10`, `before/` vs. `after/`, `UI_REVAMP_REPORT.md` | 56+ testes verdes, build produção OK, zero regressões | **Auditoria executada; primeira captura versionada** |
+| **Milestone 6** | Release candidate `v1.1.0` (`package.json`, `CHANGELOG.md`, `README.md`, `DEVELOPMENT_LOG.md`) | Workspace pronto em `release/1.1.0` para revisão final | **Candidata preparada localmente** |
 
 ---
 

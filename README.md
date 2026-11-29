@@ -2,7 +2,7 @@
 
 Aplicação web *local-first* para organização acadêmica individual de estudantes universitários, centralizando disciplinas, atividades, avaliações, calendário mensal, sessões de estudo e indicadores de desempenho com privacidade local no navegador.
 
-> **Estado atual:** Release **`1.0.0`** preparada e validada localmente para publicação manual (repositório planejado: `ZpkDxGames/StudyCore`, branch `main`; ainda não publicada remotamente).
+> **Versão candidata local:** `1.1.0` em `release/1.1.0`, para revisão antes da publicação. A [versão acadêmica 1.0.0](https://github.com/ZpkDxGames/StudyCore/tree/4804a34091f07a36d20238c283487a3b2344f5c0) permanece como referência estável. Veja o [relatório de revisão da interface](docs/UI_REVAMP_REPORT.md).
 
 ---
 
@@ -47,7 +47,7 @@ O StudyCore atende dois objetivos complementares:
 
 ## Capturas reais da aplicação
 
-Todas as capturas abaixo foram obtidas diretamente da aplicação em execução local (sem dados pessoais reais). O conjunto completo de 20 capturas das Fases 3, 4 e 5 encontra-se em [docs/evidence/screenshots/](docs/evidence/screenshots).
+As capturas históricas da versão 1.0.0 abaixo foram obtidas diretamente da aplicação em execução local (sem dados pessoais reais). O conjunto completo de 20 capturas das Fases 3, 4 e 5 encontra-se em [docs/evidence/screenshots/](docs/evidence/screenshots).
 
 ### Dashboard (Produção `next start` — Tema Claro e Tema Escuro, `1440×900`)
 

@@ -50,19 +50,19 @@ export function MetricStrip({
                   index > 0 && "lg:border-l lg:border-[var(--border-hairline)]",
                 )}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-xs font-medium text-[var(--text-muted)]">
+                <div className="flex min-w-0 items-start justify-between gap-1.5 sm:items-center sm:gap-2">
+                  <span className="min-w-0 break-words text-xs font-medium leading-snug text-[var(--text-muted)]">
                     {item.label}
                   </span>
                   {item.icon ? (
-                    <span className="shrink-0 text-[var(--text-muted)]" aria-hidden="true">
+                    <span className="mt-px shrink-0 text-[var(--text-muted)]" aria-hidden="true">
                       {item.icon}
                     </span>
                   ) : null}
                 </div>
                 <p
                   className={cn(
-                    "font-mono text-2xl font-semibold leading-none tracking-tight tabular-nums sm:text-[26px]",
+                    "break-words font-mono text-[clamp(1rem,5.625vw,1.5rem)] font-semibold leading-none tracking-tight tabular-nums sm:text-[26px]",
                     VALUE_TONE_CLASSES[item.tone ?? "default"],
                   )}
                 >
@@ -70,7 +70,7 @@ export function MetricStrip({
                 </p>
                 {item.meta ? (
                   <div className="flex min-h-4 min-w-0 items-center text-xs text-[var(--text-muted)]">
-                    <span className="truncate">{item.meta}</span>
+                    <span className="min-w-0 break-words leading-snug">{item.meta}</span>
                   </div>
                 ) : null}
               </div>
