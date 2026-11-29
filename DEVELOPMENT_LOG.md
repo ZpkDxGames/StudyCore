@@ -407,3 +407,9 @@ Pacote de planejamento preparado com auxílio do ChatGPT para orientar o desenvo
 - **Correção observada:** a auditoria no Chrome real revelou que o texto visível compacto não correspondia ao nome acessível da busca e das abas da agenda. O atalho decorativo saiu do texto do botão e os nomes das abas passaram a incluir os rótulos visíveis com separação explícita entre as partes.
 - **Escopo:** trabalho local; nenhuma alteração da publicação `v2.0.0`, branch `main` ou Vercel.
 - **Resultado verificado:** lint, TypeScript, 75 testes, build de produção e 96 combinações no Chrome aprovados. Capturas e detalhes em `docs/DESKTOP_DEPTH_REPORT.md`.
+
+### Controles de interação consistentes
+
+- **Escopo:** menus de seleção, campos de data, confirmações, avisos e importação de backup. As confirmações já usavam Radix; a nova apresentação não remove nenhuma proteção contra exclusão ou substituição acidental.
+- **Alterações:** menus Radix estilizados, seletor de datas com setas e digitação DD/MM/AAAA, status dispensável para backup, e área de arrastar e soltar com validação de tamanho e confirmação antes de aplicar. O seletor seguro de arquivos do navegador continua disponível ao tocar em importar.
+- **Verificação:** lint, TypeScript, 75 testes, build de produção e fluxos no Chrome a 1440 px (claro) e 393 px (escuro). Confirmados filtros, seleção dentro de formulário, data por teclado/toque, cancelamento de exclusão, rejeição de backup inválido e confirmação/dismiss do backup válido. Sem implantação nesta etapa.

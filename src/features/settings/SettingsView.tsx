@@ -2,12 +2,14 @@
 
 import {
   Download,
+  FileUp,
   Monitor,
   Moon,
   Sparkles,
   Sun,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import { useRef, useState, type ChangeEvent } from "react";
 import {
@@ -26,6 +28,7 @@ import { getTodayLocalDate } from "@/lib/domain";
 import {
   exportEnvelopeToJson,
   getBackupFilename,
+  MAX_BACKUP_SIZE_BYTES,
   getCorruptedPayloadFilename,
   parseAndValidateBackupJson,
 } from "@/lib/storage";
@@ -91,6 +94,9 @@ const STORAGE_STATUS_META: Record<
 export function SettingsView() {
   const { state, dispatch } = useStudyCore();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const fileReadVersion = useRef(0);
+  const dragDepth = useRef(0);
+  const [dragActive, setDragActive] = useState(false);
 
   const [importErrors, setImportErrors] = useState<string[]>([]);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
@@ -120,32 +126,32 @@ export function SettingsView() {
     URL.revokeObjectURL(url);
     setImportErrors([]);
     setFeedbackMessage(
-      `Backup exportado com sucesso (${getBackupFilename(today)}).`,
+      `Download do backup iniciado (${getBackupFilename(today)}).`,
     );
   };
 
-  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) {
-      return;
-    }
-
+  const readBackup = async (files: FileList | null | undefined) => {
+    if (!files?.length) return;
+    const request = ++fileReadVersion.current;
+    setPendingImport(null);
     setFeedbackMessage(null);
-    const text = await file.text();
-    const validation = parseAndValidateBackupJson(text);
-
-    if (!validation.ok) {
-      setImportErrors(validation.errors);
-      setPendingImport(null);
-      return;
-    }
-
     setImportErrors([]);
-    setPendingImport({
-      envelope: validation.envelope,
-      summary: validation.summary,
-    });
+    if (files.length !== 1) { setImportErrors(["Selecione apenas um arquivo JSON por vez."]); return; }
+    const file = files[0];
+    if (!file || file.size > MAX_BACKUP_SIZE_BYTES) { setImportErrors(["O backup deve ter até 5 MB."]); return; }
+    try {
+      const validation = parseAndValidateBackupJson(await file.text());
+      if (request !== fileReadVersion.current) return;
+      if (!validation.ok) { setImportErrors(validation.errors); return; }
+      setPendingImport({ envelope: validation.envelope, summary: validation.summary });
+    } catch {
+      if (request === fileReadVersion.current) setImportErrors(["Não foi possível ler o arquivo. Tente selecioná-lo novamente."]);
+    }
+  };
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    void readBackup(event.target.files);
+    event.target.value = "";
   };
 
   const handleDownloadCorruptedRaw = () => {
@@ -178,13 +184,14 @@ export function SettingsView() {
         description="Gerencie a aparência da interface, backups em JSON, diagnóstico do armazenamento local e ações de manutenção."
       />
 
-      {feedbackMessage ? (
-        <AlertBanner
-          variant="success"
-          role="status"
+      <div role="status" aria-live="polite" className="study-feedback">
+        {feedbackMessage && <AlertBanner
+          variant={state.status === "write-error" || state.status === "storage-unavailable" ? "warning" : "success"}
           title={feedbackMessage}
-        />
-      ) : null}
+          role="presentation"
+          actions={<button type="button" onClick={() => setFeedbackMessage(null)} aria-label="Dispensar aviso" className="grid size-9 place-items-center rounded-lg focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"><X className="size-4" aria-hidden="true" /></button>}
+        />}
+      </div>
 
       <section
         aria-labelledby="settings-appearance-heading"
@@ -282,23 +289,29 @@ export function SettingsView() {
                   Exportar backup JSON
                 </Button>
 
-                <input
-                  ref={fileInputRef}
-                  id="backup-import-input"
-                  type="file"
-                  tabIndex={-1}
-                  aria-label="Selecionar arquivo de backup JSON"
-                  accept=".json,application/json"
-                  onChange={handleFileChange}
-                  className="sr-only"
-                />
-                <Button
-                  variant="outline"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <Upload className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  Importar backup JSON
-                </Button>
+              </div>
+              <div className="study-dropzone rounded-xl p-4 sm:p-5" data-active={dragActive}
+                onDragEnter={(event) => {
+                  if (!event.dataTransfer.types.includes("Files")) return;
+                  event.preventDefault(); ++dragDepth.current; setDragActive(true);
+                }}
+                onDragOver={(event) => {
+                  if (!event.dataTransfer.types.includes("Files")) return;
+                  event.preventDefault(); event.dataTransfer.dropEffect = "copy";
+                }}
+                onDragLeave={() => { dragDepth.current = Math.max(0, dragDepth.current - 1); if (!dragDepth.current) setDragActive(false); }}
+                onDrop={(event) => { event.preventDefault(); dragDepth.current = 0; setDragActive(false); void readBackup(event.dataTransfer.files); }}>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    <span className="study-confirm-symbol m-0 shrink-0"><FileUp className="size-5" aria-hidden="true" /></span>
+                    <div><p className="text-sm font-semibold">Arraste seu backup aqui</p><p className="mt-1 text-xs text-[var(--text-secondary)]">Um arquivo JSON de até 5 MB. A importação só ocorre após confirmação.</p></div>
+                  </div>
+                  <input ref={fileInputRef} id="backup-import-input" type="file" tabIndex={-1} aria-label="Selecionar arquivo de backup JSON"
+                    accept=".json,application/json" onChange={handleFileChange} className="sr-only" />
+                  <Button variant="outline" onClick={() => fileInputRef.current?.click()}>
+                    <Upload className="size-4" aria-hidden="true" /> Importar backup JSON
+                  </Button>
+                </div>
               </div>
 
               {importErrors.length > 0 ? (
@@ -456,7 +469,7 @@ export function SettingsView() {
           if (pendingImport) {
             dispatch({ type: "IMPORT_ENVELOPE", payload: pendingImport.envelope });
             setPendingImport(null);
-            setFeedbackMessage("Backup importado e aplicado com sucesso.");
+            setFeedbackMessage("Backup aplicado nesta sessão.");
           }
         }}
       />

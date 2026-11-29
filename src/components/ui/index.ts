@@ -15,3 +15,5 @@ export * from "./SectionHeader";
 export * from "./SegmentedControl";
 export * from "./StatusIndicator";
 export * from "./useDialogFocusRestore";
+export * from "./Select";
+export * from "./DatePicker";

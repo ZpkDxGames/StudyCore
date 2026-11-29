@@ -1,7 +1,6 @@
 import type {
   InputHTMLAttributes,
   ReactNode,
-  SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from "react";
 import { cn } from "@/lib/utils";
@@ -53,7 +52,7 @@ export function FormField({
 }
 
 const BASE_CONTROL_CLASSES =
-  "w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]";
+  "study-control w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]";
 
 const ERROR_CONTROL_CLASSES =
   "border-[var(--status-danger-solid)] focus-visible:ring-[var(--status-danger-solid)]";
@@ -68,33 +67,12 @@ export function Input({ className, hasError = false, ...props }: InputProps) {
       aria-invalid={hasError || undefined}
       className={cn(
         BASE_CONTROL_CLASSES,
-        "h-9",
+        "min-h-11",
         hasError && ERROR_CONTROL_CLASSES,
         className,
       )}
       {...props}
     />
-  );
-}
-
-export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
-  hasError?: boolean;
-}
-
-export function Select({ className, hasError = false, children, ...props }: SelectProps) {
-  return (
-    <select
-      aria-invalid={hasError || undefined}
-      className={cn(
-        BASE_CONTROL_CLASSES,
-        "h-9",
-        hasError && ERROR_CONTROL_CLASSES,
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </select>
   );
 }
 

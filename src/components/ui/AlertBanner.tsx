@@ -9,7 +9,7 @@ export interface AlertBannerProps {
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
-  role?: "alert" | "status";
+  role?: "alert" | "status" | "presentation";
   className?: string;
 }
 
@@ -43,7 +43,7 @@ export function AlertBanner({
   return (
     <div
       role={role}
-      className={cn("rounded-lg border p-4", VARIANT_CLASSES[variant], className)}
+      className={cn("study-notice study-enter rounded-xl border p-4 break-words", VARIANT_CLASSES[variant], className)}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">

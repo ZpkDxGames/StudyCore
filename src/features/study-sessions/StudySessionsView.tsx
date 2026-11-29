@@ -21,6 +21,8 @@ import {
   PageHeader,
   SectionHeader,
   Select,
+  SelectOption,
+  DatePicker,
   Textarea,
   type MetricStripItem,
 } from "@/components/ui";
@@ -382,13 +384,13 @@ export function StudySessionsView() {
               <Select
                 id="filter-study-subject"
                 value={subjectFilter}
-                onChange={(event) => setSubjectFilter(event.target.value)}
+                onValueChange={(value) => setSubjectFilter(value)}
               >
-                <option value="all">Todas as disciplinas</option>
+                <SelectOption value="all">Todas as disciplinas</SelectOption>
                 {state.envelope.subjects.map((subject) => (
-                  <option key={subject.id} value={subject.id}>
+                  <SelectOption key={subject.id} value={subject.id}>
                     {formatSubjectOptionLabel(subject)}
-                  </option>
+                  </SelectOption>
                 ))}
               </Select>
             </FormField>
@@ -534,25 +536,24 @@ export function StudySessionsView() {
             <Select
               id="study-subject"
               value={subjectId}
-              onChange={(event) => setSubjectId(event.target.value)}
+              onValueChange={(value) => setSubjectId(value)}
               hasError={Boolean(errors.subjectId)}
               aria-describedby={errors.subjectId ? "study-subject-error" : undefined}
             >
               {selectableSubjectsForForm.map((subject) => (
-                <option key={subject.id} value={subject.id}>
+                <SelectOption key={subject.id} value={subject.id}>
                   {formatSubjectOptionLabel(subject)}
-                </option>
+                </SelectOption>
               ))}
             </Select>
           </FormField>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField id="study-date" label="Data" required error={errors.date}>
-              <Input
+              <DatePicker
                 id="study-date"
-                type="date"
                 value={date}
-                onChange={(event) => setDate(event.target.value)}
+                onValueChange={setDate}
                 hasError={Boolean(errors.date)}
                 aria-describedby={errors.date ? "study-date-error" : undefined}
                 required

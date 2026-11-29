@@ -213,7 +213,7 @@ describe("Milestone 4 secondary modules (/estudos, /desempenho, /configuracoes)"
       confirmReplace?.click();
     });
 
-    expect(container.textContent).toContain("Backup importado e aplicado com sucesso.");
+    expect(container.textContent).toContain("Backup aplicado nesta sessão.");
     const saved = loadEnvelopeFromStorage();
     expect(saved.ok).toBe(true);
     if (saved.ok) {

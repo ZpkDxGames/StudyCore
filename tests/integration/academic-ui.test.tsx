@@ -31,11 +31,11 @@ describe("academic workspace UI", () => {
     act(async () => root.render(<StudyCoreProvider>{view}</StudyCoreProvider>));
 
   async function select(id: string, value: string) {
-    const field = container.querySelector<HTMLSelectElement>(`#${id}`)!;
-    await act(async () => {
-      field.value = value;
-      field.dispatchEvent(new Event("change", { bubbles: true }));
-    });
+    if (!HTMLElement.prototype.scrollIntoView) HTMLElement.prototype.scrollIntoView = () => {};
+    const field = container.querySelector<HTMLButtonElement>("#" + id)!;
+    await act(async () => field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+    const option = document.querySelector<HTMLElement>('[role="option"][data-option-value="' + value + '"]')!;
+    await act(async () => option.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
   }
 
   it("switches the subject overview between active and archived records", async () => {
