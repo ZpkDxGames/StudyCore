@@ -1,232 +1,1232 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Dashboard | StudyCore</title>
-<style>
-*{box-sizing:border-box} :root{--paper:#f7f6f0;--ink:#202533;--muted:#525963;--line:#acaea9;--accent:#383e88;--wash:#e7e7f2;--hot:#85401f;color-scheme:light} :root.dark{--paper:#191d26;--ink:#f1ede2;--muted:#c0c3cc;--line:#696f7d;--accent:#b9c0ff;--wash:#30354a;--hot:#ffbb94;color-scheme:dark}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif} header,main,footer{max-width:1320px;margin:auto;padding:0 clamp(16px,4vw,64px)} header{display:flex;align-items:center;gap:24px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-block:14px}strong.brand{font: bold 25px Georgia,serif;letter-spacing:-1px}.brand i{color:var(--accent)} nav{display:flex;gap:10px}button,input,select{font:inherit;color:inherit}button{min-height:44px;cursor:pointer;background:none;border:0;padding:6px 10px}button:hover{background:var(--wash)}button:active{transform:translateY(1px)}button[aria-current=page]{box-shadow:inset 0 -3px var(--accent);font-weight:700}.tools{margin-left:auto;display:flex;gap:4px}main{padding-block:32px}h1,h2,h3,p{margin:0}h1,h2,.dayNum{font-family:Georgia,serif;font-weight:400}h1{font-size:clamp(32px,4vw,58px);letter-spacing:-.045em;line-height:1.12}h2{font-size:clamp(24px,2.5vw,36px);line-height:1.15}.kicker,small{color:var(--muted);font-size:13px}.kicker{font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}.mast,.bar,.actionrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.mast{padding-bottom:22px;border-bottom:3px solid var(--ink)}.primary{background:var(--accent);color:var(--paper);font-weight:650;padding-inline:16px}.primary:hover{background:var(--ink)}.border{border:1px solid var(--line)}.columns{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(240px,1fr);gap:clamp(25px,5vw,80px);align-items:start}.ledger{grid-column:1;grid-row:1}.side{grid-column:2;grid-row:1;border-left:1px solid var(--line);padding-left:28px}.ledger,.side{margin-top:24px}.bar{margin-bottom:12px}.day{display:grid;grid-template-columns:75px 1fr;align-items:start;border-top:1px solid var(--line);padding:9px 0;min-height:63px}.day>button{display:flex;align-items:baseline;gap:5px;padding:4px}.dayNum{font-size:24px}.today{border-left:3px solid var(--accent);padding-left:6px;background:var(--wash)}.item{display:block;width:100%;text-align:left;padding:5px 8px;overflow-wrap:anywhere}.item b,.item small{display:block}.emptyday{display:block;color:var(--muted);padding:12px 8px}.lead{margin:12px 0 8px}.date{color:var(--accent);font-weight:700}.side p,.side button{margin-bottom:8px}.late{display:block;color:var(--hot);text-decoration:underline;text-underline-offset:4px;text-align:left;padding-left:0}.stats{border-top:1px solid var(--line);padding-top:15px}.metrics{display:grid;grid-template-columns:auto 1fr;gap:6px 15px}.metrics dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.monthgrid{display:grid;gap:2px}.monthgrid [role=row]{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.monthgrid button{width:100%;padding:0}.monthgrid [aria-selected=true]{background:var(--accent);color:var(--paper)}.mark{display:block;height:4px;width:4px;border-radius:50%;background:currentColor;margin:0 auto}.weekstrip{display:none}.calendar{margin:20px 0}.skip{position:absolute;left:-100vw}.skip:focus{left:10px;top:5px;background:var(--paper);z-index:2} :focus-visible{outline:3px solid var(--accent);outline-offset:2px}dialog{background:var(--paper);color:var(--ink);border:1px solid var(--line);width:min(480px,calc(100% - 24px));padding:24px;max-height:90dvh;overflow:auto}dialog::backdrop{background:#15192699}label{display:grid;gap:4px;font-weight:650;margin:12px 0}input,select{width:100%;min-width:0;padding:10px;border:1px solid var(--muted);background:var(--paper)}footer{padding-block:16px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}#status{max-width:1320px;margin:auto;padding:0 4vw;color:var(--accent)}[hidden]{display:none!important}.message{margin:12px 0}.motion{animation:appear 180ms ease-out}.move{animation:slide 200ms ease-out}@keyframes appear{from{opacity:.6}}@keyframes slide{from{transform:translateX(var(--shift,10px));opacity:.6}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:720px){header{gap:4px 8px;padding-block:6px}.brand{flex:1}nav{order:3;width:100%}.tools{margin:0}.tools button{padding-inline:6px;font-size:14px}main{padding-block:18px}.columns{display:flex;flex-direction:column;gap:0}.side,.ledger{width:100%;margin-top:16px}.side{border:0;padding:0}.stats{display:none}.day{grid-template-columns:70px 1fr}.weekstrip{display:flex;gap:2px;margin:8px 0}.weekstrip button{flex:1;padding:3px 0;border-bottom:1px solid var(--line)}.weekstrip button[aria-pressed=true]{background:var(--wash);border-color:var(--accent)}.mast{padding-bottom:12px}.lead{margin:5px 0}.calendar{order:2}.side.calendarAgenda{order:1}}
-</style><a class="skip" href="#main">Ir para o conteúdo</a><header><strong class="brand">Study<i>Core</i></strong><nav aria-label="Navegação"><button id="dashboard">Dashboard</button><button id="calendar">Calendário</button></nav><div class="tools"><button id="search">Buscar e agir</button><button id="theme">Tema escuro</button></div></header><main id="main" tabindex="-1"></main><div id="status" role="status" aria-live="polite"></div><footer>Protótipo em memória · Dados fictícios · Recarregar encerra o ensaio.</footer><dialog id="dialog" aria-labelledby="dialogTitle"></dialog><script id="fixture" type="application/json">
-{
-  "schemaVersion": 1,
-  "subjects": [
-    {
-      "id": "00000000-0000-4000-8000-000000000101",
-      "name": "Cálculo II (Demonstração)",
-      "color": "#4F46E5",
-      "teacher": "Prof. Carlos Mendes",
-      "term": "2026.2",
-      "status": "active"
-    },
-    {
-      "id": "00000000-0000-4000-8000-000000000102",
-      "name": "Estruturas de Dados (Demonstração)",
-      "color": "#0EA5E9",
-      "teacher": "Profa. Mariana Costa",
-      "term": "2026.2",
-      "status": "active"
-    },
-    {
-      "id": "00000000-0000-4000-8000-000000000103",
-      "name": "Engenharia de Software (Demonstração)",
-      "color": "#10B981",
-      "teacher": "Prof. Rafael Oliveira",
-      "term": "2026.2",
-      "status": "active"
-    },
-    {
-      "id": "00000000-0000-4000-8000-000000000104",
-      "name": "Banco de Dados (Demonstração)",
-      "color": "#F59E0B",
-      "teacher": "Profa. Helena Souza",
-      "term": "2026.2",
-      "status": "active"
-    },
-    {
-      "id": "00000000-0000-4000-8000-000000000105",
-      "name": "Algoritmos I (Arquivada)",
-      "color": "#64748B",
-      "teacher": "Prof. André Lima",
-      "term": "2026.1",
-      "status": "archived"
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+  /><link rel="icon" href="data:," /><title>Dashboard | StudyCore</title>
+  <style>
+    * {
+      box-sizing: border-box;
     }
-  ],
-  "assignments": [
-    {
-      "id": "00000000-0000-4000-8000-000000000201",
-      "subjectId": "00000000-0000-4000-8000-000000000101",
-      "title": "Lista 3 — Integrais Múltiplas",
-      "dueDate": "2026-11-27",
-      "priority": "high",
-      "status": "pending",
-      "description": "Exercícios ímpares do capítulo 15 (registro fictício de atraso)."
-    },
-    {
-      "id": "00000000-0000-4000-8000-000000000202",
-      "subjectId": "00000000-0000-4000-8000-000000000102",
-      "title": "Implementar Árvore AVL",
-      "dueDate": "2026-12-01",
-      "priority": "high",
-      "status": "pending",
-      "description": "Entrega com testes de rotação simples e dupla."
-    },
-    {
-      "id": "00000000-0000-4000-8000-000000000203",
-      "subjectId": "00000000-0000-4000-8000-000000000103",
-      "title": "Revisão de Casos de Uso",
-      "dueDate": "2026-12-04",
-      "priority": "medium",
-      "status": "pending"
-    },
-    {
-      "id": "00000000-0000-4000-8000-000000000204",
-      "subjectId": "00000000-0000-4000-8000-000000000104",
-      "title": "Modelo Entidade-Relacionamento",
-      "dueDate": "2026-11-24",
-      "priority": "medium",
-      "status": "completed"
-    },
-    {
-      "id": "00000000-0000-4000-8000-000000000205",
-      "subjectId": "00000000-0000-4000-8000-000000000105",
-      "title": "Projeto Final — Ordenação",
-      "dueDate": "2026-10-30",
-      "priority": "low",
-      "status": "completed"
+    :root {
+      --paper: #f7f6f0;
+      --ink: #202533;
+      --muted: #525963;
+      --line: #acaea9;
+      --accent: #383e88;
+      --wash: #e7e7f2;
+      --hot: #85401f;
+      color-scheme: light;
     }
-  ],
-  "assessments": [
-    {
-      "id": "00000000-0000-4000-8000-000000000301",
-      "subjectId": "00000000-0000-4000-8000-000000000101",
-      "title": "Prova 1",
-      "date": "2026-11-15",
-      "grade": 7.5,
-      "weight": 2
-    },
-    {
-      "id": "00000000-0000-4000-8000-000000000302",
-      "subjectId": "00000000-0000-4000-8000-000000000101",
-      "title": "Prova 2",
-      "date": "2026-12-09",
-      "grade": null,
-      "weight": 3
-    },
-    {
-      "id": "00000000-0000-4000-8000-000000000303",
-      "subjectId": "00000000-0000-4000-8000-000000000102",
-      "title": "Trabalho Prático 1",
-      "date": "2026-11-19",
-      "grade": 9,
-      "weight": 1
-    },
-    {
-      "id": "00000000-0000-4000-8000-000000000304",
-      "subjectId": "00000000-0000-4000-8000-000000000102",
-      "title": "Seminário de Complexidade",
-      "date": "2026-11-26",
-      "grade": 0,
-      "weight": 1
-    },
-    {
-      "id": "00000000-0000-4000-8000-000000000305",
-      "subjectId": "00000000-0000-4000-8000-000000000103",
-      "title": "Avaliação Contínua",
-      "date": "2026-12-05",
-      "grade": null,
-      "weight": 1
-    },
-    {
-      "id": "00000000-0000-4000-8000-000000000306",
-      "subjectId": "00000000-0000-4000-8000-000000000105",
-      "title": "Prova Final",
-      "date": "2026-11-04",
-      "grade": 8.75,
-      "weight": 1
+    :root.dark {
+      --paper: #191d26;
+      --ink: #f1ede2;
+      --muted: #c0c3cc;
+      --line: #696f7d;
+      --accent: #b9c0ff;
+      --wash: #30354a;
+      --hot: #ffbb94;
+      color-scheme: dark;
     }
-  ],
-  "studySessions": [
-    {
-      "id": "00000000-0000-4000-8000-000000000401",
-      "subjectId": "00000000-0000-4000-8000-000000000101",
-      "date": "2026-11-23",
-      "durationMinutes": 90,
-      "notes": "Revisão de limites e derivadas parciais."
-    },
-    {
-      "id": "00000000-0000-4000-8000-000000000402",
-      "subjectId": "00000000-0000-4000-8000-000000000102",
-      "date": "2026-11-25",
-      "durationMinutes": 120,
-      "notes": "Prática de balanceamento em árvores."
-    },
-    {
-      "id": "00000000-0000-4000-8000-000000000403",
-      "subjectId": "00000000-0000-4000-8000-000000000104",
-      "date": "2026-11-29",
-      "durationMinutes": 60,
-      "notes": "Normalização até 3FN."
-    },
-    {
-      "id": "00000000-0000-4000-8000-000000000404",
-      "subjectId": "00000000-0000-4000-8000-000000000105",
-      "date": "2026-10-20",
-      "durationMinutes": 75,
-      "notes": "Revisão histórica de grafos."
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font:
+        16px/1.45 system-ui,
+        sans-serif;
     }
-  ],
-  "preferences": {
-    "theme": "system"
-  }
-}
-</script><script>
-'use strict';
-const $=s=>document.querySelector(s), main=$('main'), dialog=$('dialog'), today='2026-11-29';
-const date=s=>new Date(s+'T12:00:00Z'), iso=d=>d.toISOString().slice(0,10);
-function add(s,n){const d=date(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)}
-function shiftMonth(s,n){const d=date(s),day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+n);const end=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(day,end));return iso(d)}
-const fmt=(s,options)=>date(s).toLocaleDateString('pt-BR',{timeZone:'UTC',...options}),full=s=>fmt(s,{dateStyle:'full'}),short=s=>fmt(s,{day:'2-digit',month:'2-digit'}), monday=s=>add(s,-((date(s).getUTCDay()+6)%7));
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let data=null,route='dashboard',selected=today,explore=today,origin=null,undo=null;
-const subject=r=>data.subjects.find(s=>s.id===r.subjectId),when=r=>r.dueDate||r.date,records=()=>[...data.assignments,...data.assessments],agenda=s=>records().filter(r=>when(r)===s),days=()=>Array.from({length:7},(_,i)=>add(monday(selected),i));
-const priority={high:'Alta',medium:'Média',low:'Baixa'};
-function announce(text){$('#status').textContent=text}
-function entry(r){return '<button class="item" data-record="'+r.id+'"><b>'+esc(r.title)+'</b><small>'+esc(subject(r).name)+' · '+(r.dueDate?(r.status==='completed'?'Concluída':r.dueDate<today?'Em atraso':'Entrega'):'Avaliação')+'</small></button>'}
-function arrows(unit){return '<div><button class="border" data-step="-1" aria-label="'+unit+' anterior">←</button> <button class="border" data-step="1" aria-label="'+unit+' seguinte">→</button></div>'}
-function mast(label,title,actions=''){return '<div class="mast"><div><p class="kicker">'+label+'</p><h1 tabindex="-1">'+title+'</h1></div>'+actions+'</div>'}
-function strip(){return '<div class="weekstrip" aria-label="Dias da semana">'+days().map(s=>'<button data-day="'+s+'" aria-label="'+full(s)+'" aria-pressed="'+(selected===s)+'">'+s.slice(-2)+'</button>').join('')+'</div>'}
-function ledger(){return '<section class="ledger"><div class="bar"><h2>Agenda semanal</h2>'+arrows('Semana')+'</div>'+strip()+days().map(s=>'<div class="day '+(s===today?'today':'')+'"><button data-day="'+s+'" aria-label="Criar atividade em '+full(s)+'"><span class="dayNum">'+s.slice(-2)+'</span><small>'+fmt(s,{weekday:'short'}).slice(0,3)+'</small></button><div>'+(agenda(s).map(entry).join('')||'<small class="emptyday">'+(s===today?'Hoje · ':'')+'Sem compromissos</small>')+'</div></div>').join('')+'</section>'}
-function dashboard(){
- const pending=data.assignments.filter(r=>r.status==='pending'&&subject(r).status==='active').sort((a,b)=>a.dueDate.localeCompare(b.dueDate)||['high','medium','low'].indexOf(a.priority)-['high','medium','low'].indexOf(b.priority)||a.title.localeCompare(b.title,'pt-BR'));
- const future=pending.find(r=>r.dueDate>=today),late=pending.filter(r=>r.dueDate<today),next=future||late[0]||data.assessments.filter(r=>r.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0];
- const active=data.subjects.filter(s=>s.status==='active'),avgs=active.map(s=>data.assessments.filter(r=>r.subjectId===s.id&&r.grade!==null)).filter(a=>a.length).map(a=>a.reduce((n,r)=>n+r.grade*r.weight,0)/a.reduce((n,r)=>n+r.weight,0));
- const week=days(),stats={'Disciplinas ativas':active.length,'Atividades pendentes':pending.length,'Entregas futuras':pending.length-late.length,'Média geral':avgs.length?(avgs.reduce((a,b)=>a+b)/avgs.length).toLocaleString('pt-BR'):'—','Minutos na semana':data.studySessions.filter(r=>week.includes(r.date)).reduce((n,r)=>n+r.durationMinutes,0)};
- return mast('Dashboard · Semestre '+esc(active[0]?.term||'—'),'Semana de '+short(week[0])+' a '+short(week[6]))+'<div class="columns"><aside class="side"><p class="kicker">'+(future?'Próxima entrega':late.length?'Entrega em atraso':'Próxima avaliação')+'</p>'+(next?'<span class="date">'+full(when(next))+'</span><h2 class="lead">'+esc(next.title)+'</h2><p>'+esc(subject(next).name)+'</p><button class="primary" data-record="'+next.id+'">Abrir registro →</button>':'Sem compromissos futuros.')+(late.length?'<button class="late" data-late>Em atraso ('+late.length+') · '+short(late[0].dueDate)+' →</button>':'')+'<div class="stats"><strong>Resumo do semestre</strong><dl class="metrics">'+Object.entries(stats).map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl></div></aside>'+ledger()+'</div>'}
-function month(){const start=explore.slice(0,7)+'-01',rows=[];for(let s=monday(start);s.slice(0,7)<=start.slice(0,7);s=add(s,7)){rows.push('<div role="row">'+Array.from({length:7},(_,i)=>{const d=add(s,i),list=agenda(d);return '<div role="gridcell" aria-selected="'+(d===selected)+'"><button data-cell="'+d+'" tabindex="'+(d===explore?'0':'-1')+'" '+(d===today?'aria-current="date"':'')+' aria-label="'+esc(full(d)+(list.length?', '+list.map(r=>r.title).join(', '):''))+'">'+Number(d.slice(-2))+(list.length?'<span class="mark"></span>':'')+'</button></div>'}).join('')+'</div>')}
-return '<div class="bar"><h2>'+fmt(explore,{month:'long',year:'numeric'})+'</h2>'+arrows('Mês')+'</div><div class="monthgrid" role="grid" aria-label="Selecionar data"><div role="row">'+days().map(d=>'<small role="columnheader" aria-label="'+fmt(d,{weekday:'long'})+'">'+fmt(d,{weekday:'short'})+'</small>').join('')+'</div>'+rows.join('')+'</div>'}
-function calendar(){const list=agenda(selected);return mast('Calendário · Semestre '+esc(data.subjects[0]?.term||'—'),'Calendário','<button class="border" data-today>Hoje</button>')+'<div class="columns"><section class="side calendarAgenda"><p class="kicker">Semana de '+short(days()[0])+' a '+short(days()[6])+'</p>'+strip()+'<h2 id="agenda" tabindex="-1">'+full(selected)+'</h2><p>'+list.length+' compromisso'+(list.length===1?'':'s')+'</p>'+list.map(entry).join('')+'<button class="primary" data-create>+ Nova atividade</button></section><section class="ledger calendar">'+month()+'<a href="#agenda">Ir para a agenda</a></section></div>'}
-function render(){document.title=(route==='dashboard'?'Dashboard':'Calendário')+' | StudyCore';for(const id of ['dashboard','calendar'])$('#'+id).setAttribute('aria-current',id===route?'page':'false');main.innerHTML=!data?mast('Planejador semanal','Seu semestre começa aqui')+'<p class="message">Experimente a semana de 29/11/2026 com registros fictícios.</p><button class="primary" data-demo>Abrir demonstração</button>':route==='dashboard'?dashboard():calendar()}
-function navigate(id){route=id;undo=null;explore=selected;render();$('h1').focus();main.className='motion';announce('')}
-function openBox(title,html){if(!dialog.open){origin=document.activeElement;dialog.showModal()}dialog.innerHTML='<p class="kicker">'+(route==='calendar'?'Calendário':'Agenda semanal')+'</p><h2 id="dialogTitle">'+esc(title)+'</h2>'+html+'<button class="border" data-close>Voltar</button>';dialog.className='motion';(dialog.querySelector('input,button')||dialog).focus()}
-function closeBox(){dialog.close();if(origin?.isConnected)origin.focus()}
-function detail(id){const r=records().find(r=>r.id===id);openBox(r.title,'<p class="message">'+full(when(r))+'<br>'+esc(subject(r).name)+'</p><p>'+esc(r.description||'')+'</p><p class="message">'+(r.dueDate?'Prioridade '+priority[r.priority]+' · '+(r.status==='completed'?'Concluída':'Pendente'):'Nota: '+(r.grade??'Sem nota')+' · Peso '+r.weight)+'</p>'+(r.dueDate?'<button class="primary" data-toggle="'+id+'">'+(r.status==='completed'?'Reabrir':'Concluir')+'</button> ':'')+'<div role="status" id="feedback"></div>')}
-function create(){openBox('Nova atividade','<form><label>Título<input name="title" required maxlength="160"></label><label>Disciplina<select name="subject">'+data.subjects.filter(s=>s.status==='active').map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('')+'</select></label><label>Prazo<input name="due" type="date" required value="'+selected+'"></label><p id="dateText">'+fmt(selected,{dateStyle:'short'})+'</p><label>Prioridade<select name="priority"><option value="medium">Média</option><option value="high">Alta</option><option value="low">Baixa</option></select></label><button class="primary">Salvar atividade</button></form>')}
-function palette(){openBox('Buscar e agir','<label>Pesquisar<input id="query" autocomplete="off"></label><div id="results"></div>');results()}
-function results(){const q=$('#query').value.toLocaleLowerCase('pt-BR');$('#results').innerHTML=(data&&'nova atividade'.includes(q)?'<button data-create>Nova atividade</button>':'')+(data?records().filter(r=>r.title.toLocaleLowerCase('pt-BR').includes(q)).map(entry).join(''):'')||'<p>Sem resultados.</p>'}
-dialog.oninput=e=>{if(e.target.id==='query')results();if(e.target.name==='due')$('#dateText').textContent=e.target.value?fmt(e.target.value,{dateStyle:'short'}):''};
-dialog.onsubmit=e=>{e.preventDefault();const f=e.target.elements,title=f.title.value.trim();if(!title){f.title.setCustomValidity('Informe um título.');f.title.reportValidity();f.title.oninput=()=>f.title.setCustomValidity('');return}const r={id:crypto.randomUUID(),subjectId:f.subject.value,title,dueDate:f.due.value,priority:f.priority.value,status:'pending'};data.assignments.push(r);closeBox();render();const target=main.querySelector('[data-record="'+r.id+'"]');(target||$('h1')).focus();announce('Atividade criada: '+title+' · '+short(r.dueDate))};
-function select(s,focus){selected=explore=s;render();if(focus)main.querySelector(focus)?.focus();announce(full(s)+' · '+agenda(s).length+' compromisso(s).')}
-document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset;
-if(b.id==='dashboard'||b.id==='calendar')navigate(b.id);
-else if(b.id==='theme'){const dark=document.documentElement.classList.toggle('dark');b.textContent=dark?'Tema claro':'Tema escuro'}
-else if(b.id==='search')palette();
-else if('demo'in a){data=JSON.parse($('#fixture').textContent);navigate(route)}
-else if('close'in a)closeBox();
-else if('late'in a)openBox('Atividades em atraso',data.assignments.filter(r=>r.status==='pending'&&r.dueDate<today&&subject(r).status==='active').map(entry).join(''));
-else if(a.record)detail(a.record);
-else if(a.toggle){const r=data.assignments.find(x=>x.id===a.toggle);r.status=r.status==='pending'?'completed':'pending';const text=(r.status==='completed'?'Atividade concluída: ':'Atividade reaberta: ')+r.title;render();detail(r.id);$('#feedback').textContent=text;announce(text);origin=main.querySelector('[data-record="'+r.id+'"]')||$('h1')}
-else if('create'in a)create();
-else if(a.day){select(a.day,'[data-day="'+a.day+'"]');if(route==='dashboard')create()}
-else if(a.cell)select(a.cell,'[data-cell="'+a.cell+'"]');
-else if('today'in a)select(today,'[data-today]');
-else if(a.step){const n=Number(a.step),s=route==='calendar'?shiftMonth(selected,n):add(selected,7*n);select(s,'[data-step="'+n+'"]');const el=main.querySelector(route==='calendar'?'.monthgrid':'.ledger');el.style.setProperty('--shift',n*10+'px');el.classList.add('move')}};
-document.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!dialog.open)palette();return}if($('#query')&&dialog.open){const opts=[...$('#results').querySelectorAll('button')];if(e.key==='Enter'&&e.target.id==='query'){e.preventDefault();opts[0]?.click()}if(['ArrowDown','ArrowUp'].includes(e.key)&&opts.length){e.preventDefault();opts[(opts.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length].focus()}return}if(!e.target.dataset.cell)return;const keys={ArrowLeft:()=>add(explore,-1),ArrowRight:()=>add(explore,1),ArrowUp:()=>add(explore,-7),ArrowDown:()=>add(explore,7),Home:()=>monday(explore),End:()=>add(monday(explore),6),PageUp:()=>shiftMonth(explore,e.shiftKey?-12:-1),PageDown:()=>shiftMonth(explore,e.shiftKey?12:1)};if(keys[e.key]){e.preventDefault();const prev=explore;explore=keys[e.key]();render();main.querySelector('[data-cell="'+explore+'"]').focus();if(prev.slice(0,7)!==explore.slice(0,7))announce(fmt(explore,{month:'long',year:'numeric'}))}};
-render();
-</script></html>
+    header,
+    main,
+    footer {
+      max-width: 1320px;
+      margin: auto;
+      padding: 0 clamp(16px, 4vw, 64px);
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+      padding-block: 14px;
+    }
+    strong.brand {
+      font:
+        bold 25px Georgia,
+        serif;
+      letter-spacing: -1px;
+    }
+    .brand i {
+      color: var(--accent);
+    }
+    nav {
+      display: flex;
+      gap: 10px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+    button {
+      min-height: 44px;
+      cursor: pointer;
+      background: none;
+      border: 0;
+      padding: 6px 10px;
+    }
+    button:hover {
+      background: var(--wash);
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    button[aria-current="page"] {
+      box-shadow: inset 0 -3px var(--accent);
+      font-weight: 700;
+    }
+    .tools {
+      margin-left: auto;
+      display: flex;
+      gap: 4px;
+    }
+    main {
+      padding-block: 32px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1,
+    h2,
+    .dayNum {
+      font-family: Georgia, serif;
+      font-weight: 400;
+    }
+    h1 {
+      font-size: clamp(32px, 4vw, 58px);
+      letter-spacing: -0.045em;
+      line-height: 1.12;
+    }
+    h2 {
+      font-size: clamp(24px, 2.5vw, 36px);
+      line-height: 1.15;
+    }
+    .kicker,
+    small {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .kicker {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+    }
+    .mast,
+    .bar,
+    .actionrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mast {
+      padding-bottom: 22px;
+      border-bottom: 3px solid var(--ink);
+    }
+    .primary {
+      background: var(--accent);
+      color: var(--paper);
+      font-weight: 650;
+      padding-inline: 16px;
+    }
+    .primary:hover {
+      background: var(--ink);
+    }
+    .border {
+      border: 1px solid var(--line);
+    }
+    .columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(240px, 1fr);
+      gap: clamp(25px, 5vw, 80px);
+      align-items: start;
+    }
+    .ledger {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .side {
+      grid-column: 2;
+      grid-row: 1;
+      border-left: 1px solid var(--line);
+      padding-left: 28px;
+    }
+    .ledger,
+    .side {
+      margin-top: 24px;
+    }
+    .bar {
+      margin-bottom: 12px;
+    }
+    .day {
+      display: grid;
+      grid-template-columns: 75px 1fr;
+      align-items: start;
+      border-top: 1px solid var(--line);
+      padding: 9px 0;
+      min-height: 63px;
+    }
+    .day > button {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      padding: 4px;
+    }
+    .dayNum {
+      font-size: 24px;
+    }
+    .today {
+      border-left: 3px solid var(--accent);
+      padding-left: 6px;
+      background: var(--wash);
+    }
+    .item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 5px 8px;
+      overflow-wrap: anywhere;
+    }
+    .item b,
+    .item small {
+      display: block;
+    }
+    .emptyday {
+      display: block;
+      color: var(--muted);
+      padding: 12px 8px;
+    }
+    .lead {
+      margin: 12px 0 8px;
+    }
+    .date {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .side p,
+    .side button {
+      margin-bottom: 8px;
+    }
+    .late {
+      display: block;
+      color: var(--hot);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-align: left;
+      padding-left: 0;
+    }
+    .stats {
+      border-top: 1px solid var(--line);
+      padding-top: 15px;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 15px;
+    }
+    .metrics dd {
+      margin: 0;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .monthgrid {
+      display: grid;
+      gap: 2px;
+    }
+    .monthgrid [role="row"] {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      text-align: center;
+    }
+    .monthgrid button {
+      width: 100%;
+      padding: 0;
+    }
+    .monthgrid [aria-current="date"] {
+      text-decoration: underline double;
+      text-underline-offset: 4px;
+    }
+    .monthgrid [aria-selected="true"] {
+      background: var(--accent);
+      color: var(--paper);
+    }
+    .mark {
+      display: block;
+      height: 4px;
+      width: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      margin: 0 auto;
+    }
+    .weekstrip {
+      display: none;
+    }
+    .calendar {
+      margin: 20px 0;
+    }
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .skip {
+      position: absolute;
+      left: -100vw;
+    }
+    .skip:focus {
+      left: 10px;
+      top: 5px;
+      background: var(--paper);
+      z-index: 2;
+    }
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+    dialog {
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      width: min(480px, calc(100% - 24px));
+      padding: 24px;
+      max-height: 90dvh;
+      overflow: auto;
+    }
+    dialog::backdrop {
+      background: #15192699;
+    }
+    label {
+      display: grid;
+      gap: 4px;
+      font-weight: 650;
+      margin: 12px 0;
+    }
+    input,
+    select {
+      width: 100%;
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid var(--muted);
+      background: var(--paper);
+    }
+    footer {
+      padding-block: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      border-top: 1px solid var(--line);
+    }
+    #status {
+      max-width: 1320px;
+      margin: auto;
+      padding: 0 4vw;
+      color: var(--accent);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .message {
+      margin: 12px 0;
+    }
+    .motion {
+      animation: appear 180ms ease-out;
+    }
+    .move {
+      animation: slide 200ms ease-out;
+    }
+    @keyframes appear {
+      from {
+        opacity: 0.6;
+      }
+    }
+    @keyframes slide {
+      from {
+        transform: translateX(var(--shift, 10px));
+        opacity: 0.6;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    @media (max-width: 720px) {
+      header {
+        gap: 4px 8px;
+        padding-block: 6px;
+      }
+      .brand {
+        flex: 1;
+      }
+      nav {
+        order: 3;
+        width: 100%;
+      }
+      .tools {
+        margin: 0;
+      }
+      .tools button {
+        padding-inline: 6px;
+        font-size: 14px;
+      }
+      main {
+        padding-block: 18px;
+      }
+      .columns {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .side,
+      .ledger {
+        width: 100%;
+        margin-top: 16px;
+      }
+      .side {
+        border: 0;
+        padding: 0;
+      }
+      .stats {
+        width: 100%;
+      }
+      .side:has(.stats) {
+        display: contents;
+      }
+      .side:has(.stats) > :first-child {
+        margin-top: 16px;
+      }
+      .side:has(.stats) > * {
+        margin-bottom: 0;
+      }
+      .side:has(.stats) > .stats {
+        order: 3;
+      }
+      .day {
+        grid-template-columns: 70px 1fr;
+      }
+      .weekstrip {
+        display: flex;
+        gap: 2px;
+        margin: 8px 0;
+      }
+      .weekstrip button {
+        flex: 1;
+        padding: 3px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .weekstrip button[aria-pressed="true"] {
+        background: var(--wash);
+        border-color: var(--accent);
+      }
+      .mast {
+        padding-bottom: 12px;
+      }
+      .lead {
+        margin: 5px 0;
+      }
+      .calendar {
+        order: 2;
+      }
+      .side.calendarAgenda {
+        order: 1;
+      }
+    }</style
+  ><a class="skip" href="#main">Ir para o conteúdo</a>
+  <header>
+    <strong class="brand">Study<i>Core</i></strong>
+    <nav aria-label="Navegação">
+      <button id="dashboard">Dashboard</button
+      ><button id="calendar">Calendário</button>
+    </nav>
+    <div class="tools">
+      <button id="search">Buscar e agir</button
+      ><button id="theme">Tema escuro</button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <div id="status" role="status" aria-live="polite"></div>
+  <footer>
+    Protótipo em memória · Dados fictícios · Recarregar encerra o ensaio.
+  </footer>
+  <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+  <script id="fixture" type="application/json">
+    {
+      "schemaVersion": 1,
+      "subjects": [
+        {
+          "id": "00000000-0000-4000-8000-000000000101",
+          "name": "Cálculo II (Demonstração)",
+          "color": "#4F46E5",
+          "teacher": "Prof. Carlos Mendes",
+          "term": "2026.2",
+          "status": "active"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000102",
+          "name": "Estruturas de Dados (Demonstração)",
+          "color": "#0EA5E9",
+          "teacher": "Profa. Mariana Costa",
+          "term": "2026.2",
+          "status": "active"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000103",
+          "name": "Engenharia de Software (Demonstração)",
+          "color": "#10B981",
+          "teacher": "Prof. Rafael Oliveira",
+          "term": "2026.2",
+          "status": "active"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000104",
+          "name": "Banco de Dados (Demonstração)",
+          "color": "#F59E0B",
+          "teacher": "Profa. Helena Souza",
+          "term": "2026.2",
+          "status": "active"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000105",
+          "name": "Algoritmos I (Arquivada)",
+          "color": "#64748B",
+          "teacher": "Prof. André Lima",
+          "term": "2026.1",
+          "status": "archived"
+        }
+      ],
+      "assignments": [
+        {
+          "id": "00000000-0000-4000-8000-000000000201",
+          "subjectId": "00000000-0000-4000-8000-000000000101",
+          "title": "Lista 3 — Integrais Múltiplas",
+          "dueDate": "2026-11-27",
+          "priority": "high",
+          "status": "pending",
+          "description": "Exercícios ímpares do capítulo 15 (registro fictício de atraso)."
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000202",
+          "subjectId": "00000000-0000-4000-8000-000000000102",
+          "title": "Implementar Árvore AVL",
+          "dueDate": "2026-12-01",
+          "priority": "high",
+          "status": "pending",
+          "description": "Entrega com testes de rotação simples e dupla."
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000203",
+          "subjectId": "00000000-0000-4000-8000-000000000103",
+          "title": "Revisão de Casos de Uso",
+          "dueDate": "2026-12-04",
+          "priority": "medium",
+          "status": "pending"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000204",
+          "subjectId": "00000000-0000-4000-8000-000000000104",
+          "title": "Modelo Entidade-Relacionamento",
+          "dueDate": "2026-11-24",
+          "priority": "medium",
+          "status": "completed"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000205",
+          "subjectId": "00000000-0000-4000-8000-000000000105",
+          "title": "Projeto Final — Ordenação",
+          "dueDate": "2026-10-30",
+          "priority": "low",
+          "status": "completed"
+        }
+      ],
+      "assessments": [
+        {
+          "id": "00000000-0000-4000-8000-000000000301",
+          "subjectId": "00000000-0000-4000-8000-000000000101",
+          "title": "Prova 1",
+          "date": "2026-11-15",
+          "grade": 7.5,
+          "weight": 2
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000302",
+          "subjectId": "00000000-0000-4000-8000-000000000101",
+          "title": "Prova 2",
+          "date": "2026-12-09",
+          "grade": null,
+          "weight": 3
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000303",
+          "subjectId": "00000000-0000-4000-8000-000000000102",
+          "title": "Trabalho Prático 1",
+          "date": "2026-11-19",
+          "grade": 9,
+          "weight": 1
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000304",
+          "subjectId": "00000000-0000-4000-8000-000000000102",
+          "title": "Seminário de Complexidade",
+          "date": "2026-11-26",
+          "grade": 0,
+          "weight": 1
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000305",
+          "subjectId": "00000000-0000-4000-8000-000000000103",
+          "title": "Avaliação Contínua",
+          "date": "2026-12-05",
+          "grade": null,
+          "weight": 1
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000306",
+          "subjectId": "00000000-0000-4000-8000-000000000105",
+          "title": "Prova Final",
+          "date": "2026-11-04",
+          "grade": 8.75,
+          "weight": 1
+        }
+      ],
+      "studySessions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000401",
+          "subjectId": "00000000-0000-4000-8000-000000000101",
+          "date": "2026-11-23",
+          "durationMinutes": 90,
+          "notes": "Revisão de limites e derivadas parciais."
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000402",
+          "subjectId": "00000000-0000-4000-8000-000000000102",
+          "date": "2026-11-25",
+          "durationMinutes": 120,
+          "notes": "Prática de balanceamento em árvores."
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000403",
+          "subjectId": "00000000-0000-4000-8000-000000000104",
+          "date": "2026-11-29",
+          "durationMinutes": 60,
+          "notes": "Normalização até 3FN."
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000404",
+          "subjectId": "00000000-0000-4000-8000-000000000105",
+          "date": "2026-10-20",
+          "durationMinutes": 75,
+          "notes": "Revisão histórica de grafos."
+        }
+      ],
+      "preferences": {
+        "theme": "system"
+      }
+    }
+  </script>
+  <script>
+    "use strict";
+    const $ = (s) => document.querySelector(s),
+      main = $("main"),
+      dialog = $("dialog"),
+      today = "2026-11-29";
+    const date = (s) => new Date(s + "T12:00:00Z"),
+      iso = (d) => d.toISOString().slice(0, 10);
+    function add(s, n) {
+      const d = date(s);
+      d.setUTCDate(d.getUTCDate() + n);
+      return iso(d);
+    }
+    function shiftMonth(s, n) {
+      const d = date(s),
+        day = d.getUTCDate();
+      d.setUTCDate(1);
+      d.setUTCMonth(d.getUTCMonth() + n);
+      const end = new Date(
+        Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0),
+      ).getUTCDate();
+      d.setUTCDate(Math.min(day, end));
+      return iso(d);
+    }
+    const fmt = (s, options) =>
+        date(s).toLocaleDateString("pt-BR", { timeZone: "UTC", ...options }),
+      full = (s) => fmt(s, { dateStyle: "full" }),
+      short = (s) => fmt(s, { day: "2-digit", month: "2-digit" }),
+      monday = (s) => add(s, -((date(s).getUTCDay() + 6) % 7));
+    const esc = (s) =>
+      String(s).replace(
+        /[&<>"']/g,
+        (c) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[c],
+      );
+    let data = null,
+      route = "dashboard",
+      selected = today,
+      explore = today,
+      origin = null;
+    const subject = (r) => data.subjects.find((s) => s.id === r.subjectId),
+      when = (r) => r.dueDate || r.date,
+      records = () => [...data.assignments, ...data.assessments],
+      agenda = (s) => records().filter((r) => when(r) === s),
+      days = () =>
+        Array.from({ length: 7 }, (_, i) => add(monday(selected), i));
+    const priority = { high: "Alta", medium: "Média", low: "Baixa" };
+    function announce(text) {
+      $("#status").textContent = text;
+    }
+    function entry(r) {
+      return (
+        '<button class="item" data-record="' +
+        r.id +
+        '"><b>' +
+        esc(r.title) +
+        "</b><small>" +
+        esc(subject(r).name) +
+        " · " +
+        (r.dueDate
+          ? r.status === "completed"
+            ? "Concluída"
+            : r.dueDate < today
+              ? "Em atraso"
+              : "Entrega"
+          : "Avaliação") +
+        "</small></button>"
+      );
+    }
+    function arrows(unit) {
+      return (
+        '<div><button class="border" data-step="-1" aria-label="' +
+        unit +
+        ' anterior">←</button> <button class="border" data-step="1" aria-label="' +
+        unit +
+        ' seguinte">→</button></div>'
+      );
+    }
+    function mast(label, title, actions = "") {
+      return (
+        '<div class="mast"><div><p class="kicker">' +
+        label +
+        '</p><h1 tabindex="-1">' +
+        title +
+        "</h1></div>" +
+        actions +
+        "</div>"
+      );
+    }
+    function strip() {
+      return (
+        '<div class="weekstrip" aria-label="Dias da semana">' +
+        days()
+          .map(
+            (s) =>
+              '<button data-day="' +
+              s +
+              '" aria-label="' +
+              s.slice(-2) +
+              " · " +
+              full(s) +
+              '" aria-pressed="' +
+              (selected === s) +
+              '">' +
+              s.slice(-2) +
+              "</button>",
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    function ledger() {
+      return (
+        '<section class="ledger"><div class="bar"><h2>Agenda semanal</h2>' +
+        arrows("Semana") +
+        "</div>" +
+        strip() +
+        days()
+          .map(
+            (s) =>
+              '<div class="day ' +
+              (s === today ? "today" : "") +
+              '"><button data-day="' +
+              s +
+              '"><span class="dayNum">' +
+              s.slice(-2) +
+              "</span> <small>" +
+              fmt(s, { weekday: "short" }).slice(0, 3) +
+              '</small><span class="sr"> · Criar atividade em ' +
+              full(s) +
+              "</span></button><div>" +
+              (agenda(s).map(entry).join("") ||
+                '<small class="emptyday">' +
+                  (s === today ? "Hoje · " : "") +
+                  "Sem compromissos</small>") +
+              "</div></div>",
+          )
+          .join("") +
+        "</section>"
+      );
+    }
+    function dashboard() {
+      const pending = data.assignments
+        .filter((r) => r.status === "pending" && subject(r).status === "active")
+        .sort(
+          (a, b) =>
+            a.dueDate.localeCompare(b.dueDate) ||
+            ["high", "medium", "low"].indexOf(a.priority) -
+              ["high", "medium", "low"].indexOf(b.priority) ||
+            a.title.localeCompare(b.title, "pt-BR"),
+        );
+      const future = pending.find((r) => r.dueDate >= today),
+        late = pending.filter((r) => r.dueDate < today),
+        next =
+          future ||
+          late[0] ||
+          data.assessments
+            .filter((r) => r.date >= today)
+            .sort((a, b) => a.date.localeCompare(b.date))[0];
+      const active = data.subjects.filter((s) => s.status === "active"),
+        avgs = active
+          .map((s) =>
+            data.assessments.filter(
+              (r) => r.subjectId === s.id && r.grade !== null,
+            ),
+          )
+          .filter((a) => a.length)
+          .map(
+            (a) =>
+              a.reduce((n, r) => n + r.grade * r.weight, 0) /
+              a.reduce((n, r) => n + r.weight, 0),
+          );
+      const week = days(),
+        stats = {
+          "Disciplinas ativas": active.length,
+          "Atividades pendentes": pending.length,
+          "Entregas futuras": pending.length - late.length,
+          "Média geral": avgs.length
+            ? (avgs.reduce((a, b) => a + b) / avgs.length).toLocaleString(
+                "pt-BR",
+              )
+            : "—",
+          "Minutos na semana": data.studySessions
+            .filter((r) => week.includes(r.date))
+            .reduce((n, r) => n + r.durationMinutes, 0),
+        };
+      return (
+        mast(
+          "Dashboard · Semestre " + esc(active[0]?.term || "—"),
+          "Semana de " + short(week[0]) + " a " + short(week[6]),
+        ) +
+        '<div class="columns"><aside class="side"><p class="kicker">' +
+        (future
+          ? "Próxima entrega"
+          : late.length
+            ? "Entrega em atraso"
+            : "Próxima avaliação") +
+        "</p>" +
+        (next
+          ? '<span class="date">' +
+            full(when(next)) +
+            '</span><h2 class="lead">' +
+            esc(next.title) +
+            "</h2><p>" +
+            esc(subject(next).name) +
+            '</p><button class="primary" data-record="' +
+            next.id +
+            '">Abrir registro →</button>'
+          : "Sem compromissos futuros.") +
+        (late.length
+          ? '<button class="late" data-late>Em atraso (' +
+            late.length +
+            ") · " +
+            short(late[0].dueDate) +
+            " →</button>"
+          : "") +
+        '<div class="stats"><strong>Resumo do semestre</strong><dl class="metrics">' +
+        Object.entries(stats)
+          .map(([k, v]) => "<dt>" + k + "</dt><dd>" + v + "</dd>")
+          .join("") +
+        "</dl></div></aside>" +
+        ledger() +
+        "</div>"
+      );
+    }
+    function month() {
+      const start = explore.slice(0, 7) + "-01",
+        rows = [];
+      for (
+        let s = monday(start);
+        s.slice(0, 7) <= start.slice(0, 7);
+        s = add(s, 7)
+      ) {
+        rows.push(
+          '<div role="row">' +
+            Array.from({ length: 7 }, (_, i) => {
+              const d = add(s, i),
+                list = agenda(d);
+              return (
+                '<div role="gridcell" aria-selected="' +
+                (d === selected) +
+                '"><button data-cell="' +
+                d +
+                '" tabindex="' +
+                (d === explore ? "0" : "-1") +
+                '" ' +
+                (d === today ? 'aria-current="date"' : "") +
+                ' aria-label="' +
+                esc(
+                  full(d) +
+                    (list.length
+                      ? ", " + list.map((r) => r.title).join(", ")
+                      : ""),
+                ) +
+                '">' +
+                Number(d.slice(-2)) +
+                (list.length ? '<span class="mark"></span>' : "") +
+                "</button></div>"
+              );
+            }).join("") +
+            "</div>",
+        );
+      }
+      return (
+        '<div class="bar"><h2>' +
+        fmt(explore, { month: "long", year: "numeric" }) +
+        "</h2>" +
+        arrows("Mês") +
+        '</div><div class="monthgrid" role="grid" aria-label="Selecionar data"><div role="row">' +
+        days()
+          .map(
+            (d) =>
+              '<small role="columnheader" aria-label="' +
+              fmt(d, { weekday: "long" }) +
+              '">' +
+              fmt(d, { weekday: "short" }) +
+              "</small>",
+          )
+          .join("") +
+        "</div>" +
+        rows.join("") +
+        "</div>"
+      );
+    }
+    function calendar() {
+      const list = agenda(selected);
+      return (
+        mast(
+          "Calendário · Semestre " + esc(data.subjects[0]?.term || "—"),
+          "Calendário",
+          '<button class="border" data-today>Hoje</button>',
+        ) +
+        '<div class="columns"><section class="side calendarAgenda"><p class="kicker">Semana de ' +
+        short(days()[0]) +
+        " a " +
+        short(days()[6]) +
+        "</p>" +
+        strip() +
+        '<h2 id="agenda" tabindex="-1">' +
+        full(selected) +
+        "</h2><p>" +
+        list.length +
+        " compromisso" +
+        (list.length === 1 ? "" : "s") +
+        "</p>" +
+        list.map(entry).join("") +
+        '<button class="primary" data-create>+ Nova atividade</button></section><section class="ledger calendar">' +
+        month() +
+        '<a href="#agenda">Ir para a agenda</a></section></div>'
+      );
+    }
+    function render() {
+      document.title =
+        (route === "dashboard" ? "Dashboard" : "Calendário") + " | StudyCore";
+      for (const id of ["dashboard", "calendar"])
+        $("#" + id).setAttribute(
+          "aria-current",
+          id === route ? "page" : "false",
+        );
+      main.innerHTML = !data
+        ? mast("Planejador semanal", "Seu semestre começa aqui") +
+          '<p class="message">Experimente a semana de 29/11/2026 com registros fictícios.</p><button class="primary" data-demo>Abrir demonstração</button>'
+        : route === "dashboard"
+          ? dashboard()
+          : calendar();
+    }
+    function navigate(id) {
+      route = id;
+      explore = selected;
+      render();
+      $("h1").focus();
+      main.className = "motion";
+      announce("");
+    }
+    function openBox(title, html) {
+      if (!dialog.open) {
+        origin = document.activeElement;
+        dialog.showModal();
+      }
+      dialog.innerHTML =
+        '<p class="kicker">' +
+        (route === "calendar" ? "Calendário" : "Agenda semanal") +
+        '</p><h2 id="dialogTitle">' +
+        esc(title) +
+        "</h2>" +
+        html +
+        '<button class="border" data-close>Voltar</button>';
+      dialog.className = "motion";
+      (dialog.querySelector("input,button") || dialog).focus();
+    }
+    function closeBox() {
+      dialog.close();
+      if (origin?.isConnected) origin.focus();
+    }
+    function detail(id) {
+      const r = records().find((r) => r.id === id);
+      openBox(
+        r.title,
+        '<p class="message">' +
+          full(when(r)) +
+          "<br>" +
+          esc(subject(r).name) +
+          "</p><p>" +
+          esc(r.description || "") +
+          '</p><p class="message">' +
+          (r.dueDate
+            ? "Prioridade " +
+              priority[r.priority] +
+              " · " +
+              (r.status === "completed" ? "Concluída" : "Pendente")
+            : "Nota: " + (r.grade ?? "Sem nota") + " · Peso " + r.weight) +
+          "</p>" +
+          (r.dueDate
+            ? '<button class="primary" data-toggle="' +
+              id +
+              '">' +
+              (r.status === "completed" ? "Reabrir" : "Concluir") +
+              "</button> "
+            : "") +
+          '<div role="status" id="feedback"></div>',
+      );
+    }
+    function create() {
+      openBox(
+        "Nova atividade",
+        '<form><label>Título<input name="title" required maxlength="160"></label><label>Disciplina<select name="subject">' +
+          data.subjects
+            .filter((s) => s.status === "active")
+            .map(
+              (s) =>
+                '<option value="' + s.id + '">' + esc(s.name) + "</option>",
+            )
+            .join("") +
+          '</select></label><label>Prazo<input name="due" type="date" required value="' +
+          selected +
+          '"></label><p id="dateText">' +
+          fmt(selected, { dateStyle: "short" }) +
+          '</p><label>Prioridade<select name="priority"><option value="medium">Média</option><option value="high">Alta</option><option value="low">Baixa</option></select></label><button class="primary">Salvar atividade</button></form>',
+      );
+    }
+    function palette() {
+      openBox(
+        "Buscar e agir",
+        '<label>Pesquisar<input id="query" autocomplete="off"></label><div id="results"></div>',
+      );
+      results();
+    }
+    function results() {
+      const q = $("#query").value.toLocaleLowerCase("pt-BR");
+      $("#results").innerHTML =
+        (data && "nova atividade".includes(q)
+          ? "<button data-create>Nova atividade</button>"
+          : "") +
+          (data
+            ? records()
+                .filter((r) => r.title.toLocaleLowerCase("pt-BR").includes(q))
+                .map(entry)
+                .join("")
+            : "") || "<p>Sem resultados.</p>";
+    }
+    dialog.oninput = (e) => {
+      if (e.target.id === "query") results();
+      if (e.target.name === "due")
+        $("#dateText").textContent = e.target.value
+          ? fmt(e.target.value, { dateStyle: "short" })
+          : "";
+    };
+    dialog.onsubmit = (e) => {
+      e.preventDefault();
+      const f = e.target.elements,
+        title = f.title.value.trim();
+      if (!title) {
+        f.title.setCustomValidity("Informe um título.");
+        f.title.reportValidity();
+        f.title.oninput = () => f.title.setCustomValidity("");
+        return;
+      }
+      const r = {
+        id: crypto.randomUUID(),
+        subjectId: f.subject.value,
+        title,
+        dueDate: f.due.value,
+        priority: f.priority.value,
+        status: "pending",
+      };
+      data.assignments.push(r);
+      closeBox();
+      render();
+      const target = main.querySelector('[data-record="' + r.id + '"]');
+      (target || $("h1")).focus();
+      announce("Atividade criada: " + title + " · " + short(r.dueDate));
+    };
+    function select(s, focus) {
+      selected = explore = s;
+      render();
+      if (focus)
+        [...main.querySelectorAll(focus)]
+          .find((el) => el.getClientRects().length)
+          ?.focus();
+      announce(full(s) + " · " + agenda(s).length + " compromisso(s).");
+    }
+    document.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const a = b.dataset;
+      if (b.id === "dashboard" || b.id === "calendar") navigate(b.id);
+      else if (b.id === "theme") {
+        const dark = document.documentElement.classList.toggle("dark");
+        b.textContent = dark ? "Tema claro" : "Tema escuro";
+      } else if (b.id === "search") palette();
+      else if ("demo" in a) {
+        data = JSON.parse($("#fixture").textContent);
+        navigate(route);
+      } else if ("close" in a) closeBox();
+      else if ("late" in a)
+        openBox(
+          "Atividades em atraso",
+          data.assignments
+            .filter(
+              (r) =>
+                r.status === "pending" &&
+                r.dueDate < today &&
+                subject(r).status === "active",
+            )
+            .map(entry)
+            .join(""),
+        );
+      else if (a.record) detail(a.record);
+      else if (a.toggle) {
+        const r = data.assignments.find((x) => x.id === a.toggle);
+        r.status = r.status === "pending" ? "completed" : "pending";
+        const text =
+          (r.status === "completed"
+            ? "Atividade concluída: "
+            : "Atividade reaberta: ") + r.title;
+        render();
+        b.textContent = r.status === "completed" ? "Reabrir" : "Concluir";
+        dialog.querySelector("p.message:last-of-type").textContent =
+          "Prioridade " +
+          priority[r.priority] +
+          " · " +
+          (r.status === "completed" ? "Concluída" : "Pendente");
+        b.focus();
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+          $("#feedback").animate([{ opacity: 0.6 }, { opacity: 1 }], {
+            duration: 120,
+          });
+        $("#feedback").textContent = text;
+        announce(text);
+        origin = main.querySelector('[data-record="' + r.id + '"]') || $("h1");
+      } else if ("create" in a) create();
+      else if (a.day) {
+        select(a.day, '[data-day="' + a.day + '"]');
+        if (route === "dashboard") create();
+      } else if (a.cell) select(a.cell, '[data-cell="' + a.cell + '"]');
+      else if ("today" in a) select(today, "[data-today]");
+      else if (a.step) {
+        const n = Number(a.step),
+          s =
+            route === "calendar"
+              ? shiftMonth(selected, n)
+              : add(selected, 7 * n);
+        select(s, '[data-step="' + n + '"]');
+        const el = main.querySelector(
+          route === "calendar" ? ".monthgrid" : ".ledger",
+        );
+        el.style.setProperty("--shift", n * 10 + "px");
+        el.classList.add("move");
+      }
+    };
+    document.onkeydown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (!dialog.open) palette();
+        return;
+      }
+      if ($("#query") && dialog.open) {
+        const opts = [...$("#results").querySelectorAll("button")];
+        if (e.key === "Enter" && e.target.id === "query") {
+          e.preventDefault();
+          opts[0]?.click();
+        }
+        if (["ArrowDown", "ArrowUp"].includes(e.key) && opts.length) {
+          e.preventDefault();
+          opts[
+            (opts.indexOf(document.activeElement) +
+              (e.key === "ArrowDown" ? 1 : -1) +
+              opts.length) %
+              opts.length
+          ].focus();
+        }
+        return;
+      }
+      if (!e.target.dataset.cell) return;
+      const keys = {
+        ArrowLeft: () => add(explore, -1),
+        ArrowRight: () => add(explore, 1),
+        ArrowUp: () => add(explore, -7),
+        ArrowDown: () => add(explore, 7),
+        Home: () => monday(explore),
+        End: () => add(monday(explore), 6),
+        PageUp: () => shiftMonth(explore, e.shiftKey ? -12 : -1),
+        PageDown: () => shiftMonth(explore, e.shiftKey ? 12 : 1),
+      };
+      if (keys[e.key]) {
+        e.preventDefault();
+        const prev = explore;
+        explore = keys[e.key]();
+        render();
+        main.querySelector('[data-cell="' + explore + '"]').focus();
+        if (prev.slice(0, 7) !== explore.slice(0, 7))
+          announce(fmt(explore, { month: "long", year: "numeric" }));
+      }
+    };
+    render();
+  </script>
+</html>

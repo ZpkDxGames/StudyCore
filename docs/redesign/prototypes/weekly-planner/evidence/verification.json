@@ -1,0 +1,367 @@
+{
+  "seconds": 49.95,
+  "profiles": [
+    {
+      "profile": "1440x900-claro-normal",
+      "axe": {
+        "dashboard": {
+          "violations": [],
+          "incomplete": [
+            [
+              "color-contrast",
+              [
+                [
+                  "button[data-step=\"-1\"]"
+                ],
+                [
+                  "button[data-step=\"1\"]"
+                ]
+              ]
+            ],
+            [
+              "label-content-name-mismatch",
+              [
+                [
+                  "button[data-step=\"-1\"]"
+                ],
+                [
+                  "button[data-step=\"1\"]"
+                ]
+              ]
+            ]
+          ]
+        },
+        "calendar": {
+          "violations": [],
+          "incomplete": [
+            [
+              "color-contrast",
+              [
+                [
+                  "button[data-step=\"-1\"]"
+                ],
+                [
+                  "button[data-step=\"1\"]"
+                ],
+                [
+                  "button[data-cell=\"2026-12-01\"]"
+                ]
+              ]
+            ],
+            [
+              "label-content-name-mismatch",
+              [
+                [
+                  "button[data-step=\"-1\"]"
+                ],
+                [
+                  "button[data-step=\"1\"]"
+                ]
+              ]
+            ]
+          ]
+        },
+        "create": {
+          "violations": [],
+          "incomplete": []
+        },
+        "completed": {
+          "violations": [],
+          "incomplete": []
+        }
+      }
+    },
+    {
+      "profile": "1440x900-claro-reduzido",
+      "axe": {}
+    },
+    {
+      "profile": "1440x900-escuro-normal",
+      "axe": {
+        "dashboard": {
+          "violations": [],
+          "incomplete": [
+            [
+              "color-contrast",
+              [
+                [
+                  "button[data-step=\"-1\"]"
+                ],
+                [
+                  "button[data-step=\"1\"]"
+                ]
+              ]
+            ],
+            [
+              "label-content-name-mismatch",
+              [
+                [
+                  "button[data-step=\"-1\"]"
+                ],
+                [
+                  "button[data-step=\"1\"]"
+                ]
+              ]
+            ]
+          ]
+        },
+        "calendar": {
+          "violations": [],
+          "incomplete": [
+            [
+              "color-contrast",
+              [
+                [
+                  "button[data-step=\"-1\"]"
+                ],
+                [
+                  "button[data-step=\"1\"]"
+                ],
+                [
+                  "button[data-cell=\"2026-12-01\"]"
+                ]
+              ]
+            ],
+            [
+              "label-content-name-mismatch",
+              [
+                [
+                  "button[data-step=\"-1\"]"
+                ],
+                [
+                  "button[data-step=\"1\"]"
+                ]
+              ]
+            ]
+          ]
+        },
+        "create": {
+          "violations": [],
+          "incomplete": []
+        },
+        "completed": {
+          "violations": [],
+          "incomplete": []
+        }
+      }
+    },
+    {
+      "profile": "1440x900-escuro-reduzido",
+      "axe": {}
+    },
+    {
+      "profile": "390x844-claro-normal",
+      "axe": {
+        "dashboard": {
+          "violations": [],
+          "incomplete": [
+            [
+              "aria-prohibited-attr",
+              [
+                [
+                  ".weekstrip"
+                ]
+              ]
+            ],
+            [
+              "color-contrast",
+              [
+                [
+                  "button[data-step=\"-1\"]"
+                ],
+                [
+                  "button[data-step=\"1\"]"
+                ]
+              ]
+            ],
+            [
+              "label-content-name-mismatch",
+              [
+                [
+                  "button[data-step=\"-1\"]"
+                ],
+                [
+                  "button[data-step=\"1\"]"
+                ]
+              ]
+            ]
+          ]
+        },
+        "calendar": {
+          "violations": [],
+          "incomplete": [
+            [
+              "aria-prohibited-attr",
+              [
+                [
+                  ".weekstrip"
+                ]
+              ]
+            ],
+            [
+              "color-contrast",
+              [
+                [
+                  "button[data-step=\"-1\"]"
+                ],
+                [
+                  "button[data-step=\"1\"]"
+                ]
+              ]
+            ],
+            [
+              "label-content-name-mismatch",
+              [
+                [
+                  "button[data-step=\"-1\"]"
+                ],
+                [
+                  "button[data-step=\"1\"]"
+                ]
+              ]
+            ]
+          ]
+        },
+        "create": {
+          "violations": [],
+          "incomplete": []
+        },
+        "completed": {
+          "violations": [],
+          "incomplete": []
+        }
+      }
+    },
+    {
+      "profile": "390x844-claro-reduzido",
+      "axe": {}
+    },
+    {
+      "profile": "390x844-escuro-normal",
+      "axe": {
+        "dashboard": {
+          "violations": [],
+          "incomplete": [
+            [
+              "aria-prohibited-attr",
+              [
+                [
+                  ".weekstrip"
+                ]
+              ]
+            ],
+            [
+              "color-contrast",
+              [
+                [
+                  "button[data-step=\"-1\"]"
+                ],
+                [
+                  "button[data-step=\"1\"]"
+                ]
+              ]
+            ],
+            [
+              "label-content-name-mismatch",
+              [
+                [
+                  "button[data-step=\"-1\"]"
+                ],
+                [
+                  "button[data-step=\"1\"]"
+                ]
+              ]
+            ]
+          ]
+        },
+        "calendar": {
+          "violations": [],
+          "incomplete": [
+            [
+              "aria-prohibited-attr",
+              [
+                [
+                  ".weekstrip"
+                ]
+              ]
+            ],
+            [
+              "color-contrast",
+              [
+                [
+                  "button[data-step=\"-1\"]"
+                ],
+                [
+                  "button[data-step=\"1\"]"
+                ]
+              ]
+            ],
+            [
+              "label-content-name-mismatch",
+              [
+                [
+                  "button[data-step=\"-1\"]"
+                ],
+                [
+                  "button[data-step=\"1\"]"
+                ]
+              ]
+            ]
+          ]
+        },
+        "create": {
+          "violations": [],
+          "incomplete": []
+        },
+        "completed": {
+          "violations": [],
+          "incomplete": []
+        }
+      }
+    },
+    {
+      "profile": "390x844-escuro-reduzido",
+      "axe": {}
+    },
+    {
+      "profile": "320x700-claro-normal",
+      "axe": {}
+    },
+    {
+      "profile": "320x700-claro-reduzido",
+      "axe": {}
+    },
+    {
+      "profile": "320x700-escuro-normal",
+      "axe": {}
+    },
+    {
+      "profile": "320x700-escuro-reduzido",
+      "axe": {}
+    },
+    {
+      "profile": "768x1024-claro-normal",
+      "axe": {}
+    },
+    {
+      "profile": "768x1024-escuro-normal",
+      "axe": {}
+    },
+    {
+      "profile": "1024x768-claro-normal",
+      "axe": {}
+    },
+    {
+      "profile": "1024x768-escuro-normal",
+      "axe": {}
+    },
+    {
+      "profile": "1920x1080-claro-normal",
+      "axe": {}
+    },
+    {
+      "profile": "1920x1080-escuro-normal",
+      "axe": {}
+    }
+  ]
+}
