@@ -1,0 +1,56 @@
+[
+  {
+    "shape": "single",
+    "theme": "claro",
+    "width": 320,
+    "lead": "27\nNOV.\nENTREGA ATRASADA\nLista 3 — Integrais Múltiplas\nCálculo II\nAbrir registro →",
+    "invalidDateFocus": "deadline",
+    "gridKeys": 6,
+    "reducedAnimations": 0
+  },
+  {
+    "shape": "single",
+    "theme": "escuro",
+    "width": 320,
+    "lead": "27\nNOV.\nENTREGA ATRASADA\nLista 3 — Integrais Múltiplas\nCálculo II\nAbrir registro →",
+    "invalidDateFocus": "deadline",
+    "gridKeys": 6,
+    "reducedAnimations": 0
+  },
+  {
+    "shape": "heavy",
+    "theme": "claro",
+    "width": 320,
+    "lead": "01\nDEZ.\nPRÓXIMA ENTREGA\nImplementar Árvore AVL\nEstruturas de Dados\nAbrir registro →",
+    "invalidDateFocus": "deadline",
+    "gridKeys": 6,
+    "reducedAnimations": 0
+  },
+  {
+    "shape": "heavy",
+    "theme": "escuro",
+    "width": 320,
+    "lead": "01\nDEZ.\nPRÓXIMA ENTREGA\nImplementar Árvore AVL\nEstruturas de Dados\nAbrir registro →",
+    "invalidDateFocus": "deadline",
+    "gridKeys": 6,
+    "reducedAnimations": 0
+  },
+  {
+    "shape": "base",
+    "theme": "claro",
+    "width": 320,
+    "lead": "01\nDEZ.\nPRÓXIMA ENTREGA\nImplementar Árvore AVL\nEstruturas de Dados\nAbrir registro →",
+    "invalidDateFocus": "deadline",
+    "gridKeys": 6,
+    "reducedAnimations": 0
+  },
+  {
+    "shape": "base",
+    "theme": "escuro",
+    "width": 320,
+    "lead": "01\nDEZ.\nPRÓXIMA ENTREGA\nImplementar Árvore AVL\nEstruturas de Dados\nAbrir registro →",
+    "invalidDateFocus": "deadline",
+    "gridKeys": 6,
+    "reducedAnimations": 0
+  }
+]

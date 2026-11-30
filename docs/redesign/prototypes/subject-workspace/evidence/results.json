@@ -1,0 +1,519 @@
+{
+  "seconds": 65.8,
+  "runs": [
+    {
+      "tag": "1440x900-claro-normal",
+      "id": "f88ff834-2211-45fc-8685-61c94e5d99c6",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 316,
+      "focusedAfterReopen": "f88ff834-2211-45fc-8685-61c94e5d99c6",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    },
+    {
+      "tag": "1440x900-claro-reduzido",
+      "id": "162f2020-890a-48b7-be50-69601fede4e4",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 316,
+      "focusedAfterReopen": "162f2020-890a-48b7-be50-69601fede4e4",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    },
+    {
+      "tag": "1440x900-escuro-normal",
+      "id": "e419bd9f-b748-48e7-8f36-532d1b254cc6",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 316,
+      "focusedAfterReopen": "e419bd9f-b748-48e7-8f36-532d1b254cc6",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    },
+    {
+      "tag": "1440x900-escuro-reduzido",
+      "id": "41de5474-d75a-44af-a087-669415ce9ea9",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 316,
+      "focusedAfterReopen": "41de5474-d75a-44af-a087-669415ce9ea9",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    },
+    {
+      "tag": "390x844-claro-normal",
+      "id": "e0613f12-677b-4375-9d86-81035e8212b1",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 376,
+      "focusedAfterReopen": "e0613f12-677b-4375-9d86-81035e8212b1",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    },
+    {
+      "tag": "390x844-claro-reduzido",
+      "id": "91f3acec-0896-428d-9074-9e87f07548f7",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 376,
+      "focusedAfterReopen": "91f3acec-0896-428d-9074-9e87f07548f7",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    },
+    {
+      "tag": "390x844-escuro-normal",
+      "id": "49786ad0-dfec-4ef0-8d5f-05f7045168fb",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 376,
+      "focusedAfterReopen": "49786ad0-dfec-4ef0-8d5f-05f7045168fb",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    },
+    {
+      "tag": "390x844-escuro-reduzido",
+      "id": "7d569b45-3cb0-4b72-8d3d-3f725267f37e",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 376,
+      "focusedAfterReopen": "7d569b45-3cb0-4b72-8d3d-3f725267f37e",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    },
+    {
+      "tag": "320x700-claro-normal",
+      "id": "456ce41f-13ec-4e1a-a37a-e4a146c2f10a",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 407,
+      "focusedAfterReopen": "456ce41f-13ec-4e1a-a37a-e4a146c2f10a",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    },
+    {
+      "tag": "320x700-claro-reduzido",
+      "id": "212c32e1-6d49-4948-8e0d-1b2e08c9e8e5",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 407,
+      "focusedAfterReopen": "212c32e1-6d49-4948-8e0d-1b2e08c9e8e5",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    },
+    {
+      "tag": "320x700-escuro-normal",
+      "id": "9045f36f-6ad2-4b88-8b83-5a3e2133cfd8",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 376,
+      "focusedAfterReopen": "9045f36f-6ad2-4b88-8b83-5a3e2133cfd8",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    },
+    {
+      "tag": "320x700-escuro-reduzido",
+      "id": "62e684e9-d3c0-4861-89c0-8dc2c31e3dec",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 376,
+      "focusedAfterReopen": "62e684e9-d3c0-4861-89c0-8dc2c31e3dec",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    },
+    {
+      "tag": "768x1024-claro-normal",
+      "id": "f57f5ec7-e6a2-444a-a2ec-b56741b62fee",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 235,
+      "focusedAfterReopen": "f57f5ec7-e6a2-444a-a2ec-b56741b62fee",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    },
+    {
+      "tag": "768x1024-escuro-normal",
+      "id": "b696894f-e8ff-4e70-a189-c6d94fe328aa",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 235,
+      "focusedAfterReopen": "b696894f-e8ff-4e70-a189-c6d94fe328aa",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    },
+    {
+      "tag": "1024x768-claro-normal",
+      "id": "3abef1be-0910-4e8f-8fff-5d995849fd4d",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 265,
+      "focusedAfterReopen": "3abef1be-0910-4e8f-8fff-5d995849fd4d",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    },
+    {
+      "tag": "1024x768-escuro-normal",
+      "id": "f5d4da93-c768-4766-bb63-7b347af49763",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 265,
+      "focusedAfterReopen": "f5d4da93-c768-4766-bb63-7b347af49763",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    },
+    {
+      "tag": "1920x1080-claro-normal",
+      "id": "b7f92640-55a2-488d-8bc4-d69755325669",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 323,
+      "focusedAfterReopen": "b7f92640-55a2-488d-8bc4-d69755325669",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    },
+    {
+      "tag": "1920x1080-escuro-normal",
+      "id": "23322a3d-ca6e-4dfb-9a81-78371ce6a1b6",
+      "subject": "00000000-0000-4000-8000-000000000101",
+      "actionBottom": 323,
+      "focusedAfterReopen": "23322a3d-ca6e-4dfb-9a81-78371ce6a1b6",
+      "completion": "Atividade concluída: Revisar integrais",
+      "pageErrors": [],
+      "httpRequests": []
+    }
+  ],
+  "axe": [
+    {
+      "state": "empty",
+      "tag": "1440x900-claro-normal",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "dashboard",
+      "tag": "1440x900-claro-normal",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            [
+              ".entry[data-act=\"subject\"]:nth-child(1) > .arrow[aria-hidden=\"true\"]"
+            ],
+            [
+              ".entry[data-act=\"subject\"]:nth-child(2) > .arrow[aria-hidden=\"true\"]"
+            ],
+            [
+              ".entry[data-act=\"subject\"]:nth-child(3) > .arrow[aria-hidden=\"true\"]"
+            ],
+            [
+              ".entry[data-act=\"subject\"]:nth-child(4) > .arrow[aria-hidden=\"true\"]"
+            ],
+            [
+              ".entry[data-act=\"subject\"]:nth-child(5) > .arrow[aria-hidden=\"true\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "state": "calendar",
+      "tag": "1440x900-claro-normal",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            [
+              "button[aria-label=\"Mês anterior\"]"
+            ],
+            [
+              "button[aria-label=\"Próximo mês\"]"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "targets": [
+            [
+              "button[aria-label=\"Mês anterior\"]"
+            ],
+            [
+              "button[aria-label=\"Próximo mês\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "state": "subject",
+      "tag": "1440x900-claro-normal",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "palette",
+      "tag": "1440x900-claro-normal",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "form",
+      "tag": "1440x900-claro-normal",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "detail",
+      "tag": "1440x900-claro-normal",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "empty",
+      "tag": "1440x900-escuro-normal",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "dashboard",
+      "tag": "1440x900-escuro-normal",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            [
+              ".entry[data-act=\"subject\"]:nth-child(1) > .arrow[aria-hidden=\"true\"]"
+            ],
+            [
+              ".entry[data-act=\"subject\"]:nth-child(2) > .arrow[aria-hidden=\"true\"]"
+            ],
+            [
+              ".entry[data-act=\"subject\"]:nth-child(3) > .arrow[aria-hidden=\"true\"]"
+            ],
+            [
+              ".entry[data-act=\"subject\"]:nth-child(4) > .arrow[aria-hidden=\"true\"]"
+            ],
+            [
+              ".entry[data-act=\"subject\"]:nth-child(5) > .arrow[aria-hidden=\"true\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "state": "calendar",
+      "tag": "1440x900-escuro-normal",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            [
+              "button[aria-label=\"Mês anterior\"]"
+            ],
+            [
+              "button[aria-label=\"Próximo mês\"]"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "targets": [
+            [
+              "button[aria-label=\"Mês anterior\"]"
+            ],
+            [
+              "button[aria-label=\"Próximo mês\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "state": "subject",
+      "tag": "1440x900-escuro-normal",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "palette",
+      "tag": "1440x900-escuro-normal",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "form",
+      "tag": "1440x900-escuro-normal",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "detail",
+      "tag": "1440x900-escuro-normal",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "empty",
+      "tag": "390x844-claro-normal",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "dashboard",
+      "tag": "390x844-claro-normal",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            [
+              ".entry[data-act=\"subject\"]:nth-child(1) > .arrow[aria-hidden=\"true\"]"
+            ],
+            [
+              ".entry[data-act=\"subject\"]:nth-child(2) > .arrow[aria-hidden=\"true\"]"
+            ],
+            [
+              ".entry[data-act=\"subject\"]:nth-child(3) > .arrow[aria-hidden=\"true\"]"
+            ],
+            [
+              ".entry[data-act=\"subject\"]:nth-child(4) > .arrow[aria-hidden=\"true\"]"
+            ],
+            [
+              ".entry[data-act=\"subject\"]:nth-child(5) > .arrow[aria-hidden=\"true\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "state": "calendar",
+      "tag": "390x844-claro-normal",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            [
+              "button[aria-label=\"Mês anterior\"]"
+            ],
+            [
+              "button[aria-label=\"Próximo mês\"]"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "targets": [
+            [
+              "button[aria-label=\"Mês anterior\"]"
+            ],
+            [
+              "button[aria-label=\"Próximo mês\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "state": "subject",
+      "tag": "390x844-claro-normal",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "form",
+      "tag": "390x844-claro-normal",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "detail",
+      "tag": "390x844-claro-normal",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "empty",
+      "tag": "390x844-escuro-normal",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "dashboard",
+      "tag": "390x844-escuro-normal",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            [
+              ".entry[data-act=\"subject\"]:nth-child(1) > .arrow[aria-hidden=\"true\"]"
+            ],
+            [
+              ".entry[data-act=\"subject\"]:nth-child(2) > .arrow[aria-hidden=\"true\"]"
+            ],
+            [
+              ".entry[data-act=\"subject\"]:nth-child(3) > .arrow[aria-hidden=\"true\"]"
+            ],
+            [
+              ".entry[data-act=\"subject\"]:nth-child(4) > .arrow[aria-hidden=\"true\"]"
+            ],
+            [
+              ".entry[data-act=\"subject\"]:nth-child(5) > .arrow[aria-hidden=\"true\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "state": "calendar",
+      "tag": "390x844-escuro-normal",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            [
+              "button[aria-label=\"Mês anterior\"]"
+            ],
+            [
+              "button[aria-label=\"Próximo mês\"]"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "targets": [
+            [
+              "button[aria-label=\"Mês anterior\"]"
+            ],
+            [
+              "button[aria-label=\"Próximo mês\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "state": "subject",
+      "tag": "390x844-escuro-normal",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "form",
+      "tag": "390x844-escuro-normal",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "detail",
+      "tag": "390x844-escuro-normal",
+      "violations": [],
+      "incomplete": []
+    }
+  ]
+}
