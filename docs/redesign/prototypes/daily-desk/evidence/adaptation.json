@@ -1,0 +1,30 @@
+{
+  "390-light": {
+    "forced": true,
+    "width": 320,
+    "focus": "d-2026-12-06",
+    "status": "domingo, 6 de dezembro de 2026 · 0 compromissos",
+    "motion": 0
+  },
+  "390-dark": {
+    "forced": true,
+    "width": 320,
+    "focus": "d-2026-12-06",
+    "status": "domingo, 6 de dezembro de 2026 · 0 compromissos",
+    "motion": 0
+  },
+  "1440-light": {
+    "forced": true,
+    "width": 320,
+    "focus": "d-2026-12-06",
+    "status": "domingo, 6 de dezembro de 2026 · 0 compromissos",
+    "motion": 0
+  },
+  "1440-dark": {
+    "forced": true,
+    "width": 320,
+    "focus": "d-2026-12-06",
+    "status": "domingo, 6 de dezembro de 2026 · 0 compromissos",
+    "motion": 0
+  }
+}

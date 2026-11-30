@@ -1,0 +1,459 @@
+{
+  "seconds": 74.2,
+  "runs": [
+    {
+      "case": "1440x900-light-normal",
+      "axe": {},
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 518,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 1,
+      "keyboard": {
+        "id": "2fbf3079-aef0-4e0d-a73c-17e038a991cd",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-2fbf3079-aef0-4e0d-a73c-17e038a991cd",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "ff863049-28dd-48fe-88f4-5c3688f4a884",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-ff863049-28dd-48fe-88f4-5c3688f4a884",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 583
+    },
+    {
+      "case": "1440x900-light-reduced",
+      "axe": {},
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 518,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 0,
+      "keyboard": {
+        "id": "5e4a2cbb-21f5-41f3-a8ea-023cc3661744",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-5e4a2cbb-21f5-41f3-a8ea-023cc3661744",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "aa9883a9-5015-4281-b2f1-a9cc616f6b45",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-aa9883a9-5015-4281-b2f1-a9cc616f6b45",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 583
+    },
+    {
+      "case": "1440x900-dark-normal",
+      "axe": {},
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 518,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 1,
+      "keyboard": {
+        "id": "8298fc2b-fd51-4b1f-a95e-2d5289826dca",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-8298fc2b-fd51-4b1f-a95e-2d5289826dca",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "76f81005-f373-4530-bd91-d7e48df5aa64",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-76f81005-f373-4530-bd91-d7e48df5aa64",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 583
+    },
+    {
+      "case": "1440x900-dark-reduced",
+      "axe": {},
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 518,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 0,
+      "keyboard": {
+        "id": "c917fb69-f8ab-404c-b19a-2be2cbdf8c88",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-c917fb69-f8ab-404c-b19a-2be2cbdf8c88",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "88502cd9-01e0-4233-a0a8-79b5cb08f82d",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-88502cd9-01e0-4233-a0a8-79b5cb08f82d",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 583
+    },
+    {
+      "case": "390x844-light-normal",
+      "axe": {
+        "empty": {
+          "violations": [],
+          "incomplete": []
+        },
+        "dashboard": {
+          "violations": [],
+          "incomplete": []
+        },
+        "calendar": {
+          "violations": [],
+          "incomplete": []
+        },
+        "detail": {
+          "violations": [],
+          "incomplete": []
+        },
+        "palette": {
+          "violations": [],
+          "incomplete": []
+        },
+        "invalid": {
+          "violations": [],
+          "incomplete": []
+        },
+        "form": {
+          "violations": [],
+          "incomplete": []
+        }
+      },
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 530,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 1,
+      "keyboard": {
+        "id": "bca70672-a44b-4e6e-8470-8b8b1eaf9b04",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-bca70672-a44b-4e6e-8470-8b8b1eaf9b04",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "c1cfa793-3234-413e-b22f-72fca2e84bc1",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-c1cfa793-3234-413e-b22f-72fca2e84bc1",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 614
+    },
+    {
+      "case": "390x844-light-reduced",
+      "axe": {},
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 530,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 0,
+      "keyboard": {
+        "id": "5243e35c-31eb-46ab-8242-35571c261bc2",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-5243e35c-31eb-46ab-8242-35571c261bc2",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "98878fee-1d78-474a-b728-4b858575107f",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-98878fee-1d78-474a-b728-4b858575107f",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 614
+    },
+    {
+      "case": "390x844-dark-normal",
+      "axe": {
+        "empty": {
+          "violations": [],
+          "incomplete": []
+        },
+        "dashboard": {
+          "violations": [],
+          "incomplete": []
+        },
+        "calendar": {
+          "violations": [],
+          "incomplete": []
+        },
+        "detail": {
+          "violations": [],
+          "incomplete": []
+        },
+        "palette": {
+          "violations": [],
+          "incomplete": []
+        },
+        "invalid": {
+          "violations": [],
+          "incomplete": []
+        },
+        "form": {
+          "violations": [],
+          "incomplete": []
+        }
+      },
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 530,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 1,
+      "keyboard": {
+        "id": "d291308b-c96a-4fab-8232-4329d86c1abf",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-d291308b-c96a-4fab-8232-4329d86c1abf",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "09094d65-59a7-446f-8b8c-19f4e20da664",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-09094d65-59a7-446f-8b8c-19f4e20da664",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 614
+    },
+    {
+      "case": "390x844-dark-reduced",
+      "axe": {},
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 530,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 0,
+      "keyboard": {
+        "id": "583098af-4352-401f-a1a2-6e397b80e51f",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-583098af-4352-401f-a1a2-6e397b80e51f",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "77df1cd0-d9c0-466b-97cd-bb39ae993b49",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-77df1cd0-d9c0-466b-97cd-bb39ae993b49",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 614
+    },
+    {
+      "case": "320x700-light-normal",
+      "axe": {},
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 597,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 1,
+      "keyboard": {
+        "id": "497c1beb-21fb-4873-a524-ea5230409469",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-497c1beb-21fb-4873-a524-ea5230409469",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "bbb2b1fb-eec8-432c-ad18-9d169a54d585",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-bbb2b1fb-eec8-432c-ad18-9d169a54d585",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 679
+    },
+    {
+      "case": "320x700-light-reduced",
+      "axe": {},
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 597,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 0,
+      "keyboard": {
+        "id": "ec335454-c392-4900-a3a0-62fd9dbcf3b2",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-ec335454-c392-4900-a3a0-62fd9dbcf3b2",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "9e1286c9-48d2-427c-9676-7b0bf5945c11",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-9e1286c9-48d2-427c-9676-7b0bf5945c11",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 679
+    },
+    {
+      "case": "320x700-dark-normal",
+      "axe": {},
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 597,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 1,
+      "keyboard": {
+        "id": "15ed5424-e57b-4407-82ed-bb8a50c995de",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-15ed5424-e57b-4407-82ed-bb8a50c995de",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "36dfb0e3-5d0f-42da-b8f8-6c5151e58217",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-36dfb0e3-5d0f-42da-b8f8-6c5151e58217",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 679
+    },
+    {
+      "case": "320x700-dark-reduced",
+      "axe": {},
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 597,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 0,
+      "keyboard": {
+        "id": "2f85a6cb-b35c-498e-9fff-4e398b1738f9",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-2f85a6cb-b35c-498e-9fff-4e398b1738f9",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "af09c152-c2f6-4afb-a47e-3586d49efa64",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-af09c152-c2f6-4afb-a47e-3586d49efa64",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 679
+    },
+    {
+      "case": "768x1024-light-normal",
+      "axe": {},
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 527,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 1,
+      "keyboard": {
+        "id": "b71afd55-2477-428c-85d8-3e6614f1c38f",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-b71afd55-2477-428c-85d8-3e6614f1c38f",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "833eac60-821d-4f05-8e99-7eedef48d94f",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-833eac60-821d-4f05-8e99-7eedef48d94f",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 611
+    },
+    {
+      "case": "768x1024-dark-normal",
+      "axe": {},
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 527,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 1,
+      "keyboard": {
+        "id": "3c2e10a2-015a-4eb1-9b69-fc3ce640658d",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-3c2e10a2-015a-4eb1-9b69-fc3ce640658d",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "da7a27e7-ef5b-458a-91dd-13ad4a64e4fd",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-da7a27e7-ef5b-458a-91dd-13ad4a64e4fd",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 611
+    },
+    {
+      "case": "1024x768-light-normal",
+      "axe": {},
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 474,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 1,
+      "keyboard": {
+        "id": "6a10aa73-b7da-42e9-9bb8-bc2ba608b687",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-6a10aa73-b7da-42e9-9bb8-bc2ba608b687",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "a6005dec-52d2-4f8c-a19b-86bf8da6052a",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-a6005dec-52d2-4f8c-a19b-86bf8da6052a",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 538
+    },
+    {
+      "case": "1024x768-dark-normal",
+      "axe": {},
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 474,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 1,
+      "keyboard": {
+        "id": "6f495df6-f9d3-4c6a-bcf2-6393d4dfbb52",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-6f495df6-f9d3-4c6a-bcf2-6393d4dfbb52",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "03eaabd4-3594-406a-8734-35e83ef2f4b1",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-03eaabd4-3594-406a-8734-35e83ef2f4b1",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 538
+    },
+    {
+      "case": "1920x1080-light-normal",
+      "axe": {},
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 568,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 1,
+      "keyboard": {
+        "id": "5def7fec-3299-483a-a259-86dcb2a36527",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-5def7fec-3299-483a-a259-86dcb2a36527",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "dcc9c34a-5162-4207-b8b7-50314b25ee46",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-dcc9c34a-5162-4207-b8b7-50314b25ee46",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 632
+    },
+    {
+      "case": "1920x1080-dark-normal",
+      "axe": {},
+      "external": [],
+      "errors": [],
+      "deadline_bottom": 568,
+      "month_keyboard_return": "d-2026-12-01",
+      "running_selection_animations": 1,
+      "keyboard": {
+        "id": "9f8d7711-0ad8-4d5a-a02d-a34812d3a752",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-9f8d7711-0ad8-4d5a-a02d-a34812d3a752",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "touch": {
+        "id": "fa2a873e-6c76-41e4-8842-d1798d490f15",
+        "completion_focus": "row-00000000-0000-4000-8000-000000000203",
+        "reopen_focus": "row-fa2a873e-6c76-41e4-8842-d1798d490f15",
+        "status": "Atividade reaberta: Revisar integrais"
+      },
+      "dense_deadline_bottom": 632
+    }
+  ]
+}
