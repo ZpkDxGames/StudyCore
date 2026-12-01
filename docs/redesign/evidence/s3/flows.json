@@ -74,15 +74,15 @@
  "create": "Atividade cadastrada.",
  "complete": "Atividade concluída: Revisar integrais.",
  "stored": {
-  "id": "a009e9c3-e38d-4840-bf10-2a53168a7daa",
+  "id": "46aac4f6-6c94-4736-840b-154f86c76eb8",
   "subjectId": "00000000-0000-4000-8000-000000000101",
   "title": "Revisar integrais",
   "dueDate": "2026-12-02",
   "priority": "medium",
   "status": "completed"
  },
- "palette-create-restore": "<main id=\"main-content\" tabindex=\"-1\" class=\"mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 xl:px-10 focus:outline-none\"><div class=\"study-route-frame\"><!--$--><!--/$--><div class=\"space-y-6\"><div class=\"flex flex-co",
- "route-focus": "<main id=\"main-content\" tabindex=\"-1\" class=\"mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 xl:px-10 focus:outline-none\"><div class=\"study-route-frame\"><div class=\"space-y-5\"><div class=\"flex flex-col gap-3 sm:flex-r",
+ "palette-create-restore": "<main id=\"main-content\" tabindex=\"-1\" class=\"mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 xl:px-10 focus:outline-none\"><div role=\"status\" aria-atomic=\"true\" class=\"desk-notice\"><span>Atividade concluída: Revisar in",
+ "route-focus": "<main id=\"main-content\" tabindex=\"-1\" class=\"mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 xl:px-10 focus:outline-none\"><div role=\"status\" aria-atomic=\"true\" class=\"desk-notice\"><span>Atividade concluída: Revisar in",
  "reflow/": [
   320,
   "<a href=\"#main-content\" class=\"sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg focus:outli"

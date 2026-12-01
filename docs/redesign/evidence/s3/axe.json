@@ -561,10 +561,10 @@
       "text[y=\"161.5\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
      ],
      [
-      "text[y=\"111\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
+      "text[y=\"111\"][width=\"38\"][x=\"30\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
      ],
      [
-      "text[y=\"60.5\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
+      "text[y=\"60.5\"][width=\"38\"][x=\"30\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
      ],
      [
       ".recharts-cartesian-axis-tick-label.recharts-layer:nth-child(5) > text[width=\"38\"][x=\"30\"][orientation=\"left\"] > tspan[x=\"30\"][dy=\"0.355em\"]"

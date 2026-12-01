@@ -1,5 +1,5 @@
 {
  "route": "Estudos | StudyCore",
- "focus": "<button type=\"button\" aria-label=\"Abrir menu de navegação\" aria-controls=\"mobile-nav-drawer\" aria-expanded=\"false\" class=\"inline-flex h-11 w-11 -ml-1 ",
+ "focus": "<main id=\"main-content\" tabindex=\"-1\" class=\"mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 xl:px-10 focus:outline-none\"><div ",
  "assignment": "completed"
 }

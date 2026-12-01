@@ -158,8 +158,14 @@
    },
    {
     "id": "color-contrast",
-    "n": 11,
+    "n": 13,
     "targets": [
+     [
+      "time[datetime=\"2026-11-29\"]"
+     ],
+     [
+      ".desk-mast > div:nth-child(1) > h2"
+     ],
      [
       "#radix-_r_3j_"
      ],
@@ -391,11 +397,8 @@
    },
    {
     "id": "color-contrast",
-    "n": 12,
+    "n": 11,
     "targets": [
-     [
-      ".desk-notice > span"
-     ],
      [
       "#radix-_r_7a_"
      ],
@@ -448,15 +451,6 @@
      ],
      [
       "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
-     ]
-    ]
-   },
-   {
-    "id": "color-contrast",
-    "n": 1,
-    "targets": [
-     [
-      ".desk-notice > span"
      ]
     ]
    }
