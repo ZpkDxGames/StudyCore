@@ -99,7 +99,7 @@ export function DashboardView() {
               <BrandMark
                 size="md"
                 showWordmark
-                subtitle="Workspace acadêmico local-first"
+                subtitle="Organização acadêmica pessoal"
               />
               <div className="space-y-2 pt-1">
                 <h2 className="desk-intro-title font-semibold tracking-tight text-[var(--text-primary)]">

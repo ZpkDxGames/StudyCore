@@ -37,7 +37,7 @@ export function StudyCoreMark({ className }: StudyCoreMarkProps) {
       />
       <path
         d="M12 7.25L16.1 9.625V14.375L12 16.75L7.9 14.375V9.625L12 7.25Z"
-        fill="#4F46E5"
+        fill="#398277"
       />
       <path
         d="M12 7.25L16.1 9.625L12 12L7.9 9.625L12 7.25Z"
