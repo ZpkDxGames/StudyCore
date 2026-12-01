@@ -1,0 +1,28 @@
+:root {
+  --desk-title: Georgia, "Times New Roman", serif;
+  --desk-display: clamp(2.25rem, 5vw, 4.75rem);
+  --desk-gap: clamp(.875rem, 2vw, 2rem);
+  --desk-radius: .375rem;
+}
+.study-workspace, .study-topbar, .study-sidebar { background: var(--bg-canvas); }
+.study-sidebar { background: var(--bg-sidebar); }
+.study-topbar { backdrop-filter: none; }
+.study-nav-link[aria-current="page"] { background: var(--accent-soft-bg); border-inline-start: 3px solid var(--accent-text); }
+.desk-mast { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:.75rem; padding-bottom:var(--desk-gap); border-bottom:2px solid currentColor; }
+.desk-mast time,.desk-next h3 { font-family:var(--font-geist-mono),monospace; font-size:.8125rem; }
+.desk-mast h2 { font:normal var(--desk-display)/1.06 var(--desk-title); letter-spacing:-.045em; }
+.desk-columns { display:grid; align-items:start; gap:var(--desk-gap); }
+.desk-columns .study-depth-panel { background:var(--bg-surface); border-radius:var(--desk-radius); box-shadow:none; }
+.desk-columns .study-panel-header { background:var(--bg-surface); }
+.desk-columns h2,.desk-context h2 { font-family:var(--desk-title); font-size:1.6rem; }
+.desk-next { border-top:2px solid var(--accent-text); margin-block:1rem; padding-block:.625rem; }
+.desk-next h3 { color:var(--accent-text); font-weight:650; }
+.desk-context { border-top:2px solid currentColor; padding-top:.65rem; min-width:0; }
+.desk-context dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.desk-mast button,.desk-columns button,.desk-columns a,.study-nav-link { min-height:44px; }
+.desk-columns a {display:inline-flex;align-items:center}
+:focus-visible {outline: 2px solid var(--focus-ring);outline-offset:2px}
+html {scroll-padding-top:5rem}
+@media(min-width:64rem){.desk-columns{grid-template-columns:minmax(0,1.8fr) minmax(16rem,1fr)}.desk-columns>section{grid-column:1/-1}}
+@media(max-width:24rem){.desk-mast{gap:.5rem}.desk-columns .study-panel-header{padding:.625rem}.desk-columns .study-panel-header a{min-height:24px}}
+@media(forced-colors:active){:focus-visible{outline-color:Highlight}.study-nav-link[aria-current=page]{border-color:Highlight}}
