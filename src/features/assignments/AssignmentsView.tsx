@@ -11,7 +11,7 @@ import {
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Badge,
   Button,
@@ -51,6 +51,8 @@ interface AssignmentFormErrors {
   description?: string;
 }
 
+const FORM_SELECT_CLASS = "study-control min-h-11 w-full min-w-0 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]";
+
 const PRIORITY_LABELS: Record<AssignmentPriority, string> = {
   low: "Prioridade baixa",
   medium: "Prioridade média",
@@ -84,6 +86,24 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
   const [errors, setErrors] = useState<AssignmentFormErrors>({});
 
   const [deleteTarget, setDeleteTarget] = useState<Assignment | null>(null);
+
+  const [lastToggle, setLastToggle] = useState<{ id: string; status: AssignmentStatus } | null>(null);
+  const focusResult = useRef(false);
+  const changedItem = lastToggle && state.envelope.assignments.find(item =>
+    item.id === lastToggle.id && item.status === lastToggle.status);
+  useEffect(() => {
+    if (focusResult.current && changedItem) {
+      document.getElementById("assignment-undo")?.focus();
+      focusResult.current = false;
+    }
+  }, [changedItem]);
+
+  function changeStatus(item: Assignment) {
+    const next = item.status === "pending" ? "completed" : "pending";
+    focusResult.current = true;
+    setLastToggle({ id: item.id, status: next });
+    dispatch({ type: "SET_ASSIGNMENT_STATUS", id: item.id, status: next });
+  }
 
   if (state.status === "loading") {
     return <LoadingSkeleton label="Carregando atividades..." />;
@@ -210,19 +230,20 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
             required
             error={errors.subjectId}
           >
-            <Select
+            <select
+                className={FORM_SELECT_CLASS}
               id="assignment-subject"
               value={subjectId}
-              onValueChange={(value) => setSubjectId(value)}
-              hasError={Boolean(errors.subjectId)}
+              onChange={event => setSubjectId(event.target.value)}
+              aria-invalid={Boolean(errors.subjectId)}
               aria-describedby={errors.subjectId ? "assignment-subject-error" : undefined}
             >
               {selectableSubjectsForForm.map((subject) => (
-                <SelectOption key={subject.id} value={subject.id}>
+                <option key={subject.id} value={subject.id}>
                   {formatSubjectOptionLabel(subject)}
-                </SelectOption>
+                </option>
               ))}
-            </Select>
+            </select>
           </FormField>
 
           <FormField id="assignment-title" label="Título" required error={errors.title}>
@@ -250,30 +271,32 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
             </FormField>
 
             <FormField id="assignment-priority" label="Prioridade" required>
-              <Select
+              <select
+                className={FORM_SELECT_CLASS}
                 id="assignment-priority"
                 value={priority}
-                onValueChange={(value) =>
-                  setPriority(value as AssignmentPriority)
+                onChange={(event) =>
+                  setPriority(event.target.value as AssignmentPriority)
                 }
               >
-                <SelectOption value="low">Baixa</SelectOption>
-                <SelectOption value="medium">Média</SelectOption>
-                <SelectOption value="high">Alta</SelectOption>
-              </Select>
+                <option value="low">Baixa</option>
+                <option value="medium">Média</option>
+                <option value="high">Alta</option>
+              </select>
             </FormField>
 
             <FormField id="assignment-status" label="Status" required>
-              <Select
+              <select
+                className={FORM_SELECT_CLASS}
                 id="assignment-status"
                 value={status}
-                onValueChange={(value) =>
-                  setStatus(value as AssignmentStatus)
+                onChange={(event) =>
+                  setStatus(event.target.value as AssignmentStatus)
                 }
               >
-                <SelectOption value="pending">Pendente</SelectOption>
-                <SelectOption value="completed">Concluída</SelectOption>
-              </Select>
+                <option value="pending">Pendente</option>
+                <option value="completed">Concluída</option>
+              </select>
             </FormField>
           </div>
 
@@ -310,9 +333,9 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Organização acadêmica"
-        title="Entregas e tarefas"
-        description="Organize entregas por prazo e acompanhe o que ainda precisa ser feito."
+        eyebrow="Mesa do dia"
+        title="Atividades"
+        description="Pendentes por prazo, seguidas das concluídas."
         actions={
           <Button onClick={openCreateModal} disabled={activeSubjects.length === 0}>
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -352,12 +375,18 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
           </FormField>
         </div>
 
-        <div className="flex items-center justify-between gap-3 md:justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-3 md:justify-end">
+          {(subjectFilter !== "all" || statusFilter !== "all") && <Button variant="ghost" onClick={() => { setSubjectFilter("all"); setStatusFilter("all"); document.getElementById("filter-assignment-subject")?.focus(); }}>Limpar filtros</Button>}
           <span role="status" className="text-xs tabular-nums text-[var(--text-muted)]">
             Exibindo {filteredAssignments.length} de {state.envelope.assignments.length}
           </span>
         </div>
       </div>
+
+      <div role="status" aria-atomic="true" className="text-sm text-[var(--text-secondary)]">
+        {changedItem && `${changedItem.status === "completed" ? "Atividade concluída" : "Atividade reaberta"}: ${changedItem.title}. ${filteredAssignments.some(item => item.id === changedItem.id) ? (changedItem.status === "completed" ? "Na fila de concluídas." : "Na fila de pendentes, por prazo.") : "Fora dos filtros atuais."}`}
+      </div>
+      {changedItem && <Button id="assignment-undo" variant="outline" onClick={() => changeStatus(changedItem)}>Desfazer alteração</Button>}
 
       {state.lastActionError ? (
         <div
@@ -368,7 +397,7 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
         </div>
       ) : null}
 
-      {activeSubjects.length === 0 ? (
+      {activeSubjects.length === 0 && state.envelope.assignments.length === 0 ? (
         <EmptyState
           title="Cadastre uma disciplina ativa primeiro"
           description="Para criar novas atividades, é necessário ter pelo menos uma disciplina ativa."
@@ -386,7 +415,7 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
           title="Nenhuma atividade encontrada"
           description="Não há atividades para os filtros selecionados. Cadastre uma nova entrega ou ajuste os filtros."
           action={
-            <Button onClick={openCreateModal}>
+            <Button onClick={openCreateModal} disabled={!activeSubjects.length}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               Cadastrar atividade
             </Button>
@@ -409,19 +438,13 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
                     <div className="flex min-w-0 flex-1 items-start gap-3">
                       <button
                         type="button"
-                        onClick={() => {
-                          announce(completed ? `Atividade reaberta: ${assignment.title}.` : `Atividade concluída: ${assignment.title}.`);
-                          dispatch({
-                            type: "TOGGLE_ASSIGNMENT_STATUS",
-                            id: assignment.id,
-                          });
-                        }}
+                        onClick={() => changeStatus(assignment)}
                         aria-label={
                           completed
                             ? `Marcar "${assignment.title}" como pendente`
                             : `Marcar "${assignment.title}" como concluída`
                         }
-                        className="mt-0.5 inline-flex h-11 w-11 shrink-0 sm:h-9 sm:w-9 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--accent-soft-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                        className="mt-0.5 inline-flex h-11 w-11 shrink-0  items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--accent-soft-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                       >
                         {completed ? (
                           <CheckCircle2
@@ -453,7 +476,7 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
                           ) : completed ? (
                             <Badge variant="success">Concluída</Badge>
                           ) : (
-                            <span className="text-xs text-[var(--text-muted)]">Pendente</span>
+                            <span className="sr-only">Pendente</span>
                           )}
                           {assignment.priority !== "low" && !completed ? (
                             <Badge variant={PRIORITY_VARIANTS[assignment.priority]}>
@@ -465,7 +488,7 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
                           ) : null}
                         </div>
 
-                        <p className="text-xs text-[var(--text-muted)]">
+                        <p className="break-words text-xs text-[var(--text-muted)]">
                           <span
                             className="mr-1.5 inline-block h-2 w-2 rounded-full"
                             style={{ backgroundColor: subject?.color ?? "#64748B" }}
@@ -488,7 +511,9 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 flex-wrap gap-2 pl-14 sm:pl-0">
+                    <details className="min-w-0 pl-14 sm:pl-0">
+                      <summary aria-label={`Opções da atividade ${assignment.title}`} className="w-fit cursor-pointer rounded px-2 py-3 text-sm text-[var(--accent-text)] focus-visible:outline-2">Opções</summary>
+                      <div className="flex flex-wrap gap-1">
                       <Button
                         size="sm"
                         variant="outline"
@@ -508,7 +533,8 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Excluir
                       </Button>
-                    </div>
+                      </div>
+                    </details>
                   </li>
                 );
               })}

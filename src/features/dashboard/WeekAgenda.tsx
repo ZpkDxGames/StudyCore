@@ -116,7 +116,7 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
         <div className="min-w-0 space-y-0.5">
           <h2 id="semester-agenda-title" className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">Próximas entregas</h2>
         </div>
-        <Link href="/atividades" className="rounded text-xs font-medium text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
+        <Link href="/atividades" className="inline-flex min-h-6 items-center rounded text-xs font-medium text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
           Ver todas as atividades
         </Link>
       </div>
@@ -199,7 +199,7 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
               <CalendarDays className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
               {dateLabel(selectedDate)}
             </h3>
-            <Link href={`/calendario?dia=${selectedDate}`} className="inline-flex items-center gap-1 rounded text-xs font-medium text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
+            <Link href={`/calendario?dia=${selectedDate}`} className="inline-flex min-h-6 items-center gap-1 rounded text-xs font-medium text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
               Abrir no calendário <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
             </Link>
           </div>
