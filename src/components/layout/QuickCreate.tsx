@@ -51,7 +51,7 @@ export function ActionHost() {
     setRequest(null);
   }
   return <>
-    <div role="status" aria-atomic="true" className="desk-notice"><span key={notice.sequence}>{!state.lastActionError && notice.text}</span></div>
+    <div role="status" aria-atomic="true" className="desk-notice"><span key={notice.sequence}>{notice.text && (state.lastActionError ?? notice.text)}</span></div>
     {request?.kind === "assignment" && <Assignments quickOrigin={request.origin} onQuickClose={close}/>}
     {request?.kind === "study" && <StudySessions quickOrigin={request.origin} onQuickClose={close}/>}
   </>;
