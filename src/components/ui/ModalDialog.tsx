@@ -10,6 +10,7 @@ export interface ModalDialogProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
+  restoreFocusTo?: HTMLElement | null;
   children: ReactNode;
   onOpenAutoFocus?: (event: Event) => void;
 }
@@ -21,6 +22,7 @@ export function ModalDialog({
   description,
   children,
   onOpenAutoFocus,
+  restoreFocusTo,
 }: ModalDialogProps) {
   const handleCloseAutoFocus = useDialogFocusRestore(open);
 
@@ -30,7 +32,12 @@ export function ModalDialog({
         <Dialog.Overlay className="study-overlay fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px]" />
         <Dialog.Content
           onOpenAutoFocus={onOpenAutoFocus}
-          onCloseAutoFocus={handleCloseAutoFocus}
+          onCloseAutoFocus={event => {
+            if (restoreFocusTo?.isConnected) {
+              event.preventDefault();
+              restoreFocusTo.focus();
+            } else handleCloseAutoFocus(event);
+          }}
           className="study-dialog study-modal-motion fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] p-5 text-[var(--text-primary)] shadow-[var(--shadow-modal)] focus:outline-none sm:p-6"
         >
           <div className="flex items-start justify-between gap-4">

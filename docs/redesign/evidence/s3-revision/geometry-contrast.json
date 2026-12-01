@@ -1,0 +1,140 @@
+{
+ "first-1440-light": {
+  "x": 290,
+  "y": 480.75,
+  "width": 244.328125,
+  "height": 44
+ },
+ "first-320-light": {
+  "x": 36,
+  "y": 473.4375,
+  "width": 244.328125,
+  "height": 44
+ },
+ "first-1440-dark": {
+  "x": 290,
+  "y": 480.75,
+  "width": 244.328125,
+  "height": 44
+ },
+ "first-320-dark": {
+  "x": 36,
+  "y": 473.4375,
+  "width": 244.328125,
+  "height": 44
+ },
+ "light Título": {
+  "fg": "rgb(255, 248, 223)",
+  "bg": "rgb(17, 78, 76)",
+  "ratio": 8.9
+ },
+ "light Disciplina": {
+  "fg": "rgb(212, 229, 213)",
+  "bg": "rgb(17, 78, 76)",
+  "ratio": 7.2
+ },
+ "light Ação": {
+  "fg": "rgb(25, 52, 46)",
+  "bg": "rgb(245, 193, 104)",
+  "ratio": 8.09
+ },
+ "light Texto do trilho": {
+  "fg": "rgb(207, 221, 208)",
+  "bg": "rgb(18, 60, 64)",
+  "ratio": 8.54
+ },
+ "light Mês": {
+  "fg": "rgb(17, 92, 85)",
+  "bg": "rgb(245, 241, 230)",
+  "ratio": 6.93
+ },
+ "light Limite do controle": {
+  "fg": "rgb(112, 121, 107)",
+  "bg": "rgb(245, 241, 230)",
+  "ratio": 4.01
+ },
+ "light foco na fila": {
+  "ring": "rgb(255, 255, 235)",
+  "outline": "rgb(255, 255, 235) solid 2px",
+  "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+  "visible": true,
+  "fg": "rgb(255, 255, 235)",
+  "bg": "rgb(17, 78, 76)",
+  "ratio": 9.36
+ },
+ "light foco no trilho": {
+  "ring": "rgb(244, 191, 98)",
+  "outline": "rgb(255, 247, 223) solid 2px",
+  "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(244, 191, 98) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+  "visible": true,
+  "fg": "rgb(244, 191, 98)",
+  "bg": "rgb(18, 60, 64)",
+  "ratio": 7.14
+ },
+ "light foco no papel": {
+  "ring": "rgb(146, 64, 16)",
+  "outline": "rgb(146, 64, 16) solid 2px",
+  "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(245, 241, 230, 0.1) 0px 0px 0px 0.202616px, rgba(146, 64, 16, 0.1) 0px 0px 0px 0.405233px, rgba(9, 9, 11, 0.04) 0px 1px 2px 0px",
+  "visible": true,
+  "fg": "rgb(146, 64, 16)",
+  "bg": "rgb(245, 241, 230)",
+  "ratio": 6.28
+ },
+ "dark Título": {
+  "fg": "rgb(35, 51, 46)",
+  "bg": "rgb(242, 205, 137)",
+  "ratio": 8.75
+ },
+ "dark Disciplina": {
+  "fg": "rgb(54, 72, 60)",
+  "bg": "rgb(242, 205, 137)",
+  "ratio": 6.45
+ },
+ "dark Ação": {
+  "fg": "rgb(214, 213, 188)",
+  "bg": "rgb(63, 86, 69)",
+  "ratio": 5.37
+ },
+ "dark Texto do trilho": {
+  "fg": "rgb(196, 217, 204)",
+  "bg": "rgb(9, 29, 33)",
+  "ratio": 11.7
+ },
+ "dark Mês": {
+  "fg": "rgb(155, 224, 192)",
+  "bg": "rgb(16, 38, 39)",
+  "ratio": 10.4
+ },
+ "dark Limite do controle": {
+  "fg": "rgb(131, 156, 145)",
+  "bg": "rgb(16, 38, 39)",
+  "ratio": 5.37
+ },
+ "dark foco na fila": {
+  "ring": "rgb(81, 44, 7)",
+  "outline": "rgb(81, 44, 7) solid 2px",
+  "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+  "visible": true,
+  "fg": "rgb(81, 44, 7)",
+  "bg": "rgb(242, 205, 137)",
+  "ratio": 8.1
+ },
+ "dark foco no trilho": {
+  "ring": "rgb(243, 203, 130)",
+  "outline": "rgb(241, 245, 218) solid 2px",
+  "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(243, 203, 130) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+  "visible": true,
+  "fg": "rgb(243, 203, 130)",
+  "bg": "rgb(9, 29, 33)",
+  "ratio": 11.31
+ },
+ "dark foco no papel": {
+  "ring": "rgb(255, 210, 121)",
+  "outline": "rgb(255, 210, 121) solid 2px",
+  "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(16, 38, 39, 0.29) 0px 0px 0px 0.580845px, rgba(255, 210, 121, 0.29) 0px 0px 0px 1.16169px, rgba(0, 0, 0, 0.35) 0px 1px 2px 0px",
+  "visible": true,
+  "fg": "rgb(255, 210, 121)",
+  "bg": "rgb(16, 38, 39)",
+  "ratio": 11.1
+ }
+}

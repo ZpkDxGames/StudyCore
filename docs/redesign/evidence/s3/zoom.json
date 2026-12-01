@@ -1,0 +1,42 @@
+{
+ "/": {
+  "css": 640,
+  "dpr": 2,
+  "scroll": 640
+ },
+ "/disciplinas": {
+  "css": 640,
+  "dpr": 2,
+  "scroll": 640
+ },
+ "/atividades": {
+  "css": 640,
+  "dpr": 2,
+  "scroll": 640
+ },
+ "/avaliacoes": {
+  "css": 640,
+  "dpr": 2,
+  "scroll": 640
+ },
+ "/calendario": {
+  "css": 640,
+  "dpr": 2,
+  "scroll": 640
+ },
+ "/estudos": {
+  "css": 640,
+  "dpr": 2,
+  "scroll": 640
+ },
+ "/desempenho": {
+  "css": 640,
+  "dpr": 2,
+  "scroll": 640
+ },
+ "/configuracoes": {
+  "css": 640,
+  "dpr": 2,
+  "scroll": 640
+ }
+}

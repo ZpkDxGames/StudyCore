@@ -202,44 +202,23 @@ describe("accessibility (axe-core & WCAG 2.1 contrast tokens)", () => {
   });
 
   it("meets WCAG 2.1 AA >= 4.5:1 text contrast across light and dark design tokens in globals.css", () => {
-    const css = fs.readFileSync(
-      path.resolve(process.cwd(), "src/app/globals.css"),
-      "utf8",
-    );
-    expect(css).toContain("--bg-canvas: #f8f7f3");
-    expect(css).toContain("--bg-canvas: #09090b");
-
-    const pairs: readonly [string, string, string, number][] = [
-      // Architectural Light palette
-      ["light primary text on canvas", "#09090b", "#f8f7f3", 4.5],
-      ["light primary text on surface", "#09090b", "#fffefa", 4.5],
-      ["light secondary text on surface", "#3f3f46", "#fffefa", 4.5],
-      ["light muted text on surface", "#52525b", "#fffefa", 4.5],
-      ["light muted text on canvas", "#52525b", "#f8f7f3", 4.5],
-      ["light muted text on sidebar", "#52525b", "#f1efe9", 4.5],
-      ["light accent text on surface", "#4338ca", "#fffefa", 4.5],
-      ["light accent soft text on soft bg", "#3730a3", "#eef2ff", 4.5],
-      ["light white on accent primary", "#ffffff", "#4f46e5", 4.5],
-      ["light white on danger solid", "#ffffff", "#dc2626", 4.5],
-      ["light success text on bg", "#065f46", "#ecfdf5", 4.5],
-      ["light warning text on bg", "#92400e", "#fffbeb", 4.5],
-      ["light danger text on bg", "#991b1b", "#fef2f2", 4.5],
-      // Graphite Precision Dark palette
-      ["dark primary text on canvas", "#fafafa", "#09090b", 4.5],
-      ["dark primary text on surface", "#fafafa", "#121215", 4.5],
-      ["dark primary text on elevated", "#fafafa", "#1e1e22", 4.5],
-      ["dark secondary text on surface", "#d4d4d8", "#121215", 4.5],
-      ["dark muted text on surface", "#a1a1aa", "#121215", 4.5],
-      ["dark muted text on canvas", "#a1a1aa", "#09090b", 4.5],
-      ["dark muted text on sidebar", "#a1a1aa", "#0d0d10", 4.5],
-      ["dark muted text on subtle", "#a1a1aa", "#18181b", 4.5],
-      ["dark accent text on surface", "#a5b4fc", "#121215", 4.5],
-      ["dark white on accent primary", "#ffffff", "#4f46e5", 4.5],
-      ["dark white on danger solid", "#ffffff", "#dc2626", 4.5],
-    ];
-
-    for (const [, fg, bg, minRatio] of pairs) {
-      expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(minRatio);
+    const css = fs.readFileSync(path.resolve(process.cwd(), "src/app/styles/tokens.css"), "utf8");
+    const pairs = [
+      ["text-primary", "bg-canvas"], ["text-primary", "bg-surface"], ["text-primary", "bg-surface-elevated"],
+      ["text-secondary", "bg-surface"], ["text-muted", "bg-surface"], ["text-muted", "bg-canvas"],
+      ["rail-muted", "bg-sidebar"], ["rail-ink", "bg-sidebar"], ["rail-mark", "bg-sidebar"],
+      ["deadline-ink", "deadline-bg"], ["deadline-muted", "deadline-bg"], ["deadline-action-ink", "deadline-action"], ["text-muted", "bg-surface-subtle"], ["accent-text", "bg-surface"],
+      ["white", "accent-primary"], ["white", "status-danger-solid"],
+    ] as const;
+    for (const selector of [":root {", ":root.dark {", ":root:not(.light) {"]) {
+      const block = css.split(selector)[1]!.split("}")[0]!;
+      const token = (name: string) => name === "white" ? "#ffffff" : block.match(new RegExp(`--${name}: (#[a-f0-9]{6});`))![1]!;
+      for (const [fg, bg] of pairs) expect(contrastRatio(token(fg), token(bg))).toBeGreaterThanOrEqual(4.5);
+      if (selector === ":root {") {
+        for (const tone of ["accent-soft", "status-success", "status-warning", "status-danger"]) {
+          expect(contrastRatio(token(tone + "-text"), token(tone + "-bg"))).toBeGreaterThanOrEqual(4.5);
+        }
+      }
     }
   });
 });

@@ -287,6 +287,9 @@ describe("corrupted storage protection, multi-tab sync, theme guard, and dialog 
 
     await act(async () => {
       closeBtn?.click();
+    });
+    // Radix schedules focus restoration after React commits the closed dialog.
+    await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 25));
     });
 

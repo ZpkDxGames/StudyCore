@@ -1,5 +1,7 @@
 "use client";
 
+import { announce } from "@/components/layout/action-events";
+
 import {
   AlertCircle,
   CheckCircle2,
@@ -9,7 +11,7 @@ import {
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Badge,
   Button,
@@ -49,6 +51,8 @@ interface AssignmentFormErrors {
   description?: string;
 }
 
+const FORM_SELECT_CLASS = "study-control min-h-11 w-full min-w-0 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]";
+
 const PRIORITY_LABELS: Record<AssignmentPriority, string> = {
   low: "Prioridade baixa",
   medium: "Prioridade média",
@@ -61,23 +65,45 @@ const PRIORITY_VARIANTS: Record<AssignmentPriority, "default" | "warning" | "dan
   high: "danger",
 };
 
-export function AssignmentsView() {
+export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: () => void; quickOrigin?: HTMLElement | null } = {}) {
   const { state, dispatch } = useStudyCore();
   const [subjectFilter, setSubjectFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
-  const [modalOpen, setModalOpen] = useState(false);
+  const [modalOpen, setOpen] = useState(Boolean(onQuickClose));
+  function setModalOpen(open: boolean) {
+    setOpen(open);
+    if (!open) onQuickClose?.();
+  }
   const [editingItem, setEditingItem] = useState<Assignment | null>(null);
 
-  const [subjectId, setSubjectId] = useState("");
+  const [subjectId, setSubjectId] = useState(() => onQuickClose ? getActiveSubjects(state.envelope.subjects)[0]?.id ?? "" : "");
   const [title, setTitle] = useState("");
-  const [dueDate, setDueDate] = useState("");
+  const [dueDate, setDueDate] = useState(() => onQuickClose ? getTodayLocalDate() : "");
   const [priority, setPriority] = useState<AssignmentPriority>("medium");
   const [status, setStatus] = useState<AssignmentStatus>("pending");
   const [description, setDescription] = useState("");
   const [errors, setErrors] = useState<AssignmentFormErrors>({});
 
   const [deleteTarget, setDeleteTarget] = useState<Assignment | null>(null);
+
+  const [lastToggle, setLastToggle] = useState<{ id: string; status: AssignmentStatus } | null>(null);
+  const focusResult = useRef(false);
+  const changedItem = lastToggle && state.envelope.assignments.find(item =>
+    item.id === lastToggle.id && item.status === lastToggle.status);
+  useEffect(() => {
+    if (focusResult.current && changedItem) {
+      document.getElementById("assignment-undo")?.focus();
+      focusResult.current = false;
+    }
+  }, [changedItem]);
+
+  function changeStatus(item: Assignment) {
+    const next = item.status === "pending" ? "completed" : "pending";
+    focusResult.current = true;
+    setLastToggle({ id: item.id, status: next });
+    dispatch({ type: "SET_ASSIGNMENT_STATUS", id: item.id, status: next });
+  }
 
   if (state.status === "loading") {
     return <LoadingSkeleton label="Carregando atividades..." />;
@@ -185,15 +211,134 @@ export function AssignmentsView() {
         input: parsed.data,
       });
     }
+    announce(editingItem ? "Atividade atualizada." : "Atividade cadastrada.");
     setModalOpen(false);
   };
+
+  const form = (
+      <ModalDialog
+        restoreFocusTo={quickOrigin}
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        title={editingItem ? "Editar atividade" : "Nova atividade"}
+        description="Defina a disciplina, prazo e prioridade da atividade."
+      >
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <FormField
+            id="assignment-subject"
+            label="Disciplina"
+            required
+            error={errors.subjectId}
+          >
+            <select
+              className={FORM_SELECT_CLASS}
+              required
+              id="assignment-subject"
+              value={subjectId}
+              onChange={event => setSubjectId(event.target.value)}
+              aria-invalid={Boolean(errors.subjectId)}
+              aria-describedby={errors.subjectId ? "assignment-subject-error" : undefined}
+            >
+              {selectableSubjectsForForm.map((subject) => (
+                <option key={subject.id} value={subject.id}>
+                  {formatSubjectOptionLabel(subject)}
+                </option>
+              ))}
+            </select>
+          </FormField>
+
+          <FormField id="assignment-title" label="Título" required error={errors.title}>
+            <Input
+              id="assignment-title"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Ex.: Entrega do relatório técnico"
+              hasError={Boolean(errors.title)}
+              aria-describedby={errors.title ? "assignment-title-error" : undefined}
+              required
+            />
+          </FormField>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField id="assignment-dueDate" label="Prazo" required error={errors.dueDate}>
+              <DatePicker
+                id="assignment-dueDate"
+                value={dueDate}
+                onValueChange={setDueDate}
+                hasError={Boolean(errors.dueDate)}
+                aria-describedby={errors.dueDate ? "assignment-dueDate-error" : undefined}
+                required
+              />
+            </FormField>
+
+            <FormField id="assignment-priority" label="Prioridade" required>
+              <select
+                required
+                className={FORM_SELECT_CLASS}
+                id="assignment-priority"
+                value={priority}
+                onChange={(event) =>
+                  setPriority(event.target.value as AssignmentPriority)
+                }
+              >
+                <option value="low">Baixa</option>
+                <option value="medium">Média</option>
+                <option value="high">Alta</option>
+              </select>
+            </FormField>
+
+            <FormField id="assignment-status" label="Status" required>
+              <select
+                required
+                className={FORM_SELECT_CLASS}
+                id="assignment-status"
+                value={status}
+                onChange={(event) =>
+                  setStatus(event.target.value as AssignmentStatus)
+                }
+              >
+                <option value="pending">Pendente</option>
+                <option value="completed">Concluída</option>
+              </select>
+            </FormField>
+          </div>
+
+          <FormField
+            id="assignment-description"
+            label="Descrição"
+            error={errors.description}
+          >
+            <Textarea
+              id="assignment-description"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder="Observações ou critérios da entrega (opcional)"
+              hasError={Boolean(errors.description)}
+              aria-describedby={
+                errors.description ? "assignment-description-error" : undefined
+              }
+            />
+          </FormField>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="outline" onClick={() => setModalOpen(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit">
+              {editingItem ? "Salvar alterações" : "Cadastrar atividade"}
+            </Button>
+          </div>
+        </form>
+      </ModalDialog>
+  );
+  if (onQuickClose) return form;
 
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Organização acadêmica"
-        title="Entregas e tarefas"
-        description="Organize entregas por prazo e acompanhe o que ainda precisa ser feito."
+        eyebrow="Mesa do dia"
+        title="Atividades"
+        description="Pendentes por prazo, seguidas das concluídas."
         actions={
           <Button onClick={openCreateModal} disabled={activeSubjects.length === 0}>
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -233,12 +378,18 @@ export function AssignmentsView() {
           </FormField>
         </div>
 
-        <div className="flex items-center justify-between gap-3 md:justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-3 md:justify-end">
+          {(subjectFilter !== "all" || statusFilter !== "all") && <Button variant="ghost" onClick={() => { setSubjectFilter("all"); setStatusFilter("all"); document.getElementById("filter-assignment-subject")?.focus(); }}>Limpar filtros</Button>}
           <span role="status" className="text-xs tabular-nums text-[var(--text-muted)]">
             Exibindo {filteredAssignments.length} de {state.envelope.assignments.length}
           </span>
         </div>
       </div>
+
+      <div role="status" aria-atomic="true" className="break-words text-sm text-[var(--text-secondary)] empty:hidden">
+        {changedItem && `${changedItem.status === "completed" ? "Atividade concluída" : "Atividade reaberta"}: ${changedItem.title}. ${filteredAssignments.some(item => item.id === changedItem.id) ? (changedItem.status === "completed" ? "Na fila de concluídas." : "Na fila de pendentes, por prazo.") : "Fora dos filtros atuais."}`}
+      </div>
+      {changedItem && <Button id="assignment-undo" variant="outline" onClick={() => changeStatus(changedItem)}>Desfazer alteração</Button>}
 
       {state.lastActionError ? (
         <div
@@ -249,7 +400,7 @@ export function AssignmentsView() {
         </div>
       ) : null}
 
-      {activeSubjects.length === 0 ? (
+      {activeSubjects.length === 0 && state.envelope.assignments.length === 0 ? (
         <EmptyState
           title="Cadastre uma disciplina ativa primeiro"
           description="Para criar novas atividades, é necessário ter pelo menos uma disciplina ativa."
@@ -267,7 +418,7 @@ export function AssignmentsView() {
           title="Nenhuma atividade encontrada"
           description="Não há atividades para os filtros selecionados. Cadastre uma nova entrega ou ajuste os filtros."
           action={
-            <Button onClick={openCreateModal}>
+            <Button onClick={openCreateModal} disabled={!activeSubjects.length}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               Cadastrar atividade
             </Button>
@@ -290,18 +441,13 @@ export function AssignmentsView() {
                     <div className="flex min-w-0 flex-1 items-start gap-3">
                       <button
                         type="button"
-                        onClick={() =>
-                          dispatch({
-                            type: "TOGGLE_ASSIGNMENT_STATUS",
-                            id: assignment.id,
-                          })
-                        }
+                        onClick={() => changeStatus(assignment)}
                         aria-label={
                           completed
                             ? `Marcar "${assignment.title}" como pendente`
                             : `Marcar "${assignment.title}" como concluída`
                         }
-                        className="mt-0.5 inline-flex h-11 w-11 shrink-0 sm:h-9 sm:w-9 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--accent-soft-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                        className="mt-0.5 inline-flex h-11 w-11 shrink-0  items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--accent-soft-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                       >
                         {completed ? (
                           <CheckCircle2
@@ -333,7 +479,7 @@ export function AssignmentsView() {
                           ) : completed ? (
                             <Badge variant="success">Concluída</Badge>
                           ) : (
-                            <span className="text-xs text-[var(--text-muted)]">Pendente</span>
+                            <span className="sr-only">Pendente</span>
                           )}
                           {assignment.priority !== "low" && !completed ? (
                             <Badge variant={PRIORITY_VARIANTS[assignment.priority]}>
@@ -345,7 +491,7 @@ export function AssignmentsView() {
                           ) : null}
                         </div>
 
-                        <p className="text-xs text-[var(--text-muted)]">
+                        <p className="break-words text-xs text-[var(--text-muted)]">
                           <span
                             className="mr-1.5 inline-block h-2 w-2 rounded-full"
                             style={{ backgroundColor: subject?.color ?? "#64748B" }}
@@ -360,35 +506,38 @@ export function AssignmentsView() {
                             {formatLocalDatePtBR(assignment.dueDate)}
                           </span>
                         </p>
-                        {assignment.description ? (
+                      </div>
+                    </div>
+
+                    <details className="min-w-0 pl-14 sm:max-w-64 sm:pl-0">
+                      <summary aria-label={`Opções da atividade ${assignment.title}`} className="w-fit cursor-pointer rounded px-2 py-3 text-sm text-[var(--accent-text)] focus-visible:outline-2">Opções</summary>
+                      {assignment.description ? (
                           <p className="break-words text-xs text-[var(--text-secondary)]">
                             {assignment.description}
                           </p>
                         ) : null}
+                      <div className="flex flex-wrap gap-1">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          aria-label={`Editar atividade ${assignment.title}`}
+                          onClick={() => openEditModal(assignment)}
+                        >
+                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                          Editar
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={`Excluir atividade ${assignment.title}`}
+                          className="text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)]"
+                          onClick={() => setDeleteTarget(assignment)}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Excluir
+                        </Button>
                       </div>
-                    </div>
-
-                    <div className="flex shrink-0 flex-wrap gap-2 pl-14 sm:pl-0">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        aria-label={`Editar atividade ${assignment.title}`}
-                        onClick={() => openEditModal(assignment)}
-                      >
-                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                        Editar
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        aria-label={`Excluir atividade ${assignment.title}`}
-                        className="text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)]"
-                        onClick={() => setDeleteTarget(assignment)}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        Excluir
-                      </Button>
-                    </div>
+                    </details>
                   </li>
                 );
               })}
@@ -397,113 +546,7 @@ export function AssignmentsView() {
         </Card>
       )}
 
-      <ModalDialog
-        open={modalOpen}
-        onOpenChange={setModalOpen}
-        title={editingItem ? "Editar atividade" : "Nova atividade"}
-        description="Defina a disciplina, prazo e prioridade da atividade."
-      >
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <FormField
-            id="assignment-subject"
-            label="Disciplina"
-            required
-            error={errors.subjectId}
-          >
-            <Select
-              id="assignment-subject"
-              value={subjectId}
-              onValueChange={(value) => setSubjectId(value)}
-              hasError={Boolean(errors.subjectId)}
-              aria-describedby={errors.subjectId ? "assignment-subject-error" : undefined}
-            >
-              {selectableSubjectsForForm.map((subject) => (
-                <SelectOption key={subject.id} value={subject.id}>
-                  {formatSubjectOptionLabel(subject)}
-                </SelectOption>
-              ))}
-            </Select>
-          </FormField>
-
-          <FormField id="assignment-title" label="Título" required error={errors.title}>
-            <Input
-              id="assignment-title"
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              placeholder="Ex.: Entrega do relatório técnico"
-              hasError={Boolean(errors.title)}
-              aria-describedby={errors.title ? "assignment-title-error" : undefined}
-              required
-            />
-          </FormField>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <FormField id="assignment-dueDate" label="Prazo" required error={errors.dueDate}>
-              <DatePicker
-                id="assignment-dueDate"
-                value={dueDate}
-                onValueChange={setDueDate}
-                hasError={Boolean(errors.dueDate)}
-                aria-describedby={errors.dueDate ? "assignment-dueDate-error" : undefined}
-                required
-              />
-            </FormField>
-
-            <FormField id="assignment-priority" label="Prioridade" required>
-              <Select
-                id="assignment-priority"
-                value={priority}
-                onValueChange={(value) =>
-                  setPriority(value as AssignmentPriority)
-                }
-              >
-                <SelectOption value="low">Baixa</SelectOption>
-                <SelectOption value="medium">Média</SelectOption>
-                <SelectOption value="high">Alta</SelectOption>
-              </Select>
-            </FormField>
-
-            <FormField id="assignment-status" label="Status" required>
-              <Select
-                id="assignment-status"
-                value={status}
-                onValueChange={(value) =>
-                  setStatus(value as AssignmentStatus)
-                }
-              >
-                <SelectOption value="pending">Pendente</SelectOption>
-                <SelectOption value="completed">Concluída</SelectOption>
-              </Select>
-            </FormField>
-          </div>
-
-          <FormField
-            id="assignment-description"
-            label="Descrição"
-            error={errors.description}
-          >
-            <Textarea
-              id="assignment-description"
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              placeholder="Observações ou critérios da entrega (opcional)"
-              hasError={Boolean(errors.description)}
-              aria-describedby={
-                errors.description ? "assignment-description-error" : undefined
-              }
-            />
-          </FormField>
-
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => setModalOpen(false)}>
-              Cancelar
-            </Button>
-            <Button type="submit">
-              {editingItem ? "Salvar alterações" : "Cadastrar atividade"}
-            </Button>
-          </div>
-        </form>
-      </ModalDialog>
+      {form}
 
       <ConfirmDialog
         open={deleteTarget !== null}

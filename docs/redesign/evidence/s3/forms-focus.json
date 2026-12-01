@@ -1,0 +1,132 @@
+{
+ "light /avaliacoes 320": [
+  "01/12/2026",
+  192,
+  192
+ ],
+ "light /avaliacoes 390": [
+  "01/12/2026",
+  262,
+  262
+ ],
+ "light /avaliacoes 768": [
+  "01/12/2026",
+  169,
+  169
+ ],
+ "light /avaliacoes 1024": [
+  "01/12/2026",
+  169,
+  169
+ ],
+ "light /avaliacoes 1440": [
+  "01/12/2026",
+  169,
+  169
+ ],
+ "light /avaliacoes 1920": [
+  "01/12/2026",
+  169,
+  169
+ ],
+ "light /estudos 320": [
+  "01/12/2026",
+  192,
+  192
+ ],
+ "light /estudos 390": [
+  "01/12/2026",
+  262,
+  262
+ ],
+ "light /estudos 768": [
+  "01/12/2026",
+  169,
+  169
+ ],
+ "light /estudos 1024": [
+  "01/12/2026",
+  169,
+  169
+ ],
+ "light /estudos 1440": [
+  "01/12/2026",
+  169,
+  169
+ ],
+ "light /estudos 1920": [
+  "01/12/2026",
+  169,
+  169
+ ],
+ "focus light drawer": true,
+ "focus light palette": true,
+ "focus light assignment": true,
+ "focus light picker": true,
+ "focus light study": true,
+ "dark /avaliacoes 320": [
+  "01/12/2026",
+  192,
+  192
+ ],
+ "dark /avaliacoes 390": [
+  "01/12/2026",
+  262,
+  262
+ ],
+ "dark /avaliacoes 768": [
+  "01/12/2026",
+  169,
+  169
+ ],
+ "dark /avaliacoes 1024": [
+  "01/12/2026",
+  169,
+  169
+ ],
+ "dark /avaliacoes 1440": [
+  "01/12/2026",
+  169,
+  169
+ ],
+ "dark /avaliacoes 1920": [
+  "01/12/2026",
+  169,
+  169
+ ],
+ "dark /estudos 320": [
+  "01/12/2026",
+  192,
+  192
+ ],
+ "dark /estudos 390": [
+  "01/12/2026",
+  262,
+  262
+ ],
+ "dark /estudos 768": [
+  "01/12/2026",
+  169,
+  169
+ ],
+ "dark /estudos 1024": [
+  "01/12/2026",
+  169,
+  169
+ ],
+ "dark /estudos 1440": [
+  "01/12/2026",
+  169,
+  169
+ ],
+ "dark /estudos 1920": [
+  "01/12/2026",
+  169,
+  169
+ ],
+ "focus dark drawer": true,
+ "focus dark palette": true,
+ "focus dark assignment": true,
+ "focus dark picker": true,
+ "focus dark study": true
+}

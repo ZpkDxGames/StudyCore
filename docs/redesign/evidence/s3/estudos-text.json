@@ -1,0 +1,46 @@
+{
+ "base light": {
+  "text": " Caderno de semestre",
+  "ink": "rgb(67, 56, 202)",
+  "sampledTextRatios": [
+   7.19,
+   7.25,
+   7.38,
+   7.37,
+   7.45
+  ]
+ },
+ "base dark": {
+  "text": " Caderno de semestre",
+  "ink": "rgb(165, 180, 252)",
+  "sampledTextRatios": [
+   8.3,
+   8.48,
+   8.5,
+   8.7,
+   8.82
+  ]
+ },
+ "candidate light": {
+  "text": " Caderno de semestre",
+  "ink": "rgb(53, 60, 137)",
+  "sampledTextRatios": [
+   8.85,
+   8.92,
+   9.09,
+   9.07,
+   9.17
+  ]
+ },
+ "candidate dark": {
+  "text": " Caderno de semestre",
+  "ink": "rgb(165, 180, 252)",
+  "sampledTextRatios": [
+   6.36,
+   6.47,
+   6.49,
+   6.7,
+   6.82
+  ]
+ }
+}

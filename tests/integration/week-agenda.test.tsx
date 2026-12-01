@@ -61,3 +61,28 @@ it("opens the correct calendar month and presents logged study for a directly li
     expect(node.textContent).toContain("1h 30min de estudo registrado");
   } finally { await clean(); localStorage.clear(); }
 });
+
+it("keeps the next future deadline actionable while all overdue assignments can be expanded", async () => {
+  const today = "2026-11-29";
+  const envelope = createDemoEnvelope(today);
+  const missed = envelope.assignments.find(item => item.status === "pending" && item.dueDate < today)!;
+  const future = envelope.assignments.find(item => item.title === "Implementar Árvore AVL")!;
+  const overdue = Array.from({ length: 61 }, (_, index) => ({ ...missed, id: String(index) }));
+  const { node, root, clean } = setup();
+  try {
+    await act(async () => root.render(
+      <WeekAgenda today={today} envelope={envelope} pending={[...overdue, future]}
+        storageStatus="ready" onComplete={() => {}} onUndo={() => {}} />,
+    ));
+    const group = node.querySelector('[aria-labelledby="semester-overdue-title"]')!;
+    expect(group.querySelectorAll("li")).toHaveLength(1);
+    const toggle = group.querySelector<HTMLButtonElement>("button[aria-expanded]")!;
+    expect(toggle.textContent).toContain("61");
+    expect(node.querySelector('[aria-label="Próximo prazo futuro"] button')?.getAttribute("aria-label"))
+      .toBe("Concluir atividade Implementar Árvore AVL");
+    await act(async () => toggle.click());
+    expect(group.querySelectorAll("li")).toHaveLength(61);
+    await act(async () => toggle.click());
+    expect(group.querySelectorAll("li")).toHaveLength(1);
+  } finally { await clean(); }
+});

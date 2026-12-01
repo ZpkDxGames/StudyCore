@@ -2,7 +2,7 @@
 
 import { AlertCircle, ArrowUpRight, CalendarDays, Check, Clock, GraduationCap, Undo2 } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui";
 import {
   addDaysToLocalDate,
@@ -44,6 +44,8 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
   );
   const assessments = envelope.assessments.filter((item) => activeSubjects.has(item.subjectId));
   const overdue = pending.filter((item) => item.dueDate < today);
+  const nextDue = pending.find((item) => item.dueDate > today)?.dueDate;
+  const [showOverdue, setShowOverdue] = useState(false);
   const selectedAssignments = pending.filter((item) => item.dueDate === selectedDate);
   const selectedAssessments = assessments.filter((item) => item.date === selectedDate);
   const selectedMinutes = envelope.studySessions.reduce(
@@ -57,6 +59,13 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
   const confirmation = isComplete
     ? `Atividade concluída: ${recent.title}.`
     : isUndone ? `Atividade reaberta: ${recent.title}.` : "";
+  const focusUndo = useRef(false);
+  useEffect(() => {
+    if (focusUndo.current && isComplete) {
+      document.getElementById("agenda-undo")?.focus();
+      focusUndo.current = false;
+    }
+  }, [isComplete, recent]);
   const writable = storageStatus === "ready";
 
   function focusDay() {
@@ -84,7 +93,7 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
         <div className="min-w-0 border-l-2 pl-2.5" style={{ borderColor: subject?.color ?? "var(--border-strong)" }}>
           <p className="break-words text-sm font-medium text-[var(--text-primary)]">{item.title}</p>
           <p className="break-words text-xs text-[var(--text-muted)]">
-            {subject?.name ?? "Disciplina"}{isOverdue ? ` · ${formatLocalDatePtBR(item.dueDate)}` : ""}
+            {subject?.name ?? "Disciplina"}{isOverdue && ` · ${formatLocalDatePtBR(item.dueDate)}`}
           </p>
         </div>
         <Button
@@ -95,7 +104,7 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
           aria-label={`Concluir atividade ${item.title}`}
           onClick={(event) => {
             if (document.activeElement === event.currentTarget) {
-              focusDay();
+              focusUndo.current = true;
             }
             setRecent({ id: item.id, title: item.title, kind: "complete" });
             onComplete(item.id);
@@ -112,11 +121,9 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
     <section aria-labelledby="semester-agenda-title" className="study-depth-panel overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
       <div className="study-ruling study-panel-header flex flex-wrap items-end justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-4 sm:px-5">
         <div className="min-w-0 space-y-0.5">
-          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.17em] text-[var(--accent-text)]">Agenda semanal</p>
           <h2 id="semester-agenda-title" className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">Próximas entregas</h2>
-          <p className="text-xs leading-relaxed text-[var(--text-muted)]">Prazos e avaliações dos próximos sete dias.</p>
         </div>
-        <Link href="/atividades" className="rounded text-xs font-medium text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
+        <Link href="/atividades" className="inline-flex min-h-6 items-center rounded text-xs font-medium text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
           Ver todas as atividades
         </Link>
       </div>
@@ -131,7 +138,7 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
           )}
         </div>
         {isComplete && (
-          <Button variant="ghost" size="sm" className="mb-3 min-h-10" onClick={() => {
+          <Button id="agenda-undo" variant="ghost" size="sm" className="mb-3 min-h-11" onClick={() => {
             focusDay();
             setRecent({ ...recent, kind: "undo" });
             onUndo(recent.id);
@@ -139,6 +146,10 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
             <Undo2 className="size-4" aria-hidden="true" /> Desfazer
           </Button>
         )}
+        {nextDue && <section className="desk-next" aria-label="Próximo prazo futuro">
+          <h3>Próximo prazo <time dateTime={nextDue}>{formatLocalDatePtBR(nextDue)}</time></h3>
+          <ul>{pending.filter(item => item.dueDate === nextDue).map(item => assignmentRow(item))}</ul>
+        </section>}
         {overdue.length > 0 ? (
           <section aria-labelledby="semester-overdue-title" className="mb-3 rounded-md border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3 py-2">
             <h3 id="semester-overdue-title" className="flex items-center gap-1.5 text-xs font-semibold text-[var(--status-danger-text)]">
@@ -146,9 +157,10 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
               {overdue.length === 1 ? "1 entrega atrasada" : `${overdue.length} entregas atrasadas`}
             </h3>
             <ul className="divide-y divide-[var(--status-danger-border)]">
-              {overdue.slice(0, 3).map((item) => assignmentRow(item, true))}
+              {(showOverdue ? overdue : overdue.slice(0, 1)).map((item) => assignmentRow(item, true))}
             </ul>
-            {overdue.length > 3 ? <Link href="/atividades" className="text-xs font-medium text-[var(--status-danger-text)] underline underline-offset-2">Ver todos os atrasos</Link> : null}
+            {overdue.length > 1 && <Button size="sm" variant="ghost" aria-expanded={showOverdue} onClick={() => setShowOverdue(!showOverdue)}>{showOverdue ? "Recolher atrasos" : `Ver todos os ${overdue.length} atrasos`}</Button>}
+
           </section>
         ) : null}
 
@@ -194,7 +206,7 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
               <CalendarDays className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
               {dateLabel(selectedDate)}
             </h3>
-            <Link href={`/calendario?dia=${selectedDate}`} className="inline-flex items-center gap-1 rounded text-xs font-medium text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
+            <Link href={`/calendario?dia=${selectedDate}`} className="inline-flex min-h-6 items-center gap-1 rounded text-xs font-medium text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
               Abrir no calendário <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
             </Link>
           </div>

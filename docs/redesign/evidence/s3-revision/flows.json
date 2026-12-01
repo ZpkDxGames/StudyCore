@@ -1,0 +1,118 @@
+{
+ "date-light-320": {
+  "value": "29/11/2026",
+  "width": 192,
+  "content": 192
+ },
+ "restore-light-320": "<button type=\"button\" class=\"study-press inline-flex max-w-full items-center justify-center whitespace-normal text-center cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-",
+ "date-light-390": {
+  "value": "29/11/2026",
+  "width": 262,
+  "content": 262
+ },
+ "restore-light-390": "<button type=\"button\" class=\"study-press inline-flex max-w-full items-center justify-center whitespace-normal text-center cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-",
+ "date-light-768": {
+  "value": "29/11/2026",
+  "width": 169,
+  "content": 169
+ },
+ "restore-light-768": "<button type=\"button\" class=\"study-press inline-flex max-w-full items-center justify-center whitespace-normal text-center cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-",
+ "date-light-1024": {
+  "value": "29/11/2026",
+  "width": 169,
+  "content": 169
+ },
+ "restore-light-1024": "<button type=\"button\" class=\"study-press inline-flex max-w-full items-center justify-center whitespace-normal text-center cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-",
+ "date-light-1440": {
+  "value": "29/11/2026",
+  "width": 169,
+  "content": 169
+ },
+ "restore-light-1440": "<button type=\"button\" class=\"study-press inline-flex max-w-full items-center justify-center whitespace-normal text-center cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-",
+ "date-light-1920": {
+  "value": "29/11/2026",
+  "width": 169,
+  "content": 169
+ },
+ "restore-light-1920": "<button type=\"button\" class=\"study-press inline-flex max-w-full items-center justify-center whitespace-normal text-center cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-",
+ "date-dark-320": {
+  "value": "29/11/2026",
+  "width": 192,
+  "content": 192
+ },
+ "restore-dark-320": "<button type=\"button\" class=\"study-press inline-flex max-w-full items-center justify-center whitespace-normal text-center cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-",
+ "date-dark-390": {
+  "value": "29/11/2026",
+  "width": 262,
+  "content": 262
+ },
+ "restore-dark-390": "<button type=\"button\" class=\"study-press inline-flex max-w-full items-center justify-center whitespace-normal text-center cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-",
+ "date-dark-768": {
+  "value": "29/11/2026",
+  "width": 169,
+  "content": 169
+ },
+ "restore-dark-768": "<button type=\"button\" class=\"study-press inline-flex max-w-full items-center justify-center whitespace-normal text-center cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-",
+ "date-dark-1024": {
+  "value": "29/11/2026",
+  "width": 169,
+  "content": 169
+ },
+ "restore-dark-1024": "<button type=\"button\" class=\"study-press inline-flex max-w-full items-center justify-center whitespace-normal text-center cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-",
+ "date-dark-1440": {
+  "value": "29/11/2026",
+  "width": 169,
+  "content": 169
+ },
+ "restore-dark-1440": "<button type=\"button\" class=\"study-press inline-flex max-w-full items-center justify-center whitespace-normal text-center cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-",
+ "date-dark-1920": {
+  "value": "29/11/2026",
+  "width": 169,
+  "content": 169
+ },
+ "restore-dark-1920": "<button type=\"button\" class=\"study-press inline-flex max-w-full items-center justify-center whitespace-normal text-center cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-",
+ "create": "Atividade cadastrada.",
+ "complete": "Atividade concluída: Revisar integrais.",
+ "stored": {
+  "id": "8a66c9d2-f230-4439-83a7-55eb7e4d6988",
+  "subjectId": "00000000-0000-4000-8000-000000000101",
+  "title": "Revisar integrais",
+  "dueDate": "2026-12-02",
+  "priority": "medium",
+  "status": "completed"
+ },
+ "palette-create-restore": "<button type=\"button\" aria-label=\"Buscar páginas e ações\" aria-keyshortcuts=\"Meta+K Control+K\" class=\"study-press inline-flex h-10 w-10 items-center justify-center gap-2 rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hov",
+ "route-focus": "<main id=\"main-content\" tabindex=\"-1\" class=\"mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 xl:px-10 focus:outline-none\"><div role=\"status\" aria-atomic=\"true\" class=\"desk-notice\"><span>Atividade concluída: Revisar in",
+ "reflow/": [
+  320,
+  "<a href=\"#main-content\" class=\"sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg focus:outli"
+ ],
+ "reflow/disciplinas": [
+  320,
+  "<a href=\"#main-content\" class=\"sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg focus:outli"
+ ],
+ "reflow/atividades": [
+  320,
+  "<a href=\"#main-content\" class=\"sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg focus:outli"
+ ],
+ "reflow/avaliacoes": [
+  320,
+  "<a href=\"#main-content\" class=\"sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg focus:outli"
+ ],
+ "reflow/calendario": [
+  320,
+  "<a href=\"#main-content\" class=\"sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg focus:outli"
+ ],
+ "reflow/estudos": [
+  320,
+  "<a href=\"#main-content\" class=\"sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg focus:outli"
+ ],
+ "reflow/desempenho": [
+  320,
+  "<a href=\"#main-content\" class=\"sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg focus:outli"
+ ],
+ "reflow/configuracoes": [
+  320,
+  "<a href=\"#main-content\" class=\"sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg focus:outli"
+ ]
+}
