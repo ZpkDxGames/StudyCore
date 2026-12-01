@@ -1,0 +1,26 @@
+{
+  "light-date": {
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(21, 94, 89)",
+    "ratio": 7.561515369860809,
+    "focusSteps": 28
+  },
+  "light-delete": {
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(220, 38, 38)",
+    "ratio": 4.829404522659002,
+    "focusSteps": 28
+  },
+  "dark-date": {
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(34, 104, 95)",
+    "ratio": 6.535161091734951,
+    "focusSteps": 28
+  },
+  "dark-delete": {
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(220, 38, 38)",
+    "ratio": 4.829404522659002,
+    "focusSteps": 28
+  }
+}

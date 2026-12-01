@@ -1,0 +1,26 @@
+{
+  "light/": {
+    "viewport": 320,
+    "width": 320,
+    "dpr": 2,
+    "focused": "Concluir atividade Implementar \u00c1rvore AVL"
+  },
+  "light/atividades": {
+    "viewport": 320,
+    "width": 320,
+    "dpr": 2,
+    "focused": "filter-assignment-subject"
+  },
+  "dark/": {
+    "viewport": 320,
+    "width": 320,
+    "dpr": 2,
+    "focused": "Concluir atividade Implementar \u00c1rvore AVL"
+  },
+  "dark/atividades": {
+    "viewport": 320,
+    "width": 320,
+    "dpr": 2,
+    "focused": "filter-assignment-subject"
+  }
+}
