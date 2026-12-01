@@ -62,7 +62,7 @@ export function Header({ onOpenMobileNav, mobileNavOpen }: HeaderProps) {
       </div>
 
       <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
-        <CommandPalette disabled={mobileNavOpen} />
+        <CommandPalette disabled={mobileNavOpen} envelope={state.envelope} writable={state.status !== "corrupted" && state.status !== "loading"} onComplete={id => dispatch({ type: "SET_ASSIGNMENT_STATUS", id, status: "completed" })} />
         <SegmentedControl
           ariaLabel="Selecionar tema da interface"
           value={currentTheme}

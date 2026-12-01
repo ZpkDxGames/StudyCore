@@ -1,0 +1,863 @@
+{
+ "light drawer": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   }
+  ]
+ },
+ "light palette": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   }
+  ]
+ },
+ "light assignment": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "n": 14,
+    "targets": [
+     [
+      "#radix-_r_1_"
+     ],
+     [
+      "#radix-_r_2_"
+     ],
+     [
+      "label[for=\"assignment-subject\"]"
+     ],
+     [
+      "#assignment-subject > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-title\"]"
+     ],
+     [
+      "#assignment-title"
+     ],
+     [
+      "label[for=\"assignment-dueDate\"]"
+     ],
+     [
+      "#assignment-dueDate"
+     ],
+     [
+      "label[for=\"assignment-priority\"]"
+     ],
+     [
+      "#assignment-priority > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-status\"]"
+     ],
+     [
+      "#assignment-status > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-description\"]"
+     ],
+     [
+      "#assignment-description"
+     ]
+    ]
+   }
+  ]
+ },
+ "light validation": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "n": 15,
+    "targets": [
+     [
+      "#radix-_r_1_"
+     ],
+     [
+      "#radix-_r_2_"
+     ],
+     [
+      "label[for=\"assignment-subject\"]"
+     ],
+     [
+      "#assignment-subject > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-title\"]"
+     ],
+     [
+      "#assignment-title"
+     ],
+     [
+      "#assignment-title-error"
+     ],
+     [
+      "label[for=\"assignment-dueDate\"]"
+     ],
+     [
+      "#assignment-dueDate"
+     ],
+     [
+      "label[for=\"assignment-priority\"]"
+     ],
+     [
+      "#assignment-priority > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-status\"]"
+     ],
+     [
+      "#assignment-status > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-description\"]"
+     ],
+     [
+      "#assignment-description"
+     ]
+    ]
+   }
+  ]
+ },
+ "light picker": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 4,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "#radix-_r_0_"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(13)"
+     ]
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "n": 54,
+    "targets": [
+     [
+      "#radix-_r_1_"
+     ],
+     [
+      "#radix-_r_2_"
+     ],
+     [
+      "label[for=\"assignment-subject\"]"
+     ],
+     [
+      "#assignment-subject > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-title\"]"
+     ],
+     [
+      "#assignment-title"
+     ],
+     [
+      "label[for=\"assignment-dueDate\"]"
+     ],
+     [
+      "#assignment-dueDate"
+     ],
+     [
+      "label[for=\"assignment-priority\"]"
+     ],
+     [
+      "#assignment-priority > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-status\"]"
+     ],
+     [
+      "#assignment-status > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-description\"]"
+     ],
+     [
+      "#assignment-description"
+     ],
+     [
+      ".pt-2 > .sm\\:h-9.px-3\\.5.max-w-full:nth-child(1)"
+     ],
+     [
+      "button[type=\"submit\"]"
+     ],
+     [
+      "#radix-_r_5_"
+     ],
+     [
+      "#radix-_r_6_"
+     ],
+     [
+      ".text-center[role=\"status\"]"
+     ],
+     [
+      ".mt-3 > span:nth-child(1)"
+     ],
+     [
+      ".mt-3 > span:nth-child(2)"
+     ],
+     [
+      ".mt-3 > span:nth-child(3)"
+     ],
+     [
+      ".mt-3 > span:nth-child(4)"
+     ],
+     [
+      ".mt-3 > span:nth-child(5)"
+     ],
+     [
+      ".mt-3 > span:nth-child(6)"
+     ],
+     [
+      "span:nth-child(7)"
+     ],
+     [
+      "button[aria-label=\"2, 02/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"3, 03/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"4, 04/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"5, 05/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"6, 06/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"7, 07/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"8, 08/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"9, 09/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"10, 10/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"11, 11/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"12, 12/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"13, 13/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"14, 14/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"15, 15/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"16, 16/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"17, 17/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"18, 18/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"19, 19/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"20, 20/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"21, 21/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"22, 22/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"23, 23/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"24, 24/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"25, 25/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"26, 26/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"27, 27/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"28, 28/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"30, 30/11/2026\"]"
+     ]
+    ]
+   }
+  ]
+ },
+ "light study": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "n": 11,
+    "targets": [
+     [
+      "#radix-_r_1_"
+     ],
+     [
+      "#radix-_r_2_"
+     ],
+     [
+      "label[for=\"study-subject\"]"
+     ],
+     [
+      "#study-subject > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"study-date\"]"
+     ],
+     [
+      "#study-date"
+     ],
+     [
+      "label[for=\"study-duration\"]"
+     ],
+     [
+      "#study-duration"
+     ],
+     [
+      "#study-duration-hint"
+     ],
+     [
+      "label[for=\"study-notes\"]"
+     ],
+     [
+      "#study-notes"
+     ]
+    ]
+   }
+  ]
+ },
+ "dark drawer": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   }
+  ]
+ },
+ "dark palette": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   }
+  ]
+ },
+ "dark assignment": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "n": 14,
+    "targets": [
+     [
+      "#radix-_r_1_"
+     ],
+     [
+      "#radix-_r_2_"
+     ],
+     [
+      "label[for=\"assignment-subject\"]"
+     ],
+     [
+      "#assignment-subject > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-title\"]"
+     ],
+     [
+      "#assignment-title"
+     ],
+     [
+      "label[for=\"assignment-dueDate\"]"
+     ],
+     [
+      "#assignment-dueDate"
+     ],
+     [
+      "label[for=\"assignment-priority\"]"
+     ],
+     [
+      "#assignment-priority > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-status\"]"
+     ],
+     [
+      "#assignment-status > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-description\"]"
+     ],
+     [
+      "#assignment-description"
+     ]
+    ]
+   }
+  ]
+ },
+ "dark validation": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "n": 15,
+    "targets": [
+     [
+      "#radix-_r_1_"
+     ],
+     [
+      "#radix-_r_2_"
+     ],
+     [
+      "label[for=\"assignment-subject\"]"
+     ],
+     [
+      "#assignment-subject > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-title\"]"
+     ],
+     [
+      "#assignment-title"
+     ],
+     [
+      "#assignment-title-error"
+     ],
+     [
+      "label[for=\"assignment-dueDate\"]"
+     ],
+     [
+      "#assignment-dueDate"
+     ],
+     [
+      "label[for=\"assignment-priority\"]"
+     ],
+     [
+      "#assignment-priority > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-status\"]"
+     ],
+     [
+      "#assignment-status > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-description\"]"
+     ],
+     [
+      "#assignment-description"
+     ]
+    ]
+   }
+  ]
+ },
+ "dark picker": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 4,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "#radix-_r_0_"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(13)"
+     ]
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "n": 55,
+    "targets": [
+     [
+      "#radix-_r_1_"
+     ],
+     [
+      "#radix-_r_2_"
+     ],
+     [
+      "label[for=\"assignment-subject\"]"
+     ],
+     [
+      "#assignment-subject > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-title\"]"
+     ],
+     [
+      "#assignment-title"
+     ],
+     [
+      "label[for=\"assignment-dueDate\"]"
+     ],
+     [
+      "#assignment-dueDate"
+     ],
+     [
+      "label[for=\"assignment-priority\"]"
+     ],
+     [
+      "#assignment-priority > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-status\"]"
+     ],
+     [
+      "#assignment-status > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-description\"]"
+     ],
+     [
+      "#assignment-description"
+     ],
+     [
+      ".pt-2 > .sm\\:h-9.px-3\\.5.max-w-full:nth-child(1)"
+     ],
+     [
+      "button[type=\"submit\"]"
+     ],
+     [
+      "#radix-_r_5_"
+     ],
+     [
+      "#radix-_r_6_"
+     ],
+     [
+      ".text-center[role=\"status\"]"
+     ],
+     [
+      ".mt-3 > span:nth-child(1)"
+     ],
+     [
+      ".mt-3 > span:nth-child(2)"
+     ],
+     [
+      ".mt-3 > span:nth-child(3)"
+     ],
+     [
+      ".mt-3 > span:nth-child(4)"
+     ],
+     [
+      ".mt-3 > span:nth-child(5)"
+     ],
+     [
+      ".mt-3 > span:nth-child(6)"
+     ],
+     [
+      "span:nth-child(7)"
+     ],
+     [
+      "button[aria-label=\"1, 01/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"2, 02/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"3, 03/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"4, 04/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"5, 05/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"6, 06/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"7, 07/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"8, 08/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"9, 09/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"10, 10/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"11, 11/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"12, 12/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"13, 13/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"14, 14/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"15, 15/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"16, 16/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"17, 17/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"18, 18/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"19, 19/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"20, 20/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"21, 21/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"22, 22/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"23, 23/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"24, 24/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"25, 25/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"26, 26/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"27, 27/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"28, 28/11/2026\"]"
+     ],
+     [
+      "button[aria-label=\"30, 30/11/2026\"]"
+     ]
+    ]
+   }
+  ]
+ },
+ "dark study": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "n": 11,
+    "targets": [
+     [
+      "#radix-_r_1_"
+     ],
+     [
+      "#radix-_r_2_"
+     ],
+     [
+      "label[for=\"study-subject\"]"
+     ],
+     [
+      "#study-subject > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"study-date\"]"
+     ],
+     [
+      "#study-date"
+     ],
+     [
+      "label[for=\"study-duration\"]"
+     ],
+     [
+      "#study-duration"
+     ],
+     [
+      "#study-duration-hint"
+     ],
+     [
+      "label[for=\"study-notes\"]"
+     ],
+     [
+      "#study-notes"
+     ]
+    ]
+   }
+  ]
+ }
+}

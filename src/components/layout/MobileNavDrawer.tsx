@@ -2,6 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import { useRef } from "react";
 import { usePathname } from "next/navigation";
 import { BrandMark, useDialogFocusRestore } from "@/components/ui";
 import { NavigationLinkItem } from "./NavigationItem";
@@ -13,6 +14,7 @@ export interface MobileNavDrawerProps {
 }
 
 export function MobileNavDrawer({ open, onOpenChange }: MobileNavDrawerProps) {
+  const selectedRoute = useRef(false);
   const pathname = usePathname();
   const handleCloseAutoFocus = useDialogFocusRestore(open);
 
@@ -22,7 +24,13 @@ export function MobileNavDrawer({ open, onOpenChange }: MobileNavDrawerProps) {
         <Dialog.Overlay className="study-overlay fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] lg:hidden" />
         <Dialog.Content
           id="mobile-nav-drawer"
-          onCloseAutoFocus={handleCloseAutoFocus}
+          onCloseAutoFocus={event => {
+            if (selectedRoute.current) {
+              selectedRoute.current = false;
+              event.preventDefault();
+              document.getElementById("main-content")?.focus();
+            } else handleCloseAutoFocus(event);
+          }}
           className="study-drawer fixed inset-y-0 left-0 z-50 flex w-[280px] max-w-[85vw] flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] text-[var(--text-primary)] shadow-[var(--shadow-modal)] focus:outline-none lg:hidden"
         >
           <div className="flex h-[52px] items-center justify-between border-b border-[var(--border-subtle)] px-4">
@@ -56,7 +64,7 @@ export function MobileNavDrawer({ open, onOpenChange }: MobileNavDrawerProps) {
                       item={item}
                       isActive={pathname === item.href}
                       density="mobile"
-                      onSelect={() => onOpenChange(false)}
+                      onSelect={() => { selectedRoute.current = true; onOpenChange(false); }}
                     />
                   ))}
                 </div>
