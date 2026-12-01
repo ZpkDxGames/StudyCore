@@ -25,3 +25,31 @@ Base e ponta remota inicial conferidas em `493b949813f01177138c00fc0276fcce45637
 - Matriz de 96 navegações no servidor de produção (oito rotas, seis larguras, dois temas). Axe executado nas oito rotas em ambos os temas a 390 px: 21 nomes divergentes em cada execução do Calendário. Formulário de atividade, sua validação, formulário de estudo e paleta também passaram pelas auditorias abertas. Análises automáticas inconclusivas são registradas por seletor. [Matriz](../evidence/s3-revision/matrix.json) · [Axe](../evidence/s3-revision/axe.json) · [Estados abertos](../evidence/s3-revision/axe-open.json)
 - Contraste verificado a partir de cores computadas nas superfícies sólidas. No claro/escuro respectivamente: título da entrega 8,90/8,75; disciplina 7,20/6,45; ação 8,09/10,83; limite de controle no canvas 4,01/5,37; foco sobre a entrega 9,36/8,10; sobre o trilho 7,14/11,31. Inspeção visual de celular/desktop, com leitura do texto completo e identificação da ação. Não é certificação.
 - Criação pela Mesa, conclusão pela paleta em outra rota, desfazer na fila, foco após navegação e fechamento, data completa, movimento reduzido, forced colors e espaçamento de texto têm registros de navegador. [Fluxos](../evidence/s3-revision/flows.json) · [Estados](../evidence/s3-revision/states.json). NVDA, VoiceOver/TalkBack em dispositivo físico, Safari e Firefox permanecem pendentes.
+
+### Resultado por critério
+
+| Critério | Veredito e limite |
+|---|---|
+| Identidade clara/escura, hierarquia e primeiro uso | Implementado e comparado no mesmo dado e relógio. A aceitação visual pertence a Tonim. |
+| Reflow e estresse | Passou: zero overflow horizontal nas 96 visitas. A ação “Concluir” está inteiramente visível em 320×700, inclusive o texto. |
+| Navegação, formulários e ações | Passou nos fluxos exercitados. Os 24 campos de data medidos nos formulários de Avaliações/Estudos e os 12 do atalho de atividade couberam. Em cada tema, 14 Tab e 14 Shift+Tab em menu, paleta, atividade, seletor de data e sessão mantiveram o foco dentro do diálogo ativo. [Data e foco](../evidence/s3-revision/forms-focus.json) |
+| Axe e contraste | Dashboard e quatro estados abertos em cada tema sem violações. Fora da Mesa, Calendário continua com a falha conhecida. Em Desempenho, contraste de 20 alvos por tema ficou inconclusivo; nos diálogos houve aria-hidden-focus inconclusivo. A contenção de foco foi verificada no navegador; cobertura exaustiva de leitores reais continua pendente. |
+| Movimento reduzido e cores forçadas | Passou nos roteiros exercitados. Nos seis tamanhos e dois temas o formulário reduziu a animação a duração residual e sem transformação. Com cores forçadas e espaçamento de texto, as oito rotas mantiveram 320 px e o primeiro Tab alcançou o salto ao conteúdo. |
+| Git e implantação | Branch já associada a Preview; o SHA original desta revisão constava como Preview sem alvo de produção. O projeto tem o mesmo updatedAt (1795993219505) da verificação autenticada main=Production e demais branches não atribuídas=Preview, nenhum ambiente personalizado, alias de produção em dpl_BfELX2YEeqfpdG3ZqMQmXmJZQ66G e nenhum workflow ou arquivo de roteamento Vercel versionado. Publicação apenas por avanço da branch do PR existente. |
+
+Para abrir localmente, fazer checkout do SHA entregue, usar Node 24+, executar npm ci, npm run build e npm start. Abrir http://localhost:3000 com um perfil local descartável. A demonstração depende de escolha explícita. Para inspecionar foco e anúncio com NVDA ou TalkBack/VoiceOver, criar uma atividade pela Mesa, encontrá-la pela paleta em outra rota, concluí-la e ouvir o resultado; repetir Escape e navegação para conferir o destino do foco.
+
+## Laboratório pareado
+
+Mesmo Chromium, servidor aquecido, 390×844, CPU 4×, rede 40 ms e 10/2 Mbit/s, cache HTTP desativado, três navegações por rota e cinco aberturas do formulário de Atividades por versão. O valor de cada gesto é o maior Event Timing no gesto, com resolução de 8 ms. [Coletor](../evidence/s3-revision/lab.py) · [Primeira S3](../evidence/s3-revision/lab-previous.json) · [Revisão](../evidence/s3-revision/lab-revision.json)
+
+| Medida | Primeira S3 (nova execução) | Revisão | Resultado |
+|---|---:|---:|---|
+| LCP da Mesa, ms | 1024, 908, 972 | 1028, 948, 956 | Mediana 972 → 956; três visitas por versão. |
+| Máximo de LCP nas oito rotas | 1344 ms | 1520 ms | O pior valor observado subiu 176 ms; todos abaixo de 2500 ms. |
+| CLS máximo das 24 visitas | 0 | 0 | Dentro da meta de 0,1. |
+| Abertura do formulário, ms | 440, 304, 184, 376, 232 | 352, 232, 280, 184, 176 | Mediana 304 → 232, máximo 440 → 352. **Falhou** a meta de 200 ms em três das cinco aberturas da revisão. O ensaio original de S3 registrou 256 ms em uma abertura. |
+| JS gzip, soma dos chunks | 552239 bytes | 552202 bytes | −37 bytes. |
+| CSS gzip, soma dos chunks | 13314 bytes | 11889 bytes | −1425 bytes (−10,7%). |
+
+Os tempos são de laboratório local. A dispersão das cinco aberturas limita a atribuição da diferença ao desenho visual. A investigação de latência permanece aberta para o coordenador.

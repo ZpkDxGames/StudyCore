@@ -1,0 +1,194 @@
+{
+ "/": [
+  {
+   "lcp": 1028,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 948,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 956,
+   "cls": 0,
+   "events": []
+  }
+ ],
+ "/disciplinas": [
+  {
+   "lcp": 864,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 832,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 904,
+   "cls": 0,
+   "events": []
+  }
+ ],
+ "/atividades": [
+  {
+   "lcp": 932,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 884,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 844,
+   "cls": 0,
+   "events": []
+  }
+ ],
+ "/avaliacoes": [
+  {
+   "lcp": 992,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 872,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 788,
+   "cls": 0,
+   "events": []
+  }
+ ],
+ "/calendario": [
+  {
+   "lcp": 716,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 800,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 768,
+   "cls": 0,
+   "events": []
+  }
+ ],
+ "/estudos": [
+  {
+   "lcp": 972,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 868,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 896,
+   "cls": 0,
+   "events": []
+  }
+ ],
+ "/desempenho": [
+  {
+   "lcp": 344,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 1520,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 1248,
+   "cls": 0,
+   "events": []
+  }
+ ],
+ "/configuracoes": [
+  {
+   "lcp": 868,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 800,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 828,
+   "cls": 0,
+   "events": []
+  }
+ ],
+ "gestures": {
+  "open-1": [
+   352,
+   352,
+   352
+  ],
+  "escape-1": [
+   160,
+   104
+  ],
+  "open-2": [
+   232,
+   232,
+   232
+  ],
+  "escape-2": [
+   208,
+   64
+  ],
+  "open-3": [
+   280,
+   280,
+   280
+  ],
+  "escape-3": [
+   128,
+   80
+  ],
+  "open-4": [
+   184,
+   184,
+   184
+  ],
+  "escape-4": [
+   112,
+   72
+  ],
+  "open-5": [
+   176,
+   176,
+   176
+  ],
+  "escape-5": [
+   96,
+   72
+  ],
+  "complete": [
+   104,
+   104,
+   104
+  ]
+ },
+ "gzip": {
+  "js": 552202,
+  "css": 11889
+ }
+}
