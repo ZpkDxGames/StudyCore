@@ -41,7 +41,7 @@ export function StudyCoreMark({ className }: StudyCoreMarkProps) {
       />
       <path
         d="M12 7.25L16.1 9.625L12 12L7.9 9.625L12 7.25Z"
-        fill="#A5B4FC"
+        fill="#f5c168"
       />
     </svg>
   );
@@ -64,7 +64,7 @@ export function BrandMark({
     <div className={cn("flex min-w-0 items-center gap-2.5", className)}>
       <div
         className={cn(
-          "flex shrink-0 items-center justify-center border border-[#27272A] bg-[#09090B] text-[#FAFAFA] shadow-[var(--shadow-xs)]",
+          "flex shrink-0 items-center justify-center border border-[#799a8e] bg-[#103b3f] text-[#FAFAFA] shadow-[var(--shadow-xs)]",
           FRAME_CLASSES[size],
         )}
       >

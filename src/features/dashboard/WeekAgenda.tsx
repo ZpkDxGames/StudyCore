@@ -139,6 +139,10 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
             <Undo2 className="size-4" aria-hidden="true" /> Desfazer
           </Button>
         )}
+        {nextDue && <section className="desk-next" aria-label="Próximo prazo futuro">
+          <h3>Próximo prazo <time dateTime={nextDue}>{formatLocalDatePtBR(nextDue)}</time></h3>
+          <ul>{pending.filter(item => item.dueDate === nextDue).map(item => assignmentRow(item))}</ul>
+        </section>}
         {overdue.length > 0 ? (
           <section aria-labelledby="semester-overdue-title" className="mb-3 rounded-md border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3 py-2">
             <h3 id="semester-overdue-title" className="flex items-center gap-1.5 text-xs font-semibold text-[var(--status-danger-text)]">
@@ -153,10 +157,6 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
           </section>
         ) : null}
 
-        {nextDue && <section className="desk-next" aria-label="Próximo prazo futuro">
-          <h3>Próximo prazo · <time dateTime={nextDue}>{formatLocalDatePtBR(nextDue)}</time></h3>
-          <ul>{pending.filter(item => item.dueDate === nextDue).map(item => assignmentRow(item))}</ul>
-        </section>}
         <div role="tablist" aria-label="Próximos sete dias" className="grid grid-cols-7 gap-0.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-0.5 sm:gap-1">
           {days.map((date, index) => {
             const isSelected = date === selectedDate;

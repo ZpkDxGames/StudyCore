@@ -25,7 +25,6 @@ import {
   calculateDashboardMetrics,
   calculateSubjectAcademicSummaries,
   formatGradePtBR,
-  formatLocalDatePtBR,
   formatStudyDurationPtBR,
   getTodayLocalDate,
 } from "@/lib/domain";
@@ -96,7 +95,7 @@ export function DashboardView() {
             aria-label="Início rápido no StudyCore"
             className="desk-intro flex flex-col justify-center p-5 sm:p-8 lg:col-span-8"
           >
-            <div className="study-hero-content space-y-4">
+            <div className="space-y-4">
               <BrandMark
                 size="md"
                 showWordmark
@@ -106,7 +105,7 @@ export function DashboardView() {
                 <h2 className="desk-intro-title font-semibold tracking-tight text-[var(--text-primary)]">
                   Seu semestre começa aqui.
                 </h2>
-                <p className="text-sm font-semibold text-[var(--desk-hero-ink)]">Nenhuma disciplina cadastrada ainda</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">Nenhuma disciplina cadastrada ainda</p>
                 <p className="max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
                   Comece cadastrando suas disciplinas ou carregue dados demonstrativos fictícios
                   para explorar todos os recursos do StudyCore. Seus registros permanecem no
@@ -115,7 +114,7 @@ export function DashboardView() {
               </div>
             </div>
 
-            <div className="study-hero-content mt-6 flex flex-wrap items-center gap-2.5 border-t border-[var(--border-hairline)] pt-5">
+            <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-[var(--border-hairline)] pt-5">
               <Link
                 href="/disciplinas"
                 className="inline-flex min-h-9 max-w-full items-center justify-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-center text-sm font-medium text-white shadow-[var(--shadow-xs)] transition-colors duration-150 hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)]"
@@ -236,7 +235,7 @@ export function DashboardView() {
   return (
     <div className="space-y-6">
       <header className="desk-mast">
-        <div><time dateTime={today}>{formatLocalDatePtBR(today)}</time>
+        <div className="desk-dateline"><time dateTime={today}>{new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" }).format(new Date(today + "T12:00:00"))}</time>
           <h2>Mesa do dia</h2></div>
         <div className="flex flex-wrap gap-2"><QuickCreate kind="assignment" /><QuickCreate kind="study" /></div>
       </header>

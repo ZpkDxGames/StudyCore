@@ -206,7 +206,8 @@ describe("accessibility (axe-core & WCAG 2.1 contrast tokens)", () => {
     const pairs = [
       ["text-primary", "bg-canvas"], ["text-primary", "bg-surface"], ["text-primary", "bg-surface-elevated"],
       ["text-secondary", "bg-surface"], ["text-muted", "bg-surface"], ["text-muted", "bg-canvas"],
-      ["text-muted", "bg-sidebar"], ["text-muted", "bg-surface-subtle"], ["accent-text", "bg-surface"],
+      ["rail-muted", "bg-sidebar"], ["rail-ink", "bg-sidebar"], ["rail-mark", "bg-sidebar"],
+      ["deadline-ink", "deadline-bg"], ["deadline-muted", "deadline-bg"], ["deadline-action-ink", "deadline-action"], ["text-muted", "bg-surface-subtle"], ["accent-text", "bg-surface"],
       ["white", "accent-primary"], ["white", "status-danger-solid"],
     ] as const;
     for (const selector of [":root {", ":root.dark {", ":root:not(.light) {"]) {
