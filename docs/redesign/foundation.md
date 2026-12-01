@@ -26,3 +26,11 @@ Capturas locais do build de produção. Os cenários preenchidos usam demonstra�
 | Formulário real de atividade · 390×844 | [Claro](evidence/s3/create-light.png) · [Escuro](evidence/s3/create-dark.png) |
 | Cadastro, busca, conclusão e navegação por toque emulado · 390×844 | [Gravação](evidence/s3/touch-390-light.mp4) |
 | Estados de erro, confirmação, reabertura e recuperação | [Resultados do navegador](evidence/s3/states.json) · [Formulários e foco](evidence/s3/flows.json) |
+
+## Revisão visual do Gate 2
+
+A revisão substitui as superfícies do caderno por um trilho petróleo, leitura em papel marfim no claro e superfícies profundas com prazo âmbar no escuro. A ação da próxima entrega vem antes dos atrasos. O resumo do semestre usa linhas de leitura, com valor alinhado à direita. A galeria da primeira proposta permanece acima.
+
+- Desktop, 1440×900: [comparação clara](evidence/s3-revision/comparacao-1440-light.webp) · [comparação escura](evidence/s3-revision/comparacao-1440-dark.webp)
+- Celular, 390×844: [comparação clara](evidence/s3-revision/comparacao-390-light.webp) · [comparação escura](evidence/s3-revision/comparacao-390-dark.webp)
+- [Fila densa em 320×700](evidence/s3-revision/dense-320-light.png) · [Primeiro uso em 320×700](evidence/s3-revision/first-320-light.png) · [Verificações e inventário](reports/s3-revision.md)

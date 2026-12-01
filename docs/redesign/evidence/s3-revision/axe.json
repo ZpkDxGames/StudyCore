@@ -1,0 +1,340 @@
+{
+ "light /": {
+  "violations": [],
+  "incomplete": []
+ },
+ "light /disciplinas": {
+  "violations": [],
+  "incomplete": []
+ },
+ "light /atividades": {
+  "violations": [],
+  "incomplete": []
+ },
+ "light /avaliacoes": {
+  "violations": [],
+  "incomplete": []
+ },
+ "light /calendario": {
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "n": 21,
+    "targets": [
+     [
+      "button[aria-label=\"30/10/2026, 1 compromisso\"]"
+     ],
+     [
+      "button[aria-label=\"01/11/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"02/11/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"03/11/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"04/11/2026, 1 compromisso\"]"
+     ],
+     [
+      "button[aria-label=\"05/11/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"06/11/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"07/11/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"08/11/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"09/11/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"15/11/2026, 1 compromisso\"]"
+     ],
+     [
+      "button[aria-label=\"19/11/2026, 1 compromisso\"]"
+     ],
+     [
+      "button[aria-label=\"24/11/2026, 1 compromisso\"]"
+     ],
+     [
+      "button[aria-label=\"26/11/2026, 1 compromisso\"]"
+     ],
+     [
+      ".hover\\:bg-\\[var\\(--bg-surface-subtle\\)\\].bg-\\[var\\(--bg-surface\\)\\].min-h-14:nth-child(33)"
+     ],
+     [
+      "button[aria-label=\"01/12/2026, 1 compromisso\"]"
+     ],
+     [
+      "button[aria-label=\"02/12/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"03/12/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"04/12/2026, 1 compromisso\"]"
+     ],
+     [
+      "button[aria-label=\"05/12/2026, 1 compromisso\"]"
+     ],
+     [
+      "button[aria-label=\"06/12/2026, 0 compromissos\"]"
+     ]
+    ]
+   }
+  ],
+  "incomplete": []
+ },
+ "light /estudos": {
+  "violations": [],
+  "incomplete": []
+ },
+ "light /desempenho": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 20,
+    "targets": [
+     [
+      "tspan[x=\"102\"][dy=\"0.71em\"]"
+     ],
+     [
+      "tspan[x=\"242\"][dy=\"0.71em\"]"
+     ],
+     [
+      "text[y=\"212\"][width=\"32\"][orientation=\"left\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+     ],
+     [
+      "text[y=\"171.60000000000002\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+     ],
+     [
+      "text[y=\"131.2\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+     ],
+     [
+      "text[y=\"90.80000000000001\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+     ],
+     [
+      "text[y=\"50.39999999999999\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+     ],
+     [
+      ".recharts-cartesian-axis-tick-label.recharts-layer:nth-child(6) > text[width=\"32\"][orientation=\"left\"][text-anchor=\"end\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+     ],
+     [
+      "tspan[x=\"57.57142857142857\"][dy=\"0.71em\"]"
+     ],
+     [
+      "tspan[x=\"96.71428571428571\"][dy=\"0.71em\"]"
+     ],
+     [
+      "tspan[x=\"135.85714285714286\"][dy=\"0.71em\"]"
+     ],
+     [
+      "tspan[x=\"175.00000000000003\"][dy=\"0.71em\"]"
+     ],
+     [
+      "tspan[x=\"214.14285714285717\"][dy=\"0.71em\"]"
+     ],
+     [
+      "tspan[x=\"253.2857142857143\"][dy=\"0.71em\"]"
+     ],
+     [
+      "tspan[x=\"292.42857142857144\"][dy=\"0.71em\"]"
+     ],
+     [
+      "text[y=\"212\"][width=\"38\"][x=\"30\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
+     ],
+     [
+      "text[y=\"161.5\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
+     ],
+     [
+      "text[y=\"111\"][width=\"38\"][x=\"30\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
+     ],
+     [
+      "text[y=\"60.5\"][width=\"38\"][x=\"30\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
+     ],
+     [
+      ".recharts-cartesian-axis-tick-label.recharts-layer:nth-child(5) > text[width=\"38\"][x=\"30\"][orientation=\"left\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
+     ]
+    ]
+   }
+  ]
+ },
+ "light /configuracoes": {
+  "violations": [],
+  "incomplete": []
+ },
+ "dark /": {
+  "violations": [],
+  "incomplete": []
+ },
+ "dark /disciplinas": {
+  "violations": [],
+  "incomplete": []
+ },
+ "dark /atividades": {
+  "violations": [],
+  "incomplete": []
+ },
+ "dark /avaliacoes": {
+  "violations": [],
+  "incomplete": []
+ },
+ "dark /calendario": {
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "n": 21,
+    "targets": [
+     [
+      "button[aria-label=\"30/10/2026, 1 compromisso\"]"
+     ],
+     [
+      "button[aria-label=\"01/11/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"02/11/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"03/11/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"04/11/2026, 1 compromisso\"]"
+     ],
+     [
+      "button[aria-label=\"05/11/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"06/11/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"07/11/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"08/11/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"09/11/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"15/11/2026, 1 compromisso\"]"
+     ],
+     [
+      "button[aria-label=\"19/11/2026, 1 compromisso\"]"
+     ],
+     [
+      "button[aria-label=\"24/11/2026, 1 compromisso\"]"
+     ],
+     [
+      "button[aria-label=\"26/11/2026, 1 compromisso\"]"
+     ],
+     [
+      ".hover\\:bg-\\[var\\(--bg-surface-subtle\\)\\].bg-\\[var\\(--bg-surface\\)\\].min-h-14:nth-child(33)"
+     ],
+     [
+      "button[aria-label=\"01/12/2026, 1 compromisso\"]"
+     ],
+     [
+      "button[aria-label=\"02/12/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"03/12/2026, 0 compromissos\"]"
+     ],
+     [
+      "button[aria-label=\"04/12/2026, 1 compromisso\"]"
+     ],
+     [
+      "button[aria-label=\"05/12/2026, 1 compromisso\"]"
+     ],
+     [
+      "button[aria-label=\"06/12/2026, 0 compromissos\"]"
+     ]
+    ]
+   }
+  ],
+  "incomplete": []
+ },
+ "dark /estudos": {
+  "violations": [],
+  "incomplete": []
+ },
+ "dark /desempenho": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 20,
+    "targets": [
+     [
+      "tspan[x=\"102\"][dy=\"0.71em\"]"
+     ],
+     [
+      "tspan[x=\"242\"][dy=\"0.71em\"]"
+     ],
+     [
+      "text[y=\"212\"][width=\"32\"][orientation=\"left\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+     ],
+     [
+      "text[y=\"171.60000000000002\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+     ],
+     [
+      "text[y=\"131.2\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+     ],
+     [
+      "text[y=\"90.80000000000001\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+     ],
+     [
+      "text[y=\"50.39999999999999\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+     ],
+     [
+      ".recharts-cartesian-axis-tick-label.recharts-layer:nth-child(6) > text[width=\"32\"][orientation=\"left\"][text-anchor=\"end\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+     ],
+     [
+      "tspan[x=\"57.57142857142857\"][dy=\"0.71em\"]"
+     ],
+     [
+      "tspan[x=\"96.71428571428571\"][dy=\"0.71em\"]"
+     ],
+     [
+      "tspan[x=\"135.85714285714286\"][dy=\"0.71em\"]"
+     ],
+     [
+      "tspan[x=\"175.00000000000003\"][dy=\"0.71em\"]"
+     ],
+     [
+      "tspan[x=\"214.14285714285717\"][dy=\"0.71em\"]"
+     ],
+     [
+      "tspan[x=\"253.2857142857143\"][dy=\"0.71em\"]"
+     ],
+     [
+      "tspan[x=\"292.42857142857144\"][dy=\"0.71em\"]"
+     ],
+     [
+      "text[y=\"212\"][width=\"38\"][x=\"30\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
+     ],
+     [
+      "text[y=\"161.5\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
+     ],
+     [
+      "text[y=\"111\"][width=\"38\"][x=\"30\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
+     ],
+     [
+      "text[y=\"60.5\"][width=\"38\"][x=\"30\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
+     ],
+     [
+      ".recharts-cartesian-axis-tick-label.recharts-layer:nth-child(5) > text[width=\"38\"][x=\"30\"][orientation=\"left\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
+     ]
+    ]
+   }
+  ]
+ },
+ "dark /configuracoes": {
+  "violations": [],
+  "incomplete": []
+ }
+}

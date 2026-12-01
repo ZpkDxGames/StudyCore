@@ -1,0 +1,674 @@
+[
+ [
+  "light",
+  320,
+  "/",
+  "Dashboard | StudyCore",
+  320
+ ],
+ [
+  "light",
+  320,
+  "/disciplinas",
+  "Disciplinas | StudyCore",
+  320
+ ],
+ [
+  "light",
+  320,
+  "/atividades",
+  "Atividades | StudyCore",
+  320
+ ],
+ [
+  "light",
+  320,
+  "/avaliacoes",
+  "Avaliações | StudyCore",
+  320
+ ],
+ [
+  "light",
+  320,
+  "/calendario",
+  "Calendário | StudyCore",
+  320
+ ],
+ [
+  "light",
+  320,
+  "/estudos",
+  "Estudos | StudyCore",
+  320
+ ],
+ [
+  "light",
+  320,
+  "/desempenho",
+  "Desempenho | StudyCore",
+  320
+ ],
+ [
+  "light",
+  320,
+  "/configuracoes",
+  "Configurações | StudyCore",
+  320
+ ],
+ [
+  "light",
+  390,
+  "/",
+  "Dashboard | StudyCore",
+  390
+ ],
+ [
+  "light",
+  390,
+  "/disciplinas",
+  "Disciplinas | StudyCore",
+  390
+ ],
+ [
+  "light",
+  390,
+  "/atividades",
+  "Atividades | StudyCore",
+  390
+ ],
+ [
+  "light",
+  390,
+  "/avaliacoes",
+  "Avaliações | StudyCore",
+  390
+ ],
+ [
+  "light",
+  390,
+  "/calendario",
+  "Calendário | StudyCore",
+  390
+ ],
+ [
+  "light",
+  390,
+  "/estudos",
+  "Estudos | StudyCore",
+  390
+ ],
+ [
+  "light",
+  390,
+  "/desempenho",
+  "Desempenho | StudyCore",
+  390
+ ],
+ [
+  "light",
+  390,
+  "/configuracoes",
+  "Configurações | StudyCore",
+  390
+ ],
+ [
+  "light",
+  768,
+  "/",
+  "Dashboard | StudyCore",
+  768
+ ],
+ [
+  "light",
+  768,
+  "/disciplinas",
+  "Disciplinas | StudyCore",
+  768
+ ],
+ [
+  "light",
+  768,
+  "/atividades",
+  "Atividades | StudyCore",
+  768
+ ],
+ [
+  "light",
+  768,
+  "/avaliacoes",
+  "Avaliações | StudyCore",
+  768
+ ],
+ [
+  "light",
+  768,
+  "/calendario",
+  "Calendário | StudyCore",
+  768
+ ],
+ [
+  "light",
+  768,
+  "/estudos",
+  "Estudos | StudyCore",
+  768
+ ],
+ [
+  "light",
+  768,
+  "/desempenho",
+  "Desempenho | StudyCore",
+  768
+ ],
+ [
+  "light",
+  768,
+  "/configuracoes",
+  "Configurações | StudyCore",
+  768
+ ],
+ [
+  "light",
+  1024,
+  "/",
+  "Dashboard | StudyCore",
+  1024
+ ],
+ [
+  "light",
+  1024,
+  "/disciplinas",
+  "Disciplinas | StudyCore",
+  1024
+ ],
+ [
+  "light",
+  1024,
+  "/atividades",
+  "Atividades | StudyCore",
+  1024
+ ],
+ [
+  "light",
+  1024,
+  "/avaliacoes",
+  "Avaliações | StudyCore",
+  1024
+ ],
+ [
+  "light",
+  1024,
+  "/calendario",
+  "Calendário | StudyCore",
+  1024
+ ],
+ [
+  "light",
+  1024,
+  "/estudos",
+  "Estudos | StudyCore",
+  1024
+ ],
+ [
+  "light",
+  1024,
+  "/desempenho",
+  "Desempenho | StudyCore",
+  1024
+ ],
+ [
+  "light",
+  1024,
+  "/configuracoes",
+  "Configurações | StudyCore",
+  1024
+ ],
+ [
+  "light",
+  1440,
+  "/",
+  "Dashboard | StudyCore",
+  1440
+ ],
+ [
+  "light",
+  1440,
+  "/disciplinas",
+  "Disciplinas | StudyCore",
+  1440
+ ],
+ [
+  "light",
+  1440,
+  "/atividades",
+  "Atividades | StudyCore",
+  1440
+ ],
+ [
+  "light",
+  1440,
+  "/avaliacoes",
+  "Avaliações | StudyCore",
+  1440
+ ],
+ [
+  "light",
+  1440,
+  "/calendario",
+  "Calendário | StudyCore",
+  1440
+ ],
+ [
+  "light",
+  1440,
+  "/estudos",
+  "Estudos | StudyCore",
+  1440
+ ],
+ [
+  "light",
+  1440,
+  "/desempenho",
+  "Desempenho | StudyCore",
+  1440
+ ],
+ [
+  "light",
+  1440,
+  "/configuracoes",
+  "Configurações | StudyCore",
+  1440
+ ],
+ [
+  "light",
+  1920,
+  "/",
+  "Dashboard | StudyCore",
+  1920
+ ],
+ [
+  "light",
+  1920,
+  "/disciplinas",
+  "Disciplinas | StudyCore",
+  1920
+ ],
+ [
+  "light",
+  1920,
+  "/atividades",
+  "Atividades | StudyCore",
+  1920
+ ],
+ [
+  "light",
+  1920,
+  "/avaliacoes",
+  "Avaliações | StudyCore",
+  1920
+ ],
+ [
+  "light",
+  1920,
+  "/calendario",
+  "Calendário | StudyCore",
+  1920
+ ],
+ [
+  "light",
+  1920,
+  "/estudos",
+  "Estudos | StudyCore",
+  1920
+ ],
+ [
+  "light",
+  1920,
+  "/desempenho",
+  "Desempenho | StudyCore",
+  1920
+ ],
+ [
+  "light",
+  1920,
+  "/configuracoes",
+  "Configurações | StudyCore",
+  1920
+ ],
+ [
+  "dark",
+  320,
+  "/",
+  "Dashboard | StudyCore",
+  320
+ ],
+ [
+  "dark",
+  320,
+  "/disciplinas",
+  "Disciplinas | StudyCore",
+  320
+ ],
+ [
+  "dark",
+  320,
+  "/atividades",
+  "Atividades | StudyCore",
+  320
+ ],
+ [
+  "dark",
+  320,
+  "/avaliacoes",
+  "Avaliações | StudyCore",
+  320
+ ],
+ [
+  "dark",
+  320,
+  "/calendario",
+  "Calendário | StudyCore",
+  320
+ ],
+ [
+  "dark",
+  320,
+  "/estudos",
+  "Estudos | StudyCore",
+  320
+ ],
+ [
+  "dark",
+  320,
+  "/desempenho",
+  "Desempenho | StudyCore",
+  320
+ ],
+ [
+  "dark",
+  320,
+  "/configuracoes",
+  "Configurações | StudyCore",
+  320
+ ],
+ [
+  "dark",
+  390,
+  "/",
+  "Dashboard | StudyCore",
+  390
+ ],
+ [
+  "dark",
+  390,
+  "/disciplinas",
+  "Disciplinas | StudyCore",
+  390
+ ],
+ [
+  "dark",
+  390,
+  "/atividades",
+  "Atividades | StudyCore",
+  390
+ ],
+ [
+  "dark",
+  390,
+  "/avaliacoes",
+  "Avaliações | StudyCore",
+  390
+ ],
+ [
+  "dark",
+  390,
+  "/calendario",
+  "Calendário | StudyCore",
+  390
+ ],
+ [
+  "dark",
+  390,
+  "/estudos",
+  "Estudos | StudyCore",
+  390
+ ],
+ [
+  "dark",
+  390,
+  "/desempenho",
+  "Desempenho | StudyCore",
+  390
+ ],
+ [
+  "dark",
+  390,
+  "/configuracoes",
+  "Configurações | StudyCore",
+  390
+ ],
+ [
+  "dark",
+  768,
+  "/",
+  "Dashboard | StudyCore",
+  768
+ ],
+ [
+  "dark",
+  768,
+  "/disciplinas",
+  "Disciplinas | StudyCore",
+  768
+ ],
+ [
+  "dark",
+  768,
+  "/atividades",
+  "Atividades | StudyCore",
+  768
+ ],
+ [
+  "dark",
+  768,
+  "/avaliacoes",
+  "Avaliações | StudyCore",
+  768
+ ],
+ [
+  "dark",
+  768,
+  "/calendario",
+  "Calendário | StudyCore",
+  768
+ ],
+ [
+  "dark",
+  768,
+  "/estudos",
+  "Estudos | StudyCore",
+  768
+ ],
+ [
+  "dark",
+  768,
+  "/desempenho",
+  "Desempenho | StudyCore",
+  768
+ ],
+ [
+  "dark",
+  768,
+  "/configuracoes",
+  "Configurações | StudyCore",
+  768
+ ],
+ [
+  "dark",
+  1024,
+  "/",
+  "Dashboard | StudyCore",
+  1024
+ ],
+ [
+  "dark",
+  1024,
+  "/disciplinas",
+  "Disciplinas | StudyCore",
+  1024
+ ],
+ [
+  "dark",
+  1024,
+  "/atividades",
+  "Atividades | StudyCore",
+  1024
+ ],
+ [
+  "dark",
+  1024,
+  "/avaliacoes",
+  "Avaliações | StudyCore",
+  1024
+ ],
+ [
+  "dark",
+  1024,
+  "/calendario",
+  "Calendário | StudyCore",
+  1024
+ ],
+ [
+  "dark",
+  1024,
+  "/estudos",
+  "Estudos | StudyCore",
+  1024
+ ],
+ [
+  "dark",
+  1024,
+  "/desempenho",
+  "Desempenho | StudyCore",
+  1024
+ ],
+ [
+  "dark",
+  1024,
+  "/configuracoes",
+  "Configurações | StudyCore",
+  1024
+ ],
+ [
+  "dark",
+  1440,
+  "/",
+  "Dashboard | StudyCore",
+  1440
+ ],
+ [
+  "dark",
+  1440,
+  "/disciplinas",
+  "Disciplinas | StudyCore",
+  1440
+ ],
+ [
+  "dark",
+  1440,
+  "/atividades",
+  "Atividades | StudyCore",
+  1440
+ ],
+ [
+  "dark",
+  1440,
+  "/avaliacoes",
+  "Avaliações | StudyCore",
+  1440
+ ],
+ [
+  "dark",
+  1440,
+  "/calendario",
+  "Calendário | StudyCore",
+  1440
+ ],
+ [
+  "dark",
+  1440,
+  "/estudos",
+  "Estudos | StudyCore",
+  1440
+ ],
+ [
+  "dark",
+  1440,
+  "/desempenho",
+  "Desempenho | StudyCore",
+  1440
+ ],
+ [
+  "dark",
+  1440,
+  "/configuracoes",
+  "Configurações | StudyCore",
+  1440
+ ],
+ [
+  "dark",
+  1920,
+  "/",
+  "Dashboard | StudyCore",
+  1920
+ ],
+ [
+  "dark",
+  1920,
+  "/disciplinas",
+  "Disciplinas | StudyCore",
+  1920
+ ],
+ [
+  "dark",
+  1920,
+  "/atividades",
+  "Atividades | StudyCore",
+  1920
+ ],
+ [
+  "dark",
+  1920,
+  "/avaliacoes",
+  "Avaliações | StudyCore",
+  1920
+ ],
+ [
+  "dark",
+  1920,
+  "/calendario",
+  "Calendário | StudyCore",
+  1920
+ ],
+ [
+  "dark",
+  1920,
+  "/estudos",
+  "Estudos | StudyCore",
+  1920
+ ],
+ [
+  "dark",
+  1920,
+  "/desempenho",
+  "Desempenho | StudyCore",
+  1920
+ ],
+ [
+  "dark",
+  1920,
+  "/configuracoes",
+  "Configurações | StudyCore",
+  1920
+ ]
+]

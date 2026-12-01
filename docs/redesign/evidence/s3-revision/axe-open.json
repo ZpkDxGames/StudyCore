@@ -1,0 +1,162 @@
+{
+ "light assignment": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   }
+  ]
+ },
+ "light validation": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   }
+  ]
+ },
+ "light study": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   }
+  ]
+ },
+ "light palette": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   }
+  ]
+ },
+ "dark assignment": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   }
+  ]
+ },
+ "dark validation": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   }
+  ]
+ },
+ "dark study": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   }
+  ]
+ },
+ "dark palette": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   }
+  ]
+ }
+}
