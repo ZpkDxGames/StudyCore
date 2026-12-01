@@ -1,0 +1,465 @@
+{
+ "light assignment": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "n": 14,
+    "targets": [
+     [
+      "#radix-_r_p_"
+     ],
+     [
+      "#radix-_r_q_"
+     ],
+     [
+      "label[for=\"assignment-subject\"]"
+     ],
+     [
+      "#assignment-subject > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-title\"]"
+     ],
+     [
+      "#assignment-title"
+     ],
+     [
+      "label[for=\"assignment-dueDate\"]"
+     ],
+     [
+      "#assignment-dueDate"
+     ],
+     [
+      "label[for=\"assignment-priority\"]"
+     ],
+     [
+      "#assignment-priority > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-status\"]"
+     ],
+     [
+      "#assignment-status > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-description\"]"
+     ],
+     [
+      "#assignment-description"
+     ]
+    ]
+   }
+  ]
+ },
+ "light validation": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "n": 15,
+    "targets": [
+     [
+      "#radix-_r_p_"
+     ],
+     [
+      "#radix-_r_q_"
+     ],
+     [
+      "label[for=\"assignment-subject\"]"
+     ],
+     [
+      "#assignment-subject > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-title\"]"
+     ],
+     [
+      "#assignment-title"
+     ],
+     [
+      "#assignment-title-error"
+     ],
+     [
+      "label[for=\"assignment-dueDate\"]"
+     ],
+     [
+      "#assignment-dueDate"
+     ],
+     [
+      "label[for=\"assignment-priority\"]"
+     ],
+     [
+      "#assignment-priority > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-status\"]"
+     ],
+     [
+      "#assignment-status > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-description\"]"
+     ],
+     [
+      "#assignment-description"
+     ]
+    ]
+   }
+  ]
+ },
+ "light study": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "n": 11,
+    "targets": [
+     [
+      "#radix-_r_3j_"
+     ],
+     [
+      "#radix-_r_3k_"
+     ],
+     [
+      "label[for=\"study-subject\"]"
+     ],
+     [
+      "#study-subject > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"study-date\"]"
+     ],
+     [
+      "#study-date"
+     ],
+     [
+      "label[for=\"study-duration\"]"
+     ],
+     [
+      "#study-duration"
+     ],
+     [
+      "#study-duration-hint"
+     ],
+     [
+      "label[for=\"study-notes\"]"
+     ],
+     [
+      "#study-notes"
+     ]
+    ]
+   }
+  ]
+ },
+ "light palette": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "n": 1,
+    "targets": [
+     [
+      ".desk-notice > span"
+     ]
+    ]
+   }
+  ]
+ },
+ "dark assignment": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "n": 15,
+    "targets": [
+     [
+      ".desk-notice > span"
+     ],
+     [
+      "#radix-_r_4g_"
+     ],
+     [
+      "#radix-_r_4h_"
+     ],
+     [
+      "label[for=\"assignment-subject\"]"
+     ],
+     [
+      "#assignment-subject > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-title\"]"
+     ],
+     [
+      "#assignment-title"
+     ],
+     [
+      "label[for=\"assignment-dueDate\"]"
+     ],
+     [
+      "#assignment-dueDate"
+     ],
+     [
+      "label[for=\"assignment-priority\"]"
+     ],
+     [
+      "#assignment-priority > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-status\"]"
+     ],
+     [
+      "#assignment-status > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-description\"]"
+     ],
+     [
+      "#assignment-description"
+     ]
+    ]
+   }
+  ]
+ },
+ "dark validation": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "n": 16,
+    "targets": [
+     [
+      ".desk-notice > span"
+     ],
+     [
+      "#radix-_r_4g_"
+     ],
+     [
+      "#radix-_r_4h_"
+     ],
+     [
+      "label[for=\"assignment-subject\"]"
+     ],
+     [
+      "#assignment-subject > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-title\"]"
+     ],
+     [
+      "#assignment-title"
+     ],
+     [
+      "#assignment-title-error"
+     ],
+     [
+      "label[for=\"assignment-dueDate\"]"
+     ],
+     [
+      "#assignment-dueDate"
+     ],
+     [
+      "label[for=\"assignment-priority\"]"
+     ],
+     [
+      "#assignment-priority > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-status\"]"
+     ],
+     [
+      "#assignment-status > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"assignment-description\"]"
+     ],
+     [
+      "#assignment-description"
+     ]
+    ]
+   }
+  ]
+ },
+ "dark study": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "n": 12,
+    "targets": [
+     [
+      ".desk-notice > span"
+     ],
+     [
+      "#radix-_r_7a_"
+     ],
+     [
+      "#radix-_r_7b_"
+     ],
+     [
+      "label[for=\"study-subject\"]"
+     ],
+     [
+      "#study-subject > span:nth-child(1)"
+     ],
+     [
+      "label[for=\"study-date\"]"
+     ],
+     [
+      "#study-date"
+     ],
+     [
+      "label[for=\"study-duration\"]"
+     ],
+     [
+      "#study-duration"
+     ],
+     [
+      "#study-duration-hint"
+     ],
+     [
+      "label[for=\"study-notes\"]"
+     ],
+     [
+      "#study-notes"
+     ]
+    ]
+   }
+  ]
+ },
+ "dark palette": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 3,
+    "targets": [
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+     ],
+     [
+      ".study-workspace"
+     ],
+     [
+      "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+     ]
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "n": 1,
+    "targets": [
+     [
+      ".desk-notice > span"
+     ]
+    ]
+   }
+  ]
+ }
+}
