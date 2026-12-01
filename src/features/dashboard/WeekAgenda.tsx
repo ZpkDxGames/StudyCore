@@ -2,7 +2,7 @@
 
 import { AlertCircle, ArrowUpRight, CalendarDays, Check, Clock, GraduationCap, Undo2 } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui";
 import {
   addDaysToLocalDate,
@@ -59,6 +59,13 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
   const confirmation = isComplete
     ? `Atividade concluída: ${recent.title}.`
     : isUndone ? `Atividade reaberta: ${recent.title}.` : "";
+  const focusUndo = useRef(false);
+  useEffect(() => {
+    if (focusUndo.current && isComplete) {
+      document.getElementById("agenda-undo")?.focus();
+      focusUndo.current = false;
+    }
+  }, [isComplete, recent]);
   const writable = storageStatus === "ready";
 
   function focusDay() {
@@ -97,7 +104,7 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
           aria-label={`Concluir atividade ${item.title}`}
           onClick={(event) => {
             if (document.activeElement === event.currentTarget) {
-              focusDay();
+              focusUndo.current = true;
             }
             setRecent({ id: item.id, title: item.title, kind: "complete" });
             onComplete(item.id);
@@ -131,7 +138,7 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
           )}
         </div>
         {isComplete && (
-          <Button variant="ghost" size="sm" className="mb-3 min-h-10" onClick={() => {
+          <Button id="agenda-undo" variant="ghost" size="sm" className="mb-3 min-h-11" onClick={() => {
             focusDay();
             setRecent({ ...recent, kind: "undo" });
             onUndo(recent.id);

@@ -231,7 +231,8 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
             error={errors.subjectId}
           >
             <select
-                className={FORM_SELECT_CLASS}
+              className={FORM_SELECT_CLASS}
+              required
               id="assignment-subject"
               value={subjectId}
               onChange={event => setSubjectId(event.target.value)}
@@ -272,6 +273,7 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
 
             <FormField id="assignment-priority" label="Prioridade" required>
               <select
+                required
                 className={FORM_SELECT_CLASS}
                 id="assignment-priority"
                 value={priority}
@@ -287,6 +289,7 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
 
             <FormField id="assignment-status" label="Status" required>
               <select
+                required
                 className={FORM_SELECT_CLASS}
                 id="assignment-status"
                 value={status}
@@ -383,7 +386,7 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
         </div>
       </div>
 
-      <div role="status" aria-atomic="true" className="text-sm text-[var(--text-secondary)]">
+      <div role="status" aria-atomic="true" className="break-words text-sm text-[var(--text-secondary)] empty:hidden">
         {changedItem && `${changedItem.status === "completed" ? "Atividade concluída" : "Atividade reaberta"}: ${changedItem.title}. ${filteredAssignments.some(item => item.id === changedItem.id) ? (changedItem.status === "completed" ? "Na fila de concluídas." : "Na fila de pendentes, por prazo.") : "Fora dos filtros atuais."}`}
       </div>
       {changedItem && <Button id="assignment-undo" variant="outline" onClick={() => changeStatus(changedItem)}>Desfazer alteração</Button>}
@@ -503,36 +506,36 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
                             {formatLocalDatePtBR(assignment.dueDate)}
                           </span>
                         </p>
-                        {assignment.description ? (
+                      </div>
+                    </div>
+
+                    <details className="min-w-0 pl-14 sm:max-w-64 sm:pl-0">
+                      <summary aria-label={`Opções da atividade ${assignment.title}`} className="w-fit cursor-pointer rounded px-2 py-3 text-sm text-[var(--accent-text)] focus-visible:outline-2">Opções</summary>
+                      {assignment.description ? (
                           <p className="break-words text-xs text-[var(--text-secondary)]">
                             {assignment.description}
                           </p>
                         ) : null}
-                      </div>
-                    </div>
-
-                    <details className="min-w-0 pl-14 sm:pl-0">
-                      <summary aria-label={`Opções da atividade ${assignment.title}`} className="w-fit cursor-pointer rounded px-2 py-3 text-sm text-[var(--accent-text)] focus-visible:outline-2">Opções</summary>
                       <div className="flex flex-wrap gap-1">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        aria-label={`Editar atividade ${assignment.title}`}
-                        onClick={() => openEditModal(assignment)}
-                      >
-                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                        Editar
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        aria-label={`Excluir atividade ${assignment.title}`}
-                        className="text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)]"
-                        onClick={() => setDeleteTarget(assignment)}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        Excluir
-                      </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          aria-label={`Editar atividade ${assignment.title}`}
+                          onClick={() => openEditModal(assignment)}
+                        >
+                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                          Editar
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={`Excluir atividade ${assignment.title}`}
+                          className="text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)]"
+                          onClick={() => setDeleteTarget(assignment)}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Excluir
+                        </Button>
                       </div>
                     </details>
                   </li>
