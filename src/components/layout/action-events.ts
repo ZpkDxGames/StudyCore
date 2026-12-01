@@ -7,4 +7,3 @@ export function requestCreate(kind: CreateKind, origin: HTMLElement | null) {
 export function announce(message: string) {
   window.dispatchEvent(new CustomEvent("studycore:announce", { detail: message }));
 }
-

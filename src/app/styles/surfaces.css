@@ -201,4 +201,3 @@
 .study-dropzone { border: 1px dashed var(--accent-soft-border); background: color-mix(in srgb,var(--accent-soft-bg) 56%,var(--bg-surface)); transition: background-color var(--motion-base), border-color var(--motion-base); }
 .study-dropzone[data-active="true"] { background: var(--accent-soft-bg); border-color: var(--focus-ring); }
 .study-dropzone .study-confirm-symbol { margin-bottom: 0; }
-
