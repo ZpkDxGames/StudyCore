@@ -26,8 +26,8 @@ html {scroll-padding-top:5rem}
 @media(min-width:64rem){.desk-columns{grid-template-columns:minmax(0,1.8fr) minmax(16rem,1fr)}.desk-columns>section{grid-column:1/-1}}
 @media(max-width:24rem){.desk-mast{gap:.5rem}.desk-columns .study-panel-header{padding:.625rem}.desk-columns .study-panel-header a{min-height:24px}}
 @media(forced-colors:active){:focus-visible{outline-color:Highlight}.study-nav-link[aria-current=page]{border-color:Highlight}}
-.desk-notice {position:fixed;bottom:1rem;inset-inline-end:1rem;max-width:min(28rem,90vw);z-index:40;pointer-events:none}
-.desk-notice span:not(:empty){display:block;padding:.75rem 1rem;border:1px solid var(--status-success-border);background:var(--bg-surface-elevated);color:var(--status-success-text);border-radius:var(--desk-radius);box-shadow:var(--shadow-sm)}
+.desk-notice {max-width:65ch}
+.desk-notice span:not(:empty){display:block;margin-bottom:1rem;padding:.75rem 1rem;border:1px solid var(--status-success-border);background:var(--bg-surface-elevated);color:var(--status-success-text);border-radius:var(--desk-radius);box-shadow:var(--shadow-sm)}
 .desk-context .study-metric-shell>.grid {grid-template-columns:repeat(2,minmax(0,1fr))}
 .desk-context .study-metric-shell,.desk-context .study-metric {background:none;box-shadow:none;border-radius:0}
 .desk-intro {border-top:3px solid currentColor;background:var(--bg-surface)}
