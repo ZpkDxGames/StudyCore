@@ -1,0 +1,177 @@
+{
+  "violations": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        [
+          ".space-y-1.min-w-0 > .uppercase.tracking-wider.text-\\[11px\\]"
+        ],
+        [
+          ".max-w-2xl"
+        ],
+        [
+          ".flex-wrap.gap-2.shrink-0 > .study-primary.bg-\\[var\\(--accent-primary\\)\\].text-white"
+        ],
+        [
+          "div[data-tone=\"accent\"] > .sm\\:gap-2.sm\\:items-center.items-start > .leading-snug.break-words.text-\\[var\\(--text-muted\\)\\]"
+        ],
+        [
+          "div[data-tone=\"accent\"] > .text-\\[clamp\\(1rem\\,5\\.625vw\\,1\\.5rem\\)\\].leading-none.sm\\:text-\\[26px\\]"
+        ],
+        [
+          "div[data-tone=\"accent\"] > .min-h-4.text-\\[var\\(--text-muted\\)\\].min-w-0 > .leading-snug.break-words.min-w-0 > .tabular-nums.font-mono"
+        ],
+        [
+          ".study-metric.p-3[data-tone=\"default\"]:nth-child(2) > .sm\\:gap-2.sm\\:items-center.items-start > .leading-snug.break-words.text-\\[var\\(--text-muted\\)\\]"
+        ],
+        [
+          ".study-metric.p-3[data-tone=\"default\"]:nth-child(2) > .min-h-4.text-\\[var\\(--text-muted\\)\\].min-w-0 > .leading-snug.break-words.min-w-0"
+        ],
+        [
+          ".study-metric.p-3[data-tone=\"default\"]:nth-child(3) > .sm\\:gap-2.sm\\:items-center.items-start > .leading-snug.break-words.text-\\[var\\(--text-muted\\)\\]"
+        ],
+        [
+          ".study-metric.p-3[data-tone=\"default\"]:nth-child(3) > .min-h-4.text-\\[var\\(--text-muted\\)\\].min-w-0 > .leading-snug.break-words.min-w-0 > .tabular-nums.font-mono"
+        ],
+        [
+          ".study-metric.p-3[data-tone=\"default\"]:nth-child(4) > .sm\\:gap-2.sm\\:items-center.items-start > .leading-snug.break-words.text-\\[var\\(--text-muted\\)\\]"
+        ],
+        [
+          ".study-metric.p-3[data-tone=\"default\"]:nth-child(4) > .min-h-4.text-\\[var\\(--text-muted\\)\\].min-w-0 > .leading-snug.break-words.min-w-0"
+        ],
+        [
+          ".mb-3"
+        ],
+        [
+          ".lg\\:col-span-7 > .border-b.py-3\\.5.sm\\:px-5 > .space-y-0\\.5.min-w-0 > .flex-wrap.gap-2.items-center > .tabular-nums.font-mono.text-\\[var\\(--text-muted\\)\\]"
+        ],
+        [
+          ".space-y-0\\.5.min-w-0 > .leading-relaxed"
+        ],
+        [
+          ".space-y-1\\.5:nth-child(1) > .justify-between.flex-wrap.text-sm > .tabular-nums.font-mono.text-\\[var\\(--text-secondary\\)\\]"
+        ],
+        [
+          ".space-y-1\\.5:nth-child(2) > .justify-between.flex-wrap.text-sm > .tabular-nums.font-mono.text-\\[var\\(--text-secondary\\)\\]"
+        ],
+        [
+          ".gap-2.min-w-0.items-center > .gap-1.py-0\\.5.leading-4"
+        ],
+        [
+          ".space-y-1\\.5:nth-child(3) > .justify-between.flex-wrap.text-sm > .tabular-nums.font-mono.text-\\[var\\(--text-secondary\\)\\]"
+        ],
+        [
+          ".space-y-1\\.5:nth-child(4) > .justify-between.flex-wrap.text-sm > .tabular-nums.font-mono.text-\\[var\\(--text-secondary\\)\\]"
+        ],
+        [
+          "label[for=\"filter-study-subject\"]"
+        ],
+        [
+          "p[aria-live=\"polite\"]"
+        ],
+        [
+          "section[aria-label=\"Hist\u00f3rico de sess\u00f5es de estudo\"] > .study-depth-panel.overflow-hidden.shadow-\\[var\\(--shadow-xs\\)\\] > .border-b.py-3\\.5.sm\\:px-5 > .space-y-0\\.5.min-w-0 > .flex-wrap.gap-2.items-center > .tabular-nums.font-mono.text-\\[var\\(--text-muted\\)\\]"
+        ],
+        [
+          "li:nth-child(1) > .flex-1.items-start.gap-2\\.5 > .space-y-1.flex-1.min-w-0 > .gap-y-0\\.5.gap-x-2.tabular-nums > .text-\\[var\\(--accent-text\\)\\].font-medium"
+        ],
+        [
+          "li:nth-child(1) > .flex-1.items-start.gap-2\\.5 > .space-y-1.flex-1.min-w-0 > .gap-y-0\\.5.gap-x-2.tabular-nums > span:nth-child(3)"
+        ],
+        [
+          "li:nth-child(1) > .flex-1.items-start.gap-2\\.5 > .space-y-1.flex-1.min-w-0 > .leading-relaxed"
+        ],
+        [
+          "li:nth-child(1) > .flex-wrap.gap-2.shrink-0 > .hover\\:bg-\\[var\\(--status-danger-bg\\)\\].text-\\[var\\(--status-danger-text\\)\\].py-1\\.5"
+        ],
+        [
+          "li:nth-child(2) > .flex-1.items-start.gap-2\\.5 > .space-y-1.flex-1.min-w-0 > .gap-y-0\\.5.gap-x-2.tabular-nums > .text-\\[var\\(--accent-text\\)\\].font-medium"
+        ],
+        [
+          "li:nth-child(2) > .flex-1.items-start.gap-2\\.5 > .space-y-1.flex-1.min-w-0 > .gap-y-0\\.5.gap-x-2.tabular-nums > span:nth-child(3)"
+        ],
+        [
+          "li:nth-child(2) > .flex-1.items-start.gap-2\\.5 > .space-y-1.flex-1.min-w-0 > .leading-relaxed"
+        ],
+        [
+          "li:nth-child(2) > .flex-wrap.gap-2.shrink-0 > .hover\\:bg-\\[var\\(--status-danger-bg\\)\\].text-\\[var\\(--status-danger-text\\)\\].py-1\\.5"
+        ],
+        [
+          "li:nth-child(3) > .flex-1.items-start.gap-2\\.5 > .space-y-1.flex-1.min-w-0 > .gap-y-0\\.5.gap-x-2.tabular-nums > .text-\\[var\\(--accent-text\\)\\].font-medium"
+        ],
+        [
+          "li:nth-child(3) > .flex-1.items-start.gap-2\\.5 > .space-y-1.flex-1.min-w-0 > .gap-y-0\\.5.gap-x-2.tabular-nums > span:nth-child(3)"
+        ],
+        [
+          "li:nth-child(3) > .flex-1.items-start.gap-2\\.5 > .space-y-1.flex-1.min-w-0 > .leading-relaxed"
+        ],
+        [
+          "li:nth-child(3) > .flex-wrap.gap-2.shrink-0 > .hover\\:bg-\\[var\\(--status-danger-bg\\)\\].text-\\[var\\(--status-danger-text\\)\\].py-1\\.5"
+        ],
+        [
+          ".gap-y-1.gap-x-2.flex-wrap > .gap-1.py-0\\.5.leading-4"
+        ],
+        [
+          "li:nth-child(4) > .flex-1.items-start.gap-2\\.5 > .space-y-1.flex-1.min-w-0 > .gap-y-0\\.5.gap-x-2.tabular-nums > .text-\\[var\\(--accent-text\\)\\].font-medium"
+        ],
+        [
+          "li:nth-child(4) > .flex-1.items-start.gap-2\\.5 > .space-y-1.flex-1.min-w-0 > .gap-y-0\\.5.gap-x-2.tabular-nums > span:nth-child(3)"
+        ],
+        [
+          "li:nth-child(4) > .flex-1.items-start.gap-2\\.5 > .space-y-1.flex-1.min-w-0 > .leading-relaxed"
+        ],
+        [
+          "li:nth-child(4) > .flex-wrap.gap-2.shrink-0 > .hover\\:bg-\\[var\\(--status-danger-bg\\)\\].text-\\[var\\(--status-danger-text\\)\\].py-1\\.5"
+        ]
+      ]
+    }
+  ],
+  "incomplete": [
+    {
+      "id": "aria-hidden-focus",
+      "nodes": [
+        [
+          "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+        ],
+        [
+          ".sr-only"
+        ],
+        [
+          "header"
+        ],
+        [
+          ".space-y-6 > .sm\\:items-end.sm\\:flex-row.sm\\:justify-between"
+        ],
+        [
+          "div[data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(3)"
+        ],
+        [
+          ".sm\\:max-w-xs"
+        ],
+        [
+          "section[aria-label=\"Hist\u00f3rico de sess\u00f5es de estudo\"] > .study-depth-panel.overflow-hidden.shadow-\\[var\\(--shadow-xs\\)\\]"
+        ],
+        [
+          "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+        ]
+      ]
+    },
+    {
+      "id": "color-contrast",
+      "nodes": [
+        [
+          "li:nth-child(1) > .flex-1.items-start.gap-2\\.5 > .space-y-1.flex-1.min-w-0 > .gap-y-0\\.5.gap-x-2.tabular-nums > span[aria-hidden=\"true\"]"
+        ],
+        [
+          "li:nth-child(2) > .flex-1.items-start.gap-2\\.5 > .space-y-1.flex-1.min-w-0 > .gap-y-0\\.5.gap-x-2.tabular-nums > span[aria-hidden=\"true\"]"
+        ],
+        [
+          "li:nth-child(3) > .flex-1.items-start.gap-2\\.5 > .space-y-1.flex-1.min-w-0 > .gap-y-0\\.5.gap-x-2.tabular-nums > span[aria-hidden=\"true\"]"
+        ],
+        [
+          "li:nth-child(4) > .flex-1.items-start.gap-2\\.5 > .space-y-1.flex-1.min-w-0 > .gap-y-0\\.5.gap-x-2.tabular-nums > span[aria-hidden=\"true\"]"
+        ]
+      ]
+    }
+  ]
+}

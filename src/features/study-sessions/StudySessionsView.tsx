@@ -1,8 +1,9 @@
 "use client";
 
+import { announce } from "@/components/layout/action-events";
+
 import { BookOpen, CalendarDays, Check, Clock, History, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { StudyActivityMap } from "./StudyActivityMap";
 import { useState, type FormEvent } from "react";
 import {
   AlertBanner,
@@ -10,7 +11,6 @@ import {
   Button,
   Card,
   CardContent,
-  ChartSurface,
   ConfirmDialog,
   EmptyState,
   FormField,
@@ -27,7 +27,6 @@ import {
   type MetricStripItem,
 } from "@/components/ui";
 import {
-  calculateDailyStudyBreakdown,
   calculateStudyDistributionBySubject,
   calculateWeeklyStudyMinutes,
   formatLocalDatePtBR,
@@ -38,7 +37,6 @@ import {
   getWeekBounds,
   isDateWithinRange,
 } from "@/lib/domain";
-import { cn } from "@/lib/utils";
 import { createStudySessionInputSchema } from "@/lib/validation";
 import { useStudyCore } from "@/state";
 import type { StudySession } from "@/types";
@@ -50,16 +48,20 @@ interface StudySessionFormErrors {
   notes?: string;
 }
 
-export function StudySessionsView() {
+export function StudySessionsView({ onQuickClose, quickOrigin }: { onQuickClose?: () => void; quickOrigin?: HTMLElement | null } = {}) {
   const { state, dispatch } = useStudyCore();
   const [saved, setSaved] = useState<{ id: string; minutes: number; editing: boolean } | null>(null);
   const [subjectFilter, setSubjectFilter] = useState<string>("all");
 
-  const [modalOpen, setModalOpen] = useState(false);
+  const [modalOpen, setOpen] = useState(Boolean(onQuickClose));
+  function setModalOpen(open: boolean) {
+    setOpen(open);
+    if (!open) onQuickClose?.();
+  }
   const [editingItem, setEditingItem] = useState<StudySession | null>(null);
 
-  const [subjectId, setSubjectId] = useState("");
-  const [date, setDate] = useState("");
+  const [subjectId, setSubjectId] = useState(() => onQuickClose ? getActiveSubjects(state.envelope.subjects)[0]?.id ?? "" : "");
+  const [date, setDate] = useState(() => onQuickClose ? getTodayLocalDate() : "");
   const [durationText, setDurationText] = useState("60");
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<StudySessionFormErrors>({});
@@ -92,12 +94,6 @@ export function StudySessionsView() {
     state.envelope.subjects,
     state.envelope.studySessions,
   );
-  const weeklyDays = calculateDailyStudyBreakdown(
-    state.envelope.studySessions,
-    today,
-  );
-  const maxDailyMinutes = Math.max(...weeklyDays.map((day) => day.totalMinutes), 0);
-
   const filteredSessions = [...state.envelope.studySessions]
     .filter((item) =>
       subjectFilter === "all" ? true : item.subjectId === subjectFilter,
@@ -176,6 +172,7 @@ export function StudySessionsView() {
         input: parsed.data,
       });
     }
+    announce(editingItem ? "Sessão de estudo atualizada." : "Sessão de estudo cadastrada.");
     setModalOpen(false);
   };
 
@@ -224,6 +221,96 @@ export function StudySessionsView() {
     (session) => session.id === saved.id && session.durationMinutes === saved.minutes,
   );
 
+  const form = (
+      <ModalDialog
+        restoreFocusTo={quickOrigin}
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        title={editingItem ? "Editar sessão de estudo" : "Nova sessão de estudo"}
+        description="Informe a disciplina, data e duração inteira positiva em minutos."
+      >
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <FormField
+            id="study-subject"
+            label="Disciplina"
+            required
+            error={errors.subjectId}
+          >
+            <Select
+              id="study-subject"
+              value={subjectId}
+              onValueChange={(value) => setSubjectId(value)}
+              hasError={Boolean(errors.subjectId)}
+              aria-describedby={errors.subjectId ? "study-subject-error" : undefined}
+            >
+              {selectableSubjectsForForm.map((subject) => (
+                <SelectOption key={subject.id} value={subject.id}>
+                  {formatSubjectOptionLabel(subject)}
+                </SelectOption>
+              ))}
+            </Select>
+          </FormField>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField id="study-date" label="Data" required error={errors.date}>
+              <DatePicker
+                id="study-date"
+                value={date}
+                onValueChange={setDate}
+                hasError={Boolean(errors.date)}
+                aria-describedby={errors.date ? "study-date-error" : undefined}
+                required
+              />
+            </FormField>
+
+            <FormField
+              id="study-duration"
+              label="Duração (minutos)"
+              required
+              hint="Inteiro entre 1 e 1440"
+              error={errors.durationMinutes}
+            >
+              <Input
+                id="study-duration"
+                type="number"
+                min={1}
+                max={1440}
+                step={1}
+                value={durationText}
+                onChange={(event) => setDurationText(event.target.value)}
+                hasError={Boolean(errors.durationMinutes)}
+                aria-describedby={
+                  errors.durationMinutes ? "study-duration-error" : "study-duration-hint"
+                }
+                required
+              />
+            </FormField>
+          </div>
+
+          <FormField id="study-notes" label="Anotações" error={errors.notes}>
+            <Textarea
+              id="study-notes"
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              placeholder="Conteúdo revisado ou exercícios resolvidos (opcional)"
+              hasError={Boolean(errors.notes)}
+              aria-describedby={errors.notes ? "study-notes-error" : undefined}
+            />
+          </FormField>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="outline" onClick={() => setModalOpen(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit">
+              {editingItem ? "Salvar alterações" : "Registrar sessão"}
+            </Button>
+          </div>
+        </form>
+      </ModalDialog>
+  );
+  if (onQuickClose) return form;
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -258,77 +345,9 @@ export function StudySessionsView() {
         </div>
         <MetricStrip items={metricItems} ariaLabel="Indicadores de estudo" />
       </div>
-      {state.envelope.studySessions.length > 0 && <StudyActivityMap today={today} sessions={state.envelope.studySessions} />}
-
       {state.envelope.studySessions.length > 0 ? (
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <ChartSurface
-              title="Ritmo na semana (Seg–Dom)"
-              description="Minutos reais registrados no intervalo semanal atual"
-              meta={<span className="font-mono">{formatStudyDurationPtBR(weeklyMinutes)}</span>}
-              footer={
-                weeklyMinutes > 0
-                  ? "Somatório diário a partir das sessões gravadas."
-                  : "Nenhuma sessão registrada dentro desta semana."
-              }
-            >
-              <div
-                role="list"
-                aria-label="Minutos estudados por dia nesta semana"
-                className="grid grid-cols-7 gap-1.5 sm:gap-2.5"
-              >
-                {weeklyDays.map((day) => {
-                  const isToday = day.date === today;
-                  const heightPercent =
-                    maxDailyMinutes > 0 && day.totalMinutes > 0
-                      ? Math.max(12, Math.round((day.totalMinutes / maxDailyMinutes) * 100))
-                      : 0;
-
-                  return (
-                    <div
-                      key={day.date}
-                      role="listitem"
-                      aria-label={`${day.weekdayShortLabel} (${formatLocalDatePtBR(day.date)}): ${day.totalMinutes} minutos`}
-                      className="flex min-w-0 flex-col items-center gap-2"
-                    >
-                      <span className="font-mono text-[10px] tabular-nums text-[var(--text-muted)] sm:text-[11px]">
-                        {day.totalMinutes > 0 ? `${day.totalMinutes}m` : "—"}
-                      </span>
-                      <div className="flex h-24 w-full items-end justify-center border-b border-[var(--border-subtle)] pb-1">
-                        <div className="flex h-full w-full max-w-[24px] items-end justify-center rounded-t-[4px] bg-[var(--bg-surface-subtle)]/70">
-                          <div
-                            className={cn(
-                              "w-full rounded-t-[4px] transition-all duration-150",
-                              heightPercent > 0
-                                ? isToday
-                                  ? "bg-[var(--chart-bar)]"
-                                  : "bg-[var(--chart-bar)]/75"
-                                : "h-[3px] rounded-full bg-[var(--border-strong)]/60",
-                            )}
-                            style={
-                              heightPercent > 0 ? { height: `${heightPercent}%` } : undefined
-                            }
-                          />
-                        </div>
-                      </div>
-                      <span
-                        className={cn(
-                          "text-[11px] font-medium",
-                          isToday
-                            ? "text-[var(--accent-text)]"
-                            : "text-[var(--text-muted)]",
-                        )}
-                      >
-                        {day.weekdayShortLabel}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </ChartSurface>
-          </div>
-
+        <div>
+          <Link href="/desempenho" className="mb-3 inline-flex min-h-11 items-center text-sm font-medium text-[var(--accent-text)] underline">Ver tendências em Desempenho</Link>
           <Card className="overflow-hidden lg:col-span-7">
             <SectionHeader
               title="Distribuição por disciplina"
@@ -520,91 +539,7 @@ export function StudySessionsView() {
         )}
       </section>
 
-      <ModalDialog
-        open={modalOpen}
-        onOpenChange={setModalOpen}
-        title={editingItem ? "Editar sessão de estudo" : "Nova sessão de estudo"}
-        description="Informe a disciplina, data e duração inteira positiva em minutos."
-      >
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <FormField
-            id="study-subject"
-            label="Disciplina"
-            required
-            error={errors.subjectId}
-          >
-            <Select
-              id="study-subject"
-              value={subjectId}
-              onValueChange={(value) => setSubjectId(value)}
-              hasError={Boolean(errors.subjectId)}
-              aria-describedby={errors.subjectId ? "study-subject-error" : undefined}
-            >
-              {selectableSubjectsForForm.map((subject) => (
-                <SelectOption key={subject.id} value={subject.id}>
-                  {formatSubjectOptionLabel(subject)}
-                </SelectOption>
-              ))}
-            </Select>
-          </FormField>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField id="study-date" label="Data" required error={errors.date}>
-              <DatePicker
-                id="study-date"
-                value={date}
-                onValueChange={setDate}
-                hasError={Boolean(errors.date)}
-                aria-describedby={errors.date ? "study-date-error" : undefined}
-                required
-              />
-            </FormField>
-
-            <FormField
-              id="study-duration"
-              label="Duração (minutos)"
-              required
-              hint="Inteiro entre 1 e 1440"
-              error={errors.durationMinutes}
-            >
-              <Input
-                id="study-duration"
-                type="number"
-                min={1}
-                max={1440}
-                step={1}
-                value={durationText}
-                onChange={(event) => setDurationText(event.target.value)}
-                hasError={Boolean(errors.durationMinutes)}
-                aria-describedby={
-                  errors.durationMinutes ? "study-duration-error" : "study-duration-hint"
-                }
-                required
-              />
-            </FormField>
-          </div>
-
-          <FormField id="study-notes" label="Anotações" error={errors.notes}>
-            <Textarea
-              id="study-notes"
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
-              placeholder="Conteúdo revisado ou exercícios resolvidos (opcional)"
-              hasError={Boolean(errors.notes)}
-              aria-describedby={errors.notes ? "study-notes-error" : undefined}
-            />
-          </FormField>
-
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => setModalOpen(false)}>
-              Cancelar
-            </Button>
-            <Button type="submit">
-              {editingItem ? "Salvar alterações" : "Registrar sessão"}
-            </Button>
-          </div>
-        </form>
-      </ModalDialog>
+      {form}
 
       <ConfirmDialog
         open={deleteTarget !== null}

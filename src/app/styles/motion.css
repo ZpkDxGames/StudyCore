@@ -1,0 +1,93 @@
+.study-press {
+  transition: background-color var(--motion-base), border-color var(--motion-base),
+    color var(--motion-base), box-shadow var(--motion-base), transform var(--motion-fast);
+}
+
+.study-press:active:not(:disabled) { transform: translateY(1px); }
+
+@keyframes study-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes study-overlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .study-enter { animation: study-enter 170ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .study-overlay { animation: study-overlay 145ms ease-out both; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study-press:active:not(:disabled) { transform: none; }
+}
+
+
+/* Short, interruptible motion. Persistent layout and app state never leave the screen. */
+:root {
+  --study-ease-out: cubic-bezier(.2,.75,.25,1);
+  --study-ease-in: cubic-bezier(.35,0,.7,.35);
+}
+@keyframes study-route-in {
+  from { opacity: .64; transform: translateY(7px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes study-dialog-in {
+  from { opacity: 0; transform: translateY(9px) scale(.975); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes study-dialog-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(5px) scale(.985); }
+}
+@keyframes study-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes study-menu-in {
+  from { opacity: 0; transform: scale(.975); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes study-menu-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(.98); }
+}
+@keyframes study-drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+@keyframes study-drawer-out {
+  from { transform: none; }
+  to { transform: translateX(-100%); }
+}
+@keyframes study-bar-in {
+  from { transform: scaleY(.15); opacity: .55; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes study-current-in {
+  from { opacity: 0; transform: scaleY(.55); }
+  to { opacity: 1; transform: none; }
+}
+.study-option-icon { color: var(--accent-text); }
+.study-route-frame { min-width: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .study-route-frame { animation: study-route-in 230ms var(--study-ease-out); }
+  .study-route-frame:focus-within { animation: none; }
+  .study-modal-motion[data-state="open"] { animation: study-dialog-in 210ms var(--study-ease-out); }
+  .study-modal-motion[data-state="closed"] { animation: study-dialog-out 125ms var(--study-ease-in) both; pointer-events: none; }
+  .study-overlay[data-state="closed"] { animation: study-overlay-out 130ms ease-out both; pointer-events: none; }
+  .study-menu-motion { transform-origin: var(--radix-select-content-transform-origin, center top); }
+  .study-menu-motion[data-state="open"] { animation: study-menu-in 155ms var(--study-ease-out); }
+  .study-menu-motion[data-state="closed"] { animation: study-menu-out 115ms ease-in both; pointer-events: none; }
+  .study-drawer[data-state="open"] { animation: study-drawer-in 230ms var(--study-ease-out); }
+  .study-drawer[data-state="closed"] { animation: study-drawer-out 160ms var(--study-ease-in) both; pointer-events: none; }
+  .study-select-trigger > span:last-child { transition: transform 155ms var(--study-ease-out); }
+  .study-nav-link[aria-current="page"] > span:first-child { animation: study-current-in 180ms var(--study-ease-out); }
+  .study-chart-bar[data-filled="true"] { transform-origin: bottom; animation: study-bar-in 360ms var(--study-ease-out); }
+  .study-press:active:not(:disabled):not([aria-disabled="true"]) { transform: translateY(1px) scale(.98); }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .study-press:hover:not(:disabled):not([aria-disabled="true"]):not(:active) { transform: translateY(-1px); }
+}

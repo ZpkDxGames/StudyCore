@@ -1,0 +1,22 @@
+{
+  "violations": [
+    {
+      "id": "label-content-name-mismatch",
+      "nodes": [
+        [
+          ".mt-1.grid-cols-7[role=\"row\"]:nth-child(1) > div[role=\"gridcell\"]:nth-child(2) > .hover\\:bg-\\[var\\(--bg-surface-subtle\\)\\].h-full.text-left"
+        ],
+        [
+          ".mt-1.grid-cols-7[role=\"row\"]:nth-child(1) > div[role=\"gridcell\"]:nth-child(5) > .hover\\:bg-\\[var\\(--bg-surface-subtle\\)\\].h-full.text-left"
+        ],
+        [
+          ".mt-1.grid-cols-7[role=\"row\"]:nth-child(1) > div[role=\"gridcell\"]:nth-child(6) > .hover\\:bg-\\[var\\(--bg-surface-subtle\\)\\].h-full.text-left"
+        ],
+        [
+          ".mt-1.grid-cols-7[role=\"row\"]:nth-child(2) > div[role=\"gridcell\"]:nth-child(3) > .hover\\:bg-\\[var\\(--bg-surface-subtle\\)\\].h-full.text-left"
+        ]
+      ]
+    }
+  ],
+  "incomplete": []
+}

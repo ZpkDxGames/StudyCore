@@ -2,7 +2,7 @@
 
 import { CalendarDays, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   Badge,
   Button,
@@ -13,7 +13,11 @@ import {
   SectionHeader,
 } from "@/components/ui";
 import {
+  addDaysToLocalDate,
   buildCalendarMonthCells,
+  formatLocalDateParts,
+  getDaysInMonth,
+  getWeekdayMondayIndex,
   CALENDAR_WEEKDAY_HEADERS_PT_BR,
   formatGradePtBR,
   formatLocalDatePtBR,
@@ -27,17 +31,70 @@ import { cn } from "@/lib/utils";
 import { useStudyCore } from "@/state";
 import type { LocalDateString } from "@/types";
 
+import { announce } from "@/components/layout/action-events";
+import { DayAssignmentForm } from "./DayAssignmentForm";
+import styles from "./calendar.module.css";
+
 export function CalendarView({ initialDate }: { initialDate?: LocalDateString } = {}) {
   const { state } = useStudyCore();
   const today = getTodayLocalDate();
-  const todayParts = parseLocalDateParts(today);
-  const startParts = parseLocalDateParts(initialDate ?? today);
-
-  const [cursor, setCursor] = useState<{ year: number; month: number }>({
-    year: startParts.year,
-    month: startParts.month,
-  });
   const [selectedDate, setSelectedDate] = useState(initialDate ?? today);
+  const [cursor, setCursor] = useState(() => parseLocalDateParts(initialDate ?? today));
+  const [planning, setPlanning] = useState(false);
+  const [createdId, setCreatedId] = useState<string | null>(null);
+  const reported = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (!createdId || reported.current === createdId) return;
+    const assignment = state.envelope.assignments.find(item => item.id === createdId);
+    const destination = document.getElementById(`planned-${createdId}`);
+    if (assignment && destination) {
+      destination.focus();
+      announce(`Atividade cadastrada: ${assignment.title}, prazo ${formatLocalDatePtBR(assignment.dueDate)}.`);
+      reported.current = createdId;
+    }
+  }, [createdId, state.envelope.assignments]);
+
+  const grid = useRef<HTMLDivElement>(null);
+  const moveFocus = useRef(false);
+  const [direction, setDirection] = useState<string | undefined>();
+
+  function selectDay(date: LocalDateString, focus = false, followMonth = true) {
+    const target = parseLocalDateParts(date);
+    if (followMonth && (target.month !== cursor.month || target.year !== cursor.year)) {
+      setCursor(target);
+      setDirection(date > selectedDate ? styles.forward : styles.backward);
+    }
+    setPlanning(false);
+    moveFocus.current = focus;
+    setSelectedDate(date);
+  }
+
+  useLayoutEffect(() => {
+    if (moveFocus.current) {
+      grid.current?.querySelector<HTMLButtonElement>('button[tabindex="0"]')?.focus();
+      moveFocus.current = false;
+    }
+  }, [selectedDate]);
+
+  function changeMonth(delta: number, focus = false) {
+    const next = shiftYearMonth(cursor.year, cursor.month, delta);
+    selectDay(formatLocalDateParts({ ...next, day: Math.min(parseLocalDateParts(selectedDate).day, getDaysInMonth(next.year, next.month)) }), focus);
+  }
+
+  function moveDay(event: KeyboardEvent<HTMLButtonElement>) {
+    const weekday = getWeekdayMondayIndex(selectedDate);
+    const offsets: Record<string, number> = {
+      ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -weekday, End: 6 - weekday,
+    };
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "PageUp" || event.key === "PageDown") {
+      event.preventDefault();
+      changeMonth((event.key === "PageUp" ? -1 : 1) * (event.shiftKey ? 12 : 1), true);
+    } else if (offsets[event.key] !== undefined) {
+      event.preventDefault();
+      selectDay(addDaysToLocalDate(selectedDate, offsets[event.key]!), true);
+    }
+  }
 
   if (state.status === "loading") {
     return <LoadingSkeleton label="Carregando calendário..." />;
@@ -58,11 +115,6 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
     0,
   );
 
-  const handleGoToToday = () => {
-    setCursor({ year: todayParts.year, month: todayParts.month });
-    setSelectedDate(today);
-  };
-
   return (
     <div className="space-y-5">
       <PageHeader
@@ -77,20 +129,20 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
         </h2>
         <div role="group" aria-label="Navegação do calendário" className="flex flex-wrap items-center gap-2">
           <Button
-            className="min-h-10"
+            className="min-h-11"
             variant="outline"
-            onClick={() => setCursor((prev) => shiftYearMonth(prev.year, prev.month, -1))}
+            onClick={() => changeMonth(-1)}
             aria-label="Mês anterior"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </Button>
-          <Button className="min-h-10" variant="secondary" onClick={handleGoToToday}>
+          <Button className="min-h-11" variant="secondary" onClick={() => selectDay(today)}>
             Hoje
           </Button>
           <Button
-            className="min-h-10"
+            className="min-h-11"
             variant="outline"
-            onClick={() => setCursor((prev) => shiftYearMonth(prev.year, prev.month, 1))}
+            onClick={() => changeMonth(1)}
             aria-label="Próximo mês"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -101,16 +153,19 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         <Card className="min-w-0 xl:col-span-2">
           <CardContent className="p-2 sm:p-4">
-            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+            <div role="grid" className={styles.grid} aria-label={formatMonthYearPtBR(cursor.year, cursor.month)} ref={grid}>
+            <div role="row" className="grid grid-cols-7 gap-1 text-center text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
               {CALENDAR_WEEKDAY_HEADERS_PT_BR.map((label) => (
-                <div key={label} className="py-1.5">
+                <div role="columnheader" key={label} className="py-1.5">
                   {label}
                 </div>
               ))}
             </div>
 
-            <div className="mt-1 grid grid-cols-7 gap-1">
-              {cells.map((cell) => {
+            <div role="rowgroup" key={`${cursor.year}-${cursor.month}`} className={direction}>
+              {Array.from({ length: cells.length / 7 }, (_, week) => (
+                <div role="row" key={week} className="mt-1 grid grid-cols-7 gap-1">
+              {cells.slice(week * 7, week * 7 + 7).map((cell) => {
                 const totalEvents =
                   cell.assignments.length + cell.assessments.length;
                 const isSelected = selectedCell?.date === cell.date;
@@ -123,21 +178,24 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                 ];
                 const hiddenCount = totalEvents - previews.length;
                 const dayLabel = [
+                  [cell.dayOfMonth, totalEvents || "", ...previews.map(item => item.title), hiddenCount > 0 ? `+${hiddenCount} mais` : ""].filter(Boolean).join(" "),
                   formatLocalDatePtBR(cell.date),
                   totalEvents === 1 ? "1 compromisso" : `${totalEvents} compromissos`,
                   hasOverdue ? "com entrega atrasada" : null,
                 ].filter(Boolean).join(", ");
 
                 return (
+                  <div role="gridcell" aria-selected={isSelected} key={cell.date}>
                   <button
-                    key={cell.date}
+                    tabIndex={isSelected ? 0 : -1}
+                    onKeyDown={moveDay}
                     type="button"
-                    onClick={() => setSelectedDate(cell.date)}
+                    onClick={() => selectDay(cell.date, true, false)}
                     aria-pressed={isSelected}
                     aria-current={cell.isToday ? "date" : undefined}
                     aria-label={dayLabel}
                     className={cn(
-                      "flex min-h-14 min-w-0 flex-col items-start gap-1 rounded-md border p-0.5 text-left transition-colors sm:min-h-20 sm:p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
+                      "h-full w-full flex min-h-11 min-w-0 flex-col items-start gap-1 rounded-md border p-0.5 text-left transition-colors sm:min-h-20 sm:p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
                       cell.isCurrentMonth
                         ? "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)]"
                         : "border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-[var(--text-muted)]",
@@ -148,12 +206,12 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                     <div className="flex w-full min-w-0 items-center justify-between gap-0.5 sm:gap-1">
                       <span
                         className={cn(
-                          "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] sm:h-6 sm:w-6 sm:text-xs font-medium tabular-nums",
+                          "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs sm:h-6 sm:w-6 sm:text-xs font-medium tabular-nums",
                           cell.isToday &&
                             "bg-[var(--accent-primary)] font-semibold text-white",
                         )}
                       >
-                        {cell.dayOfMonth}
+                        {cell.dayOfMonth}{" "}
                       </span>
                       {hasOverdue ? (
                         <span
@@ -164,37 +222,41 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                       ) : null}
                     </div>
 
-                    {totalEvents > 0 ? (
-                      <div aria-hidden="true" className="w-full min-w-0">
-                        <span className="mx-auto block w-fit rounded bg-[var(--bg-surface-subtle)] px-1 font-mono text-[10px] font-medium tabular-nums text-[var(--text-secondary)] lg:hidden">
-                          {totalEvents}
+                    <div className="w-full min-w-0">
+                      {totalEvents > 0 && <>
+                        <span className="mx-auto block w-fit rounded bg-[var(--bg-surface-subtle)] px-1 font-mono text-xs font-medium tabular-nums text-[var(--text-secondary)]">
+                          {totalEvents}{" "}
                         </span>
                         <div className="hidden space-y-0.5 lg:block">
                           {previews.map((item) => (
                             <div
                               key={`${item.type}-${item.id}`}
                               className={cn(
-                                "truncate rounded px-1.5 py-0.5 text-[11px] font-medium",
+                                "truncate rounded px-1.5 py-0.5 text-xs font-medium",
                                 item.type === "assessment"
                                   ? "bg-[var(--accent-soft-bg)] text-[var(--accent-soft-text)]"
                                   : "bg-[var(--bg-surface-subtle)] text-[var(--text-primary)]",
                               )}
                             >
                               <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: item.subjectColor }} />
-                              {item.title}
+                              {item.title}{" "}
                             </div>
                           ))}
                           {hiddenCount > 0 ? (
-                            <span className="block px-1 text-[10px] text-[var(--text-muted)]">
+                            <span className="block px-1 text-xs text-[var(--text-muted)]">
                               +{hiddenCount} mais
                             </span>
                           ) : null}
                         </div>
-                      </div>
-                    ) : null}
+                      </>}
+                    </div>
                   </button>
+                  </div>
                 );
               })}
+                </div>
+              ))}
+            </div>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border-subtle)] px-1 pt-3 text-xs text-[var(--text-muted)]">
               <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--accent-primary)]" />Hoje</span>
@@ -205,13 +267,23 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
           </CardContent>
         </Card>
 
-        <Card className="min-w-0 self-start">
+        <Card className="min-w-0 self-start [overflow-wrap:anywhere] max-xl:order-first">
           <SectionHeader
             title="Agenda do dia"
-            description={selectedCell ? formatLocalDatePtBR(selectedCell.date) : "Selecione uma data"}
+            description={formatLocalDatePtBR(selectedDate)}
             action={<CalendarDays className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />}
           />
           <CardContent className="space-y-4 pt-4">
+            <Button id="plan-trigger" aria-expanded={planning} disabled={state.status === "corrupted" || !state.envelope.subjects.some(subject => subject.status === "active")}
+              onClick={() => setPlanning(open => !open)}>Planejar atividade</Button>
+            {!state.envelope.subjects.some(subject => subject.status === "active") && <p className="text-sm">Para planejar uma atividade, <Link className="underline" href="/disciplinas">adicione uma disciplina ativa</Link>.</p>}
+            {planning && <DayAssignmentForm date={selectedDate} onCancel={() => {
+              setPlanning(false);
+              document.getElementById("plan-trigger")?.focus();
+            }} onCreate={(id, deadline) => {
+              selectDay(deadline);
+              setCreatedId(id);
+            }}/>}
             {loggedMinutes > 0 ? (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3 py-2.5">
                 <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
@@ -231,13 +303,15 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
               <>
                 {selectedCell.assignments.length > 0 ? (
                   <div className="space-y-2">
-                    <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                       Atividades ({selectedCell.assignments.length})
                     </h3>
                     <ul className="space-y-2">
                       {selectedCell.assignments.map((item) => (
                         <li
                           key={item.id}
+                          id={`planned-${item.id}`}
+                          tabIndex={-1}
                           className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-3 text-sm"
                         >
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -276,7 +350,7 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
 
                 {selectedCell.assessments.length > 0 ? (
                   <div className="space-y-2">
-                    <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                       Avaliações ({selectedCell.assessments.length})
                     </h3>
                     <ul className="space-y-2">

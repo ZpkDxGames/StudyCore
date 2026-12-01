@@ -145,11 +145,11 @@ describe("Milestone 2 branding, shell segmented theme switcher, and flagship das
     });
 
     expect(container.textContent).toContain("Próximas entregas");
-    expect(container.textContent).toContain("Ritmo de estudo na semana");
+    expect(container.textContent).toContain("Semestre em números");
     expect(container.textContent).toContain("Panorama das disciplinas ativas");
   });
 
-  it("renders unified MetricStrip, 7-day study breakdown, and interactive completion on populated Dashboard", async () => {
+  it("renders unified MetricStrip, next actionable deadline, and interactive completion on populated Dashboard", async () => {
     const today = getTodayLocalDate();
     saveEnvelopeToStorage(createDemoEnvelope(today));
 
@@ -169,23 +169,20 @@ describe("Milestone 2 branding, shell segmented theme switcher, and flagship das
     expect(metricStrip?.textContent).toContain("Atividades pendentes");
     expect(metricStrip?.textContent).toContain("Estudo na semana");
 
-    const weeklyBars = container.querySelectorAll(
-      '[aria-label="Minutos de estudo por dia na semana atual"] [role="listitem"]',
-    );
-    expect(weeklyBars).toHaveLength(7);
+    const nextDue = container.querySelector('[aria-label="Próximo prazo futuro"]');
+    expect(nextDue?.querySelector("time")?.dateTime).toBeTruthy();
+    expect(nextDue?.querySelector("button")?.getAttribute("aria-label")).toMatch(/^Concluir atividade /);
 
-    const completeButtonsBefore = container.querySelectorAll(
-      'button[aria-label^="Concluir atividade "]',
-    );
-    expect(completeButtonsBefore.length).toBeGreaterThan(0);
+    const complete = nextDue!.querySelector("button")!;
+    expect(complete.getAttribute("aria-label")).toBe("Concluir atividade Implementar Árvore AVL");
+    const pendingBefore = createDemoEnvelope(today).assignments.filter(item => item.status === "pending");
+    await act(async () => complete.click());
 
-    await act(async () => {
-      (completeButtonsBefore[0] as HTMLButtonElement).click();
-    });
-
-    const completeButtonsAfter = container.querySelectorAll(
-      'button[aria-label^="Concluir atividade "]',
-    );
-    expect(completeButtonsAfter.length).toBe(completeButtonsBefore.length - 1);
+    const saved = loadEnvelopeFromStorage();
+    expect(saved.ok).toBe(true);
+    if (!saved.ok) throw new Error("Expected persisted demo envelope");
+    expect(saved.envelope.assignments.filter(item => item.status === "pending")).toHaveLength(pendingBefore.length - 1);
+    expect(saved.envelope.assignments.find(item => item.title === "Implementar Árvore AVL")?.status).toBe("completed");
+    expect(nextDue!.querySelector("button")?.getAttribute("aria-label")).toBe("Concluir atividade Revisão de Casos de Uso");
   });
 });

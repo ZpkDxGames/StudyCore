@@ -1,0 +1,59 @@
+{
+ "system-light": "__variable_fee4ca __variable_9f1075 light",
+ "motion-light-320": {
+  "duration": "1e-05s",
+  "transform": "none"
+ },
+ "motion-light-390": {
+  "duration": "1e-05s",
+  "transform": "none"
+ },
+ "motion-light-768": {
+  "duration": "1e-05s",
+  "transform": "none"
+ },
+ "motion-light-1024": {
+  "duration": "1e-05s",
+  "transform": "none"
+ },
+ "motion-light-1440": {
+  "duration": "1e-05s",
+  "transform": "none"
+ },
+ "motion-light-1920": {
+  "duration": "1e-05s",
+  "transform": "none"
+ },
+ "system-dark": "__variable_fee4ca __variable_9f1075 dark",
+ "motion-dark-320": {
+  "duration": "1e-05s",
+  "transform": "none"
+ },
+ "motion-dark-390": {
+  "duration": "1e-05s",
+  "transform": "none"
+ },
+ "motion-dark-768": {
+  "duration": "1e-05s",
+  "transform": "none"
+ },
+ "motion-dark-1024": {
+  "duration": "1e-05s",
+  "transform": "none"
+ },
+ "motion-dark-1440": {
+  "duration": "1e-05s",
+  "transform": "none"
+ },
+ "motion-dark-1920": {
+  "duration": "1e-05s",
+  "transform": "none"
+ },
+ "dashboard-complete": "Atividade concluída: Implementar Árvore AVL.",
+ "dashboard-undo": 1,
+ "cross-tab": true,
+ "one": "1 entrega atrasada",
+ "corrupted-confirm": "broken",
+ "corrupted-cancel": "broken",
+ "storage-unavailable": "Falha ao gravar no armazenamento local\n\nEspaço do armazenamento local esgotado. Exporte um backup JSON para proteger seus dados.\n\nSuas alterações atuais permanecem em memória nesta sessão. Exporte um backup JSON para não perdê-las.\n\nIr para Configurações\n01/12/2026\nMesa do dia\nNova atividade\nRegistrar estudo\nPróximas entregas\nVer todas as atividade"
+}
