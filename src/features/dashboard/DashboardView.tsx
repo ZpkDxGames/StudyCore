@@ -9,13 +9,11 @@ import {
   Plus,
   Sparkles,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import {
   BrandMark,
   Button,
-  ChartSurface,
   ConfirmDialog,
   LoadingSkeleton,
   MetricStrip,
@@ -24,7 +22,6 @@ import {
   type MetricStripItem,
 } from "@/components/ui";
 import {
-  calculateDailyStudyBreakdown,
   calculateDashboardMetrics,
   calculateSubjectAcademicSummaries,
   formatGradePtBR,
@@ -32,17 +29,9 @@ import {
   formatStudyDurationPtBR,
   getTodayLocalDate,
 } from "@/lib/domain";
-import { cn } from "@/lib/utils";
+import { QuickCreate } from "@/components/layout/QuickCreate";
 import { useStudyCore } from "@/state";
 import { WeekAgenda } from "./WeekAgenda";
-
-function WorkspaceArt({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className={compact ? "study-hero-art study-hero-art-compact" : "study-hero-art"} aria-hidden="true">
-      <Image src="/study-companion.svg" width={600} height={350} alt="" priority unoptimized />
-    </div>
-  );
-}
 
 const ONBOARDING_STEPS = [
   {
@@ -81,9 +70,6 @@ export function DashboardView() {
   const summaries = calculateSubjectAcademicSummaries(state.envelope, today).filter(
     (item) => item.subject.status === "active",
   );
-  const weeklyDays = calculateDailyStudyBreakdown(state.envelope.studySessions, today);
-  const maxDailyMinutes = Math.max(...weeklyDays.map((day) => day.totalMinutes), 0);
-
   const subjectById = new Map(
     state.envelope.subjects.map((subject) => [subject.id, subject]),
   );
@@ -108,9 +94,8 @@ export function DashboardView() {
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <section
             aria-label="Início rápido no StudyCore"
-            className="study-hero study-hero-onboarding flex flex-col justify-center p-5 sm:p-8 lg:col-span-8"
+            className="desk-intro flex flex-col justify-center p-5 sm:p-8 lg:col-span-8"
           >
-            <WorkspaceArt compact />
             <div className="study-hero-content space-y-4">
               <BrandMark
                 size="md"
@@ -118,7 +103,7 @@ export function DashboardView() {
                 subtitle="Workspace acadêmico local-first"
               />
               <div className="space-y-2 pt-1">
-                <h2 className="study-onboarding-title font-semibold tracking-tight text-[var(--text-primary)]">
+                <h2 className="desk-intro-title font-semibold tracking-tight text-[var(--text-primary)]">
                   Seu semestre começa aqui.
                 </h2>
                 <p className="text-sm font-semibold text-[var(--desk-hero-ink)]">Nenhuma disciplina cadastrada ainda</p>
@@ -250,20 +235,13 @@ export function DashboardView() {
 
   return (
     <div className="space-y-6">
-      <section className="study-hero study-hero-dashboard" aria-labelledby="workspace-hero-title">
-        <WorkspaceArt />
-        <div className="study-hero-content">
-          <p className="study-hero-chip"><Sparkles className="size-3.5" aria-hidden="true" /> Caderno de semestre <span aria-hidden="true">·</span> <time dateTime={today}>{formatLocalDatePtBR(today)}</time></p>
-          <h2 id="workspace-hero-title" className="study-hero-title">Sua semana<br className="hidden sm:block" /> acadêmica<span aria-hidden="true">.</span></h2>
-          <p className="study-hero-copy">Veja o que vem a seguir, acompanhe suas médias e mantenha seu ritmo de estudo.</p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Link href="/atividades" className="study-hero-cta study-press study-primary">Abrir atividades <ArrowRight className="size-4" aria-hidden="true" /></Link>
-            <Link href="/estudos" className="study-hero-cta study-press study-hero-secondary"><Clock className="size-4" aria-hidden="true" /> Abrir estudos</Link>
-          </div>
-        </div>
-      </section>
-      <div className="study-dashboard-grid grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
-        <div className="study-dashboard-agenda min-w-0 lg:col-span-7">
+      <header className="desk-mast">
+        <div><time dateTime={today}>{formatLocalDatePtBR(today)}</time>
+          <h2>Mesa do dia</h2></div>
+        <div className="flex flex-wrap gap-2"><QuickCreate kind="assignment" /><QuickCreate kind="study" /></div>
+      </header>
+      <div className="desk-columns">
+        <div className="min-w-0">
           <WeekAgenda
             today={today}
             envelope={state.envelope}
@@ -274,86 +252,9 @@ export function DashboardView() {
           />
         </div>
 
-        <MetricStrip items={metricItems} ariaLabel="Indicadores principais" className="study-dashboard-metrics lg:col-span-12" />
-
-        <ChartSurface
-          className="study-dashboard-rhythm min-w-0 lg:col-span-5"
-          title="Ritmo de estudo na semana"
-          description="Distribuição real de minutos registrados entre segunda e domingo"
-          meta={formatStudyDurationPtBR(metrics.weeklyStudyMinutes)}
-          action={
-            <Link
-              href="/estudos"
-              className="inline-flex items-center gap-1 whitespace-nowrap rounded text-xs font-medium text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-            >
-              Ver sessões
-              <ArrowRight className="h-3 w-3" aria-hidden="true" />
-            </Link>
-          }
-          footer={
-            metrics.weeklyStudyMinutes > 0
-              ? "Valores agregados a partir das sessões locais da semana atual."
-              : "Registre uma sessão no módulo Estudos para acompanhar o ritmo semanal."
-          }
-        >
-          <div
-            role="list"
-            aria-label="Minutos de estudo por dia na semana atual"
-            className="grid grid-cols-7 gap-1.5 sm:gap-3"
-          >
-            {weeklyDays.map((day) => {
-              const isToday = day.date === today;
-              const heightPercent =
-                maxDailyMinutes > 0 && day.totalMinutes > 0
-                  ? Math.max(12, Math.round((day.totalMinutes / maxDailyMinutes) * 100))
-                  : 0;
-
-              return (
-                <div
-                  key={day.date}
-                  role="listitem"
-                  aria-label={`${day.weekdayShortLabel} (${formatLocalDatePtBR(day.date)}): ${day.totalMinutes} minutos`}
-                  className="flex min-w-0 flex-col items-center gap-2"
-                >
-                  <span className="font-mono text-[10px] tabular-nums text-[var(--text-muted)] sm:text-[11px]">
-                    {day.totalMinutes > 0 ? `${day.totalMinutes}m` : "—"}
-                  </span>
-
-                  <div className="flex h-24 w-full items-end justify-center border-b border-[var(--border-subtle)] pb-1">
-                    <div className="flex h-full w-full max-w-[26px] items-end justify-center rounded-t-[4px] bg-[var(--bg-surface-subtle)]/70">
-                      <div
-                        className={cn(
-                          "study-chart-bar w-full rounded-t-md transition-[height] duration-150",
-                          heightPercent > 0
-                            ? isToday
-                              ? "bg-[var(--chart-bar)]"
-                              : "bg-[var(--chart-bar)]/75"
-                            : "h-[3px] rounded-full bg-[var(--border-strong)]/60",
-                        )}
-                        data-filled={heightPercent > 0}
-                        style={
-                          heightPercent > 0 ? { height: `${heightPercent}%` } : undefined
-                        }
-                      />
-                    </div>
-                  </div>
-
-                  <span
-                    className={cn(
-                      "text-[11px] font-medium",
-                      isToday
-                        ? "text-[var(--accent-text)]"
-                        : "text-[var(--text-muted)]",
-                    )}
-                  >
-                    {day.weekdayShortLabel}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </ChartSurface>
-
+        <aside className="desk-context"><h2>Semestre em números</h2>
+          <MetricStrip items={metricItems} ariaLabel="Indicadores principais" />
+        </aside>
         <section
           aria-label="Panorama das disciplinas ativas"
           className="study-depth-panel overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:col-span-12"
@@ -399,7 +300,7 @@ export function DashboardView() {
                             style={{ backgroundColor: item.subject.color }}
                             aria-hidden="true"
                           />
-                          <span className="truncate text-sm font-medium text-[var(--text-primary)]">
+                          <span className="break-words text-sm font-medium text-[var(--text-primary)]">
                             {item.subject.name}
                           </span>
                         </div>

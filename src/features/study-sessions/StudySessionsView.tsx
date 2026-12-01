@@ -1,5 +1,7 @@
 "use client";
 
+import { announce } from "@/components/layout/action-events";
+
 import { BookOpen, CalendarDays, Check, Clock, History, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { StudyActivityMap } from "./StudyActivityMap";
@@ -50,16 +52,20 @@ interface StudySessionFormErrors {
   notes?: string;
 }
 
-export function StudySessionsView() {
+export function StudySessionsView({ onQuickClose }: { onQuickClose?: () => void } = {}) {
   const { state, dispatch } = useStudyCore();
   const [saved, setSaved] = useState<{ id: string; minutes: number; editing: boolean } | null>(null);
   const [subjectFilter, setSubjectFilter] = useState<string>("all");
 
-  const [modalOpen, setModalOpen] = useState(false);
+  const [modalOpen, setOpen] = useState(Boolean(onQuickClose));
+  function setModalOpen(open: boolean) {
+    setOpen(open);
+    if (!open) onQuickClose?.();
+  }
   const [editingItem, setEditingItem] = useState<StudySession | null>(null);
 
-  const [subjectId, setSubjectId] = useState("");
-  const [date, setDate] = useState("");
+  const [subjectId, setSubjectId] = useState(() => onQuickClose ? getActiveSubjects(state.envelope.subjects)[0]?.id ?? "" : "");
+  const [date, setDate] = useState(() => onQuickClose ? getTodayLocalDate() : "");
   const [durationText, setDurationText] = useState("60");
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<StudySessionFormErrors>({});
@@ -176,6 +182,7 @@ export function StudySessionsView() {
         input: parsed.data,
       });
     }
+    announce(editingItem ? "Sessão de estudo atualizada." : "Sessão de estudo cadastrada.");
     setModalOpen(false);
   };
 
@@ -223,6 +230,95 @@ export function StudySessionsView() {
   const confirmed = saved && !state.lastActionError && state.envelope.studySessions.some(
     (session) => session.id === saved.id && session.durationMinutes === saved.minutes,
   );
+
+  const form = (
+      <ModalDialog
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        title={editingItem ? "Editar sessão de estudo" : "Nova sessão de estudo"}
+        description="Informe a disciplina, data e duração inteira positiva em minutos."
+      >
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <FormField
+            id="study-subject"
+            label="Disciplina"
+            required
+            error={errors.subjectId}
+          >
+            <Select
+              id="study-subject"
+              value={subjectId}
+              onValueChange={(value) => setSubjectId(value)}
+              hasError={Boolean(errors.subjectId)}
+              aria-describedby={errors.subjectId ? "study-subject-error" : undefined}
+            >
+              {selectableSubjectsForForm.map((subject) => (
+                <SelectOption key={subject.id} value={subject.id}>
+                  {formatSubjectOptionLabel(subject)}
+                </SelectOption>
+              ))}
+            </Select>
+          </FormField>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField id="study-date" label="Data" required error={errors.date}>
+              <DatePicker
+                id="study-date"
+                value={date}
+                onValueChange={setDate}
+                hasError={Boolean(errors.date)}
+                aria-describedby={errors.date ? "study-date-error" : undefined}
+                required
+              />
+            </FormField>
+
+            <FormField
+              id="study-duration"
+              label="Duração (minutos)"
+              required
+              hint="Inteiro entre 1 e 1440"
+              error={errors.durationMinutes}
+            >
+              <Input
+                id="study-duration"
+                type="number"
+                min={1}
+                max={1440}
+                step={1}
+                value={durationText}
+                onChange={(event) => setDurationText(event.target.value)}
+                hasError={Boolean(errors.durationMinutes)}
+                aria-describedby={
+                  errors.durationMinutes ? "study-duration-error" : "study-duration-hint"
+                }
+                required
+              />
+            </FormField>
+          </div>
+
+          <FormField id="study-notes" label="Anotações" error={errors.notes}>
+            <Textarea
+              id="study-notes"
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              placeholder="Conteúdo revisado ou exercícios resolvidos (opcional)"
+              hasError={Boolean(errors.notes)}
+              aria-describedby={errors.notes ? "study-notes-error" : undefined}
+            />
+          </FormField>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="outline" onClick={() => setModalOpen(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit">
+              {editingItem ? "Salvar alterações" : "Registrar sessão"}
+            </Button>
+          </div>
+        </form>
+      </ModalDialog>
+  );
+  if (onQuickClose) return form;
 
   return (
     <div className="space-y-6">
@@ -520,91 +616,7 @@ export function StudySessionsView() {
         )}
       </section>
 
-      <ModalDialog
-        open={modalOpen}
-        onOpenChange={setModalOpen}
-        title={editingItem ? "Editar sessão de estudo" : "Nova sessão de estudo"}
-        description="Informe a disciplina, data e duração inteira positiva em minutos."
-      >
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <FormField
-            id="study-subject"
-            label="Disciplina"
-            required
-            error={errors.subjectId}
-          >
-            <Select
-              id="study-subject"
-              value={subjectId}
-              onValueChange={(value) => setSubjectId(value)}
-              hasError={Boolean(errors.subjectId)}
-              aria-describedby={errors.subjectId ? "study-subject-error" : undefined}
-            >
-              {selectableSubjectsForForm.map((subject) => (
-                <SelectOption key={subject.id} value={subject.id}>
-                  {formatSubjectOptionLabel(subject)}
-                </SelectOption>
-              ))}
-            </Select>
-          </FormField>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField id="study-date" label="Data" required error={errors.date}>
-              <DatePicker
-                id="study-date"
-                value={date}
-                onValueChange={setDate}
-                hasError={Boolean(errors.date)}
-                aria-describedby={errors.date ? "study-date-error" : undefined}
-                required
-              />
-            </FormField>
-
-            <FormField
-              id="study-duration"
-              label="Duração (minutos)"
-              required
-              hint="Inteiro entre 1 e 1440"
-              error={errors.durationMinutes}
-            >
-              <Input
-                id="study-duration"
-                type="number"
-                min={1}
-                max={1440}
-                step={1}
-                value={durationText}
-                onChange={(event) => setDurationText(event.target.value)}
-                hasError={Boolean(errors.durationMinutes)}
-                aria-describedby={
-                  errors.durationMinutes ? "study-duration-error" : "study-duration-hint"
-                }
-                required
-              />
-            </FormField>
-          </div>
-
-          <FormField id="study-notes" label="Anotações" error={errors.notes}>
-            <Textarea
-              id="study-notes"
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
-              placeholder="Conteúdo revisado ou exercícios resolvidos (opcional)"
-              hasError={Boolean(errors.notes)}
-              aria-describedby={errors.notes ? "study-notes-error" : undefined}
-            />
-          </FormField>
-
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => setModalOpen(false)}>
-              Cancelar
-            </Button>
-            <Button type="submit">
-              {editingItem ? "Salvar alterações" : "Registrar sessão"}
-            </Button>
-          </div>
-        </form>
-      </ModalDialog>
+      {form}
 
       <ConfirmDialog
         open={deleteTarget !== null}

@@ -1,9 +1,11 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowDown, ArrowUp, CornerDownLeft, Search, X } from "lucide-react";
+import { Check, Plus, Clock, ArrowDown, ArrowUp, CornerDownLeft, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import type { StudyCoreEnvelope } from "@/types";
+import { announce, requestCreate } from "./action-events";
 import { NAV_ITEMS } from "./navigation";
 
 const normalize = (value: string) =>
@@ -16,7 +18,7 @@ const aliases: Readonly<Record<string, string>> = {
   "/desempenho": "progresso resultados", "/configuracoes": "preferências tema backup",
 };
 
-export function CommandPalette({ disabled }: { disabled: boolean }) {
+export function CommandPalette({ disabled, envelope, writable, onComplete }: { disabled: boolean; envelope?: StudyCoreEnvelope; writable?: boolean; onComplete?: (id: string) => void }) {
   const router = useRouter();
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -25,7 +27,16 @@ export function CommandPalette({ disabled }: { disabled: boolean }) {
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const words = normalize(query).trim().split(/\s+/);
-  const results = NAV_ITEMS.filter((item) => {
+  const canCreate = writable && envelope?.subjects.some(subject => subject.status === "active");
+  const actions = canCreate ? [
+    { href: "assignment", label: "Nova atividade", description: "Adicionar uma entrega", icon: Plus },
+    { href: "study", label: "Registrar estudo", description: "Anotar uma sessão", icon: Clock },
+  ] : [];
+  const assignments = writable && query.trim() ? (envelope?.assignments ?? []).filter(item => item.status === "pending").map(item => ({
+    href: `complete/${item.id}`, label: `Concluir: ${item.title}`,
+    description: envelope?.subjects.find(subject => subject.id === item.subjectId)?.name ?? "", icon: Check,
+  })) : [];
+  const results = [...actions, ...NAV_ITEMS, ...assignments].filter((item) => {
     const haystack = normalize(`${item.label} ${item.description} ${aliases[item.href] ?? ""}`);
     return words.every((word) => haystack.includes(word));
   });
@@ -56,14 +67,22 @@ export function CommandPalette({ disabled }: { disabled: boolean }) {
 
   function choose(href: string) {
     setOpen(false);
-    router.push(href);
+    if (href === "study" || href === "assignment") requestCreate(href, returnFocus.current);
+    else if (href.startsWith("complete/")) {
+      const id = href.slice("complete/".length);
+      const item = envelope?.assignments.find(entry => entry.id === id);
+      if (item && onComplete) {
+        onComplete(id);
+        announce(`Atividade concluída: ${item.title}.`);
+      }
+    } else router.push(href);
   }
 
   return (
     <Dialog.Root open={open} onOpenChange={changeOpen}>
       <div className="relative flex">
       <Dialog.Trigger asChild>
-        <button type="button" disabled={disabled} aria-label="Buscar páginas" aria-keyshortcuts="Meta+K Control+K"
+        <button type="button" disabled={disabled} aria-label="Buscar páginas e ações" aria-keyshortcuts="Meta+K Control+K"
           className="study-press inline-flex h-10 w-10 items-center justify-center gap-2 rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] xl:w-auto xl:border xl:border-[var(--border-subtle)] xl:pr-[4.32rem] xl:pl-2.5">
           <Search className="size-4" aria-hidden="true" />
           <span className="hidden text-xs xl:inline">Buscar</span>
@@ -84,11 +103,11 @@ export function CommandPalette({ disabled }: { disabled: boolean }) {
           className="study-modal-motion fixed inset-x-3 top-[max(1rem,9vh)] z-50 mx-auto flex max-h-[80dvh] max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] shadow-[var(--shadow-modal)]"
         >
           <Dialog.Title className="sr-only">Busca rápida</Dialog.Title>
-          <Dialog.Description className="sr-only">Encontre uma página do StudyCore. Use as setas e pressione Enter para abrir.</Dialog.Description>
+          <Dialog.Description className="sr-only">Encontre páginas, ações ou atividades pelo título. Use as setas e pressione Enter para abrir.</Dialog.Description>
           <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] px-3">
             <Search className="size-5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
-            <input ref={input} role="combobox" aria-label="Pesquisar páginas" aria-expanded="true" aria-controls={listId}
-              aria-autocomplete="list" aria-activedescendant={selectedId} value={query} placeholder="Buscar uma página…"
+            <input ref={input} role="combobox" aria-label="Pesquisar páginas e ações" aria-expanded="true" aria-controls={listId}
+              aria-autocomplete="list" aria-activedescendant={selectedId} value={query} placeholder="Buscar página, ação ou atividade…"
               className="min-w-0 flex-1 rounded px-1 py-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)]"
               onChange={(event) => { setQuery(event.target.value); setIndex(0); }}
               onKeyDown={(event) => {
@@ -108,7 +127,7 @@ export function CommandPalette({ disabled }: { disabled: boolean }) {
               <X className="size-4" aria-hidden="true" />
             </Dialog.Close>
           </div>
-          <ul id={listId} role="listbox" aria-label="Páginas encontradas" className="min-h-0 overflow-y-auto p-2">
+          <ul id={listId} role="listbox" aria-label="Resultados da busca" className="min-h-0 overflow-y-auto p-2">
             {results.map(({ href, icon: Icon, label, description }, position) => (
               <li key={href} id={`${listId}-${position}`} role="option" aria-selected={position === index}
                 onClick={() => choose(href)} onPointerMove={() => setIndex(position)}
@@ -119,7 +138,7 @@ export function CommandPalette({ disabled }: { disabled: boolean }) {
               </li>
             ))}
           </ul>
-          {results.length === 0 && <p role="status" className="px-4 pb-4 text-sm text-[var(--text-secondary)]">Nenhuma página encontrada. Tente “notas” ou “agenda”.</p>}
+          {results.length === 0 && <p role="status" className="px-4 pb-4 text-sm text-[var(--text-secondary)]">Nenhum resultado encontrado. Tente “notas” ou “agenda”.</p>}
           <div aria-hidden="true" className="flex items-center gap-2 border-t border-[var(--border-subtle)] p-3 text-xs text-[var(--text-muted)]">
             <ArrowUp className="size-3" /><ArrowDown className="size-3" /> navegar <CornerDownLeft className="ml-2 size-3" /> abrir
           </div>

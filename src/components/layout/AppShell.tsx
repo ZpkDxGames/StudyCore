@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { ActionHost } from "./QuickCreate";
 import { Header } from "./Header";
 import { MobileNavDrawer } from "./MobileNavDrawer";
 import { Sidebar } from "./Sidebar";
@@ -15,6 +16,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="study-workspace flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <SkipLink />
       <ThemeEffect />
+      <ActionHost />
       <Sidebar />
       <MobileNavDrawer open={mobileNavOpen} onOpenChange={setMobileNavOpen} />
 

@@ -145,11 +145,11 @@ describe("Milestone 2 branding, shell segmented theme switcher, and flagship das
     });
 
     expect(container.textContent).toContain("Próximas entregas");
-    expect(container.textContent).toContain("Ritmo de estudo na semana");
+    expect(container.textContent).toContain("Semestre em números");
     expect(container.textContent).toContain("Panorama das disciplinas ativas");
   });
 
-  it("renders unified MetricStrip, 7-day study breakdown, and interactive completion on populated Dashboard", async () => {
+  it("renders unified MetricStrip, next actionable deadline, and interactive completion on populated Dashboard", async () => {
     const today = getTodayLocalDate();
     saveEnvelopeToStorage(createDemoEnvelope(today));
 
@@ -169,10 +169,9 @@ describe("Milestone 2 branding, shell segmented theme switcher, and flagship das
     expect(metricStrip?.textContent).toContain("Atividades pendentes");
     expect(metricStrip?.textContent).toContain("Estudo na semana");
 
-    const weeklyBars = container.querySelectorAll(
-      '[aria-label="Minutos de estudo por dia na semana atual"] [role="listitem"]',
-    );
-    expect(weeklyBars).toHaveLength(7);
+    const nextDue = container.querySelector('[aria-label="Próximo prazo futuro"]');
+    expect(nextDue?.querySelector("time")?.dateTime).toBeTruthy();
+    expect(nextDue?.querySelector("button")?.getAttribute("aria-label")).toMatch(/^Concluir atividade /);
 
     const completeButtonsBefore = container.querySelectorAll(
       'button[aria-label^="Concluir atividade "]',
