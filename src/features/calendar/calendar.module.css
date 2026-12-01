@@ -1,0 +1,9 @@
+@media (prefers-reduced-motion: no-preference) {
+  .forward { animation: enter-forward 160ms ease-out; }
+  .backward { animation: enter-backward 160ms ease-out; }
+}
+@keyframes enter-forward { from { transform: translateX(8px); } }
+@keyframes enter-backward { from { transform: translateX(-8px); } }
+@media (forced-colors: active) {
+  .grid [role="gridcell"][aria-selected="true"] > button { border: 2px solid Highlight; }
+}
