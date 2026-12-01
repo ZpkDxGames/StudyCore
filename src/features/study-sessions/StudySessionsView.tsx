@@ -52,7 +52,7 @@ interface StudySessionFormErrors {
   notes?: string;
 }
 
-export function StudySessionsView({ onQuickClose }: { onQuickClose?: () => void } = {}) {
+export function StudySessionsView({ onQuickClose, quickOrigin }: { onQuickClose?: () => void; quickOrigin?: HTMLElement | null } = {}) {
   const { state, dispatch } = useStudyCore();
   const [saved, setSaved] = useState<{ id: string; minutes: number; editing: boolean } | null>(null);
   const [subjectFilter, setSubjectFilter] = useState<string>("all");
@@ -233,6 +233,7 @@ export function StudySessionsView({ onQuickClose }: { onQuickClose?: () => void 
 
   const form = (
       <ModalDialog
+        restoreFocusTo={quickOrigin}
         open={modalOpen}
         onOpenChange={setModalOpen}
         title={editingItem ? "Editar sessão de estudo" : "Nova sessão de estudo"}

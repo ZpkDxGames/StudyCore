@@ -20,6 +20,7 @@ const aliases: Readonly<Record<string, string>> = {
 
 export function CommandPalette({ disabled, envelope, writable, onComplete }: { disabled: boolean; envelope?: StudyCoreEnvelope; writable?: boolean; onComplete?: (id: string) => void }) {
   const router = useRouter();
+  const destination = useRef<string | null>(null);
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -45,6 +46,7 @@ export function CommandPalette({ disabled, envelope, writable, onComplete }: { d
 
   function changeOpen(next: boolean) {
     if (next) {
+      destination.current = null;
       returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       setQuery("");
       setIndex(0);
@@ -67,7 +69,7 @@ export function CommandPalette({ disabled, envelope, writable, onComplete }: { d
 
   function choose(href: string) {
     setOpen(false);
-    if (href === "study" || href === "assignment") requestCreate(href, returnFocus.current);
+    if (href === "study" || href === "assignment") destination.current = href;
     else if (href.startsWith("complete/")) {
       const id = href.slice("complete/".length);
       const item = envelope?.assignments.find(entry => entry.id === id);
@@ -75,7 +77,10 @@ export function CommandPalette({ disabled, envelope, writable, onComplete }: { d
         onComplete(id);
         announce(`Atividade concluída: ${item.title}.`);
       }
-    } else router.push(href);
+    } else {
+      destination.current = href;
+      router.push(href);
+    }
   }
 
   return (
@@ -95,6 +100,16 @@ export function CommandPalette({ disabled, envelope, writable, onComplete }: { d
         <Dialog.Content
           onOpenAutoFocus={(event) => { event.preventDefault(); input.current?.focus(); }}
           onCloseAutoFocus={(event) => {
+            if (destination.current) {
+              event.preventDefault();
+              const target = destination.current;
+              destination.current = null;
+              if (target === "study" || target === "assignment") {
+                const origin = returnFocus.current === document.body ? document.querySelector<HTMLElement>('[aria-keyshortcuts="Meta+K Control+K"]') : returnFocus.current;
+                requestCreate(target, origin);
+              } else document.getElementById("main-content")?.focus();
+              return;
+            }
             if (returnFocus.current?.isConnected) {
               event.preventDefault();
               returnFocus.current.focus();

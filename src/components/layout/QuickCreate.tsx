@@ -23,8 +23,8 @@ export function QuickCreate({ kind }: { kind: CreateKind }) {
 export function ActionHost() {
   const pathname = usePathname();
   const previous = useRef(pathname);
-  const origin = useRef<HTMLElement | null>(null);
-  const [kind, setKind] = useState<CreateKind | null>(null);
+
+  const [request, setRequest] = useState<{ kind: CreateKind; origin: HTMLElement | null } | null>(null);
   const [notice, setNotice] = useState({ text: "", sequence: 0 });
   useEffect(() => {
     if (previous.current !== pathname) document.getElementById("main-content")?.focus();
@@ -33,8 +33,7 @@ export function ActionHost() {
   useEffect(() => {
     function create(event: Event) {
       const detail = (event as CustomEvent<{ kind: CreateKind; origin: HTMLElement | null }>).detail;
-      origin.current = detail.origin;
-      setKind(detail.kind);
+      setRequest(detail);
     }
     function report(event: Event) {
       const text = (event as CustomEvent<string>).detail;
@@ -48,12 +47,11 @@ export function ActionHost() {
     };
   }, []);
   function close() {
-    setKind(null);
-    requestAnimationFrame(() => (origin.current?.isConnected ? origin.current : document.getElementById("main-content"))?.focus());
+    setRequest(null);
   }
   return <>
     <div role="status" aria-atomic="true" className="desk-notice"><span key={notice.sequence}>{notice.text}</span></div>
-    {kind === "assignment" && <Assignments onQuickClose={close}/>}
-    {kind === "study" && <StudySessions onQuickClose={close}/>}
+    {request?.kind === "assignment" && <Assignments quickOrigin={request.origin} onQuickClose={close}/>}
+    {request?.kind === "study" && <StudySessions quickOrigin={request.origin} onQuickClose={close}/>}
   </>;
 }

@@ -63,7 +63,7 @@ const PRIORITY_VARIANTS: Record<AssignmentPriority, "default" | "warning" | "dan
   high: "danger",
 };
 
-export function AssignmentsView({ onQuickClose }: { onQuickClose?: () => void } = {}) {
+export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: () => void; quickOrigin?: HTMLElement | null } = {}) {
   const { state, dispatch } = useStudyCore();
   const [subjectFilter, setSubjectFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -197,6 +197,7 @@ export function AssignmentsView({ onQuickClose }: { onQuickClose?: () => void } 
 
   const form = (
       <ModalDialog
+        restoreFocusTo={quickOrigin}
         open={modalOpen}
         onOpenChange={setModalOpen}
         title={editingItem ? "Editar atividade" : "Nova atividade"}

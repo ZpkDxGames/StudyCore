@@ -86,7 +86,7 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
         <div className="min-w-0 border-l-2 pl-2.5" style={{ borderColor: subject?.color ?? "var(--border-strong)" }}>
           <p className="break-words text-sm font-medium text-[var(--text-primary)]">{item.title}</p>
           <p className="break-words text-xs text-[var(--text-muted)]">
-            {subject?.name ?? "Disciplina"}{(isOverdue || item.dueDate !== selectedDate) && ` · ${formatLocalDatePtBR(item.dueDate)}`}
+            {subject?.name ?? "Disciplina"}{isOverdue && ` · ${formatLocalDatePtBR(item.dueDate)}`}
           </p>
         </div>
         <Button
@@ -114,9 +114,7 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
     <section aria-labelledby="semester-agenda-title" className="study-depth-panel overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
       <div className="study-ruling study-panel-header flex flex-wrap items-end justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-4 sm:px-5">
         <div className="min-w-0 space-y-0.5">
-          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.17em] text-[var(--accent-text)]">Fila de trabalho</p>
           <h2 id="semester-agenda-title" className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">Próximas entregas</h2>
-          <p className="text-xs leading-relaxed text-[var(--text-muted)]">Prazos e avaliações dos próximos sete dias.</p>
         </div>
         <Link href="/atividades" className="rounded text-xs font-medium text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
           Ver todas as atividades

@@ -34,3 +34,12 @@ html {scroll-padding-top:5rem}
 .desk-intro-title {font:normal var(--desk-display)/1.1 var(--desk-title)}
 .study-control:has(input[placeholder="DD/MM/AAAA"]) {min-width:0}
 form .grid:has(input[placeholder="DD/MM/AAAA"]) {grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+.study-primary {background:var(--accent-primary)}
+.study-primary:hover {background:var(--accent-hover)}
+.desk-context .study-metric {border:0;border-top:1px solid var(--border-strong)}
+@media(max-width:24rem){
+  .desk-mast button {padding-inline:.55rem}
+  .desk-mast button svg {display:none}
+  .desk-columns .study-panel-header {gap:.25rem;padding-block:.375rem}
+  .study-topbar .lg\:hidden:has(svg[viewBox="0 0 24 24"]):not(button) {display:none}
+}
