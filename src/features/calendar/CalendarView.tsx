@@ -31,21 +31,40 @@ import { cn } from "@/lib/utils";
 import { useStudyCore } from "@/state";
 import type { LocalDateString } from "@/types";
 
+import { announce } from "@/components/layout/action-events";
+import { DayAssignmentForm } from "./DayAssignmentForm";
 import styles from "./calendar.module.css";
 
 export function CalendarView({ initialDate }: { initialDate?: LocalDateString } = {}) {
   const { state } = useStudyCore();
   const today = getTodayLocalDate();
   const [selectedDate, setSelectedDate] = useState(initialDate ?? today);
-  const cursor = parseLocalDateParts(selectedDate);
+  const [cursor, setCursor] = useState(() => parseLocalDateParts(initialDate ?? today));
+  const [planning, setPlanning] = useState(false);
+  const [createdId, setCreatedId] = useState<string | null>(null);
+  const reported = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (!createdId || reported.current === createdId) return;
+    const assignment = state.envelope.assignments.find(item => item.id === createdId);
+    const destination = document.getElementById(`planned-${createdId}`);
+    if (assignment && destination) {
+      destination.focus();
+      announce(`Atividade cadastrada: ${assignment.title}, prazo ${formatLocalDatePtBR(assignment.dueDate)}.`);
+      reported.current = createdId;
+    }
+  }, [createdId, state.envelope.assignments]);
+
   const grid = useRef<HTMLDivElement>(null);
   const moveFocus = useRef(false);
   const [direction, setDirection] = useState<string | undefined>();
 
-  function selectDay(date: LocalDateString, focus = false) {
-    if (date.slice(0, 7) !== selectedDate.slice(0, 7)) {
+  function selectDay(date: LocalDateString, focus = false, followMonth = true) {
+    const target = parseLocalDateParts(date);
+    if (followMonth && (target.month !== cursor.month || target.year !== cursor.year)) {
+      setCursor(target);
       setDirection(date > selectedDate ? styles.forward : styles.backward);
     }
+    setPlanning(false);
     moveFocus.current = focus;
     setSelectedDate(date);
   }
@@ -59,7 +78,7 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
 
   function changeMonth(delta: number, focus = false) {
     const next = shiftYearMonth(cursor.year, cursor.month, delta);
-    selectDay(formatLocalDateParts({ ...next, day: Math.min(cursor.day, getDaysInMonth(next.year, next.month)) }), focus);
+    selectDay(formatLocalDateParts({ ...next, day: Math.min(parseLocalDateParts(selectedDate).day, getDaysInMonth(next.year, next.month)) }), focus);
   }
 
   function moveDay(event: KeyboardEvent<HTMLButtonElement>) {
@@ -143,7 +162,7 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
               ))}
             </div>
 
-            <div role="rowgroup" key={selectedDate.slice(0, 7)} className={direction}>
+            <div role="rowgroup" key={`${cursor.year}-${cursor.month}`} className={direction}>
               {Array.from({ length: cells.length / 7 }, (_, week) => (
                 <div role="row" key={week} className="mt-1 grid grid-cols-7 gap-1">
               {cells.slice(week * 7, week * 7 + 7).map((cell) => {
@@ -159,8 +178,7 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                 ];
                 const hiddenCount = totalEvents - previews.length;
                 const dayLabel = [
-                  [cell.dayOfMonth, ...previews.map(item => item.title), hiddenCount > 0 ? `+${hiddenCount} mais` : ""].filter(Boolean).join(" "),
-                  totalEvents ? `${cell.dayOfMonth} ${totalEvents}` : null,
+                  [cell.dayOfMonth, totalEvents || "", ...previews.map(item => item.title), hiddenCount > 0 ? `+${hiddenCount} mais` : ""].filter(Boolean).join(" "),
                   formatLocalDatePtBR(cell.date),
                   totalEvents === 1 ? "1 compromisso" : `${totalEvents} compromissos`,
                   hasOverdue ? "com entrega atrasada" : null,
@@ -172,7 +190,7 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                     tabIndex={isSelected ? 0 : -1}
                     onKeyDown={moveDay}
                     type="button"
-                    onClick={() => selectDay(cell.date, true)}
+                    onClick={() => selectDay(cell.date, true, false)}
                     aria-pressed={isSelected}
                     aria-current={cell.isToday ? "date" : undefined}
                     aria-label={dayLabel}
@@ -193,7 +211,7 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                             "bg-[var(--accent-primary)] font-semibold text-white",
                         )}
                       >
-                        {cell.dayOfMonth}
+                        {cell.dayOfMonth}{" "}
                       </span>
                       {hasOverdue ? (
                         <span
@@ -204,10 +222,10 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                       ) : null}
                     </div>
 
-                    {totalEvents > 0 ? (
-                      <div aria-hidden="true" className="w-full min-w-0">
-                        <span className="mx-auto block w-fit rounded bg-[var(--bg-surface-subtle)] px-1 font-mono text-xs font-medium tabular-nums text-[var(--text-secondary)] lg:hidden">
-                          {totalEvents}
+                    <div className="w-full min-w-0">
+                      {totalEvents > 0 && <>
+                        <span className="mx-auto block w-fit rounded bg-[var(--bg-surface-subtle)] px-1 font-mono text-xs font-medium tabular-nums text-[var(--text-secondary)]">
+                          {totalEvents}{" "}
                         </span>
                         <div className="hidden space-y-0.5 lg:block">
                           {previews.map((item) => (
@@ -221,7 +239,7 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                               )}
                             >
                               <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: item.subjectColor }} />
-                              {item.title}
+                              {item.title}{" "}
                             </div>
                           ))}
                           {hiddenCount > 0 ? (
@@ -230,8 +248,8 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                             </span>
                           ) : null}
                         </div>
-                      </div>
-                    ) : null}
+                      </>}
+                    </div>
                   </button>
                   </div>
                 );
@@ -256,6 +274,16 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
             action={<CalendarDays className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />}
           />
           <CardContent className="space-y-4 pt-4">
+            <Button id="plan-trigger" aria-expanded={planning} disabled={state.status === "corrupted" || !state.envelope.subjects.some(subject => subject.status === "active")}
+              onClick={() => setPlanning(open => !open)}>Planejar atividade</Button>
+            {!state.envelope.subjects.some(subject => subject.status === "active") && <p className="text-sm">Para planejar uma atividade, <Link className="underline" href="/disciplinas">adicione uma disciplina ativa</Link>.</p>}
+            {planning && <DayAssignmentForm date={selectedDate} onCancel={() => {
+              setPlanning(false);
+              document.getElementById("plan-trigger")?.focus();
+            }} onCreate={(id, deadline) => {
+              selectDay(deadline);
+              setCreatedId(id);
+            }}/>}
             {loggedMinutes > 0 ? (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3 py-2.5">
                 <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
@@ -282,6 +310,8 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                       {selectedCell.assignments.map((item) => (
                         <li
                           key={item.id}
+                          id={`planned-${item.id}`}
+                          tabIndex={-1}
                           className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-3 text-sm"
                         >
                           <div className="flex flex-wrap items-center gap-1.5">

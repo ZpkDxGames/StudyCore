@@ -1,0 +1,60 @@
+{
+  "violations": [],
+  "incomplete": [
+    {
+      "id": "aria-hidden-focus",
+      "nodes": [
+        [
+          "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+        ],
+        [
+          ".sr-only"
+        ],
+        [
+          "header"
+        ],
+        [
+          ".space-y-6 > .sm\\:items-end.sm\\:flex-row.sm\\:justify-between"
+        ],
+        [
+          "div[data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(3)"
+        ],
+        [
+          ".sm\\:max-w-xs"
+        ],
+        [
+          "section[aria-label=\"Hist\u00f3rico de sess\u00f5es de estudo\"] > .study-depth-panel.overflow-hidden.shadow-\\[var\\(--shadow-xs\\)\\]"
+        ],
+        [
+          "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(11)"
+        ]
+      ]
+    },
+    {
+      "id": "color-contrast",
+      "nodes": [
+        [
+          "#radix-_r_9_"
+        ],
+        [
+          "#radix-_r_a_"
+        ],
+        [
+          "label[for=\"study-subject\"]"
+        ],
+        [
+          "label[for=\"study-date\"]"
+        ],
+        [
+          "label[for=\"study-duration\"]"
+        ],
+        [
+          "#study-duration-hint"
+        ],
+        [
+          "label[for=\"study-notes\"]"
+        ]
+      ]
+    }
+  ]
+}
