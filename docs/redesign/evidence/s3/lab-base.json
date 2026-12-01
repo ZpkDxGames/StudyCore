@@ -1,0 +1,158 @@
+{
+ "/": [
+  {
+   "lcp": 1264,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 1096,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 924,
+   "cls": 0,
+   "events": []
+  }
+ ],
+ "/disciplinas": [
+  {
+   "lcp": 1008,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 780,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 740,
+   "cls": 0,
+   "events": []
+  }
+ ],
+ "/atividades": [
+  {
+   "lcp": 900,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 804,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 812,
+   "cls": 0,
+   "events": []
+  }
+ ],
+ "/avaliacoes": [
+  {
+   "lcp": 820,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 860,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 836,
+   "cls": 0,
+   "events": []
+  }
+ ],
+ "/calendario": [
+  {
+   "lcp": 776,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 736,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 752,
+   "cls": 0,
+   "events": []
+  }
+ ],
+ "/estudos": [
+  {
+   "lcp": 928,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 944,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 1140,
+   "cls": 0,
+   "events": []
+  }
+ ],
+ "/desempenho": [
+  {
+   "lcp": 2036,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 1372,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 1132,
+   "cls": 0,
+   "events": []
+  }
+ ],
+ "/configuracoes": [
+  {
+   "lcp": 736,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 732,
+   "cls": 0,
+   "events": []
+  },
+  {
+   "lcp": 736,
+   "cls": 0,
+   "events": []
+  }
+ ],
+ "gestures": {
+  "open": [
+   304,
+   304,
+   304
+  ],
+  "escape": [
+   144,
+   120
+  ],
+  "complete": [
+   88,
+   88,
+   88
+  ]
+ },
+ "gzip": {
+  "js": 549569,
+  "css": 12709
+ }
+}
