@@ -16,6 +16,7 @@ describe("academic workspace UI", () => {
 
   beforeEach(() => {
     (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
+    history.replaceState(null, "", "/");
     localStorage.clear();
     container = document.createElement("div");
     document.body.append(container);
@@ -50,6 +51,28 @@ describe("academic workspace UI", () => {
     expect(archivedTab.getAttribute("aria-pressed")).toBe("true");
     expect(container.textContent).toContain("Algoritmos I (Arquivada)");
     expect(container.textContent).not.toContain("Cálculo II (Demonstração)");
+  });
+
+  it("links a subject's graded and ungraded assessments to their original calendar records", async () => {
+    const envelope = createDemoEnvelope("2026-12-03");
+    const subject = envelope.subjects[0]!;
+    const exams = envelope.assessments.filter(item => item.subjectId === subject.id);
+    saveEnvelopeToStorage(envelope);
+    history.replaceState(null, "", "/disciplinas?" + new URLSearchParams({
+      disciplina: subject.id, aba: "notas",
+    }));
+    await render(<SubjectsView />);
+    expect(container.querySelector("#subject-heading")?.textContent).toBe(subject.name);
+    expect(container.querySelector("#aba-notas")?.getAttribute("aria-pressed")).toBe("true");
+    for (const exam of exams) {
+      const row = document.getElementById("registro-" + exam.id);
+      expect(row?.textContent).toContain(exam.title);
+      expect(row?.textContent).toContain(exam.grade === null ? "Sem nota" : "Nota 7,50");
+      expect(row?.querySelector("a")?.getAttribute("href")).toBe(
+        "/calendario?" + new URLSearchParams({ dia: exam.date, registro: exam.id }),
+      );
+    }
+    expect(container.querySelectorAll('li[id^="registro-"]')).toHaveLength(exams.length);
   });
 
   it("filters overdue assignments and refreshes the result count when one is completed", async () => {

@@ -1,5 +1,8 @@
 "use client";
 
+import type { ContextFormProps } from "@/features/workspaces/navigation";
+
+import { announce } from "@/components/layout/action-events";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
@@ -44,19 +47,23 @@ interface AssessmentFormErrors {
   weight?: string;
 }
 
-export function AssessmentsView() {
+export function AssessmentsView({ onQuickClose, quickOrigin, initialSubjectId, initialDate, onSaved, initialRecord }: ContextFormProps & { initialRecord?: Assessment } = {}) {
   const { state, dispatch } = useStudyCore();
   const [subjectFilter, setSubjectFilter] = useState<string>("all");
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>("all");
 
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<Assessment | null>(null);
+  const [modalOpen, setOpen] = useState(Boolean(onQuickClose));
+  function setModalOpen(open: boolean) {
+    setOpen(open);
+    if (!open) onQuickClose?.();
+  }
+  const [editingItem, setEditingItem] = useState<Assessment | null>(initialRecord ?? null);
 
-  const [subjectId, setSubjectId] = useState("");
-  const [title, setTitle] = useState("");
-  const [date, setDate] = useState("");
-  const [gradeText, setGradeText] = useState("");
-  const [weightText, setWeightText] = useState("1");
+  const [subjectId, setSubjectId] = useState(() => onQuickClose ? initialRecord?.subjectId ?? initialSubjectId ?? getActiveSubjects(state.envelope.subjects)[0]?.id ?? "" : "");
+  const [title, setTitle] = useState(initialRecord?.title ?? "");
+  const [date, setDate] = useState(() => onQuickClose ? initialRecord?.date ?? initialDate ?? getTodayLocalDate() : "");
+  const [gradeText, setGradeText] = useState(initialRecord?.grade == null ? "" : formatGradePtBR(initialRecord.grade));
+  const [weightText, setWeightText] = useState(String(initialRecord?.weight ?? 1).replace(".", ","));
   const [errors, setErrors] = useState<AssessmentFormErrors>({});
 
   const [deleteTarget, setDeleteTarget] = useState<Assessment | null>(null);
@@ -161,6 +168,7 @@ export function AssessmentsView() {
       return;
     }
 
+    const id = editingItem?.id ?? crypto.randomUUID();
     if (editingItem) {
       dispatch({
         type: "UPDATE_ASSESSMENT",
@@ -170,12 +178,116 @@ export function AssessmentsView() {
     } else {
       dispatch({
         type: "ADD_ASSESSMENT",
-        id: crypto.randomUUID(),
+        id,
         input: parsed.data,
       });
     }
-    setModalOpen(false);
+    announce(editingItem ? "Avaliação atualizada." : "Avaliação cadastrada.");
+    if (onSaved) onSaved(id, parsed.data.date, parsed.data.subjectId);
+    else setModalOpen(false);
   };
+
+  const form = (
+      <ModalDialog
+        restoreFocusTo={quickOrigin}
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        title={editingItem ? "Editar avaliação" : "Nova avaliação"}
+        description="Deixe a nota vazia caso a avaliação ainda não tenha sido corrigida."
+      >
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <FormField
+            id="assessment-subject"
+            label="Disciplina"
+            required
+            error={errors.subjectId}
+          >
+            <Select
+              id="assessment-subject"
+              value={subjectId}
+              onValueChange={(value) => setSubjectId(value)}
+              hasError={Boolean(errors.subjectId)}
+              aria-describedby={errors.subjectId ? "assessment-subject-error" : undefined}
+            >
+              {selectableSubjectsForForm.map((subject) => (
+                <SelectOption key={subject.id} value={subject.id}>
+                  {formatSubjectOptionLabel(subject)}
+                </SelectOption>
+              ))}
+            </Select>
+          </FormField>
+
+          <FormField id="assessment-title" label="Título" required error={errors.title}>
+            <Input
+              id="assessment-title"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Ex.: Prova 1"
+              hasError={Boolean(errors.title)}
+              aria-describedby={errors.title ? "assessment-title-error" : undefined}
+              required
+            />
+          </FormField>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <FormField id="assessment-date" label="Data" required error={errors.date}>
+              <DatePicker
+                id="assessment-date"
+                value={date}
+                onValueChange={setDate}
+                hasError={Boolean(errors.date)}
+                aria-describedby={errors.date ? "assessment-date-error" : undefined}
+                required
+              />
+            </FormField>
+
+            <FormField
+              id="assessment-grade"
+              label="Nota (0 a 10)"
+              hint="Vazio = sem nota"
+              error={errors.grade}
+            >
+              <Input
+                id="assessment-grade"
+                type="text"
+                inputMode="decimal"
+                value={gradeText}
+                onChange={(event) => setGradeText(event.target.value)}
+                placeholder="Ex.: 8,50"
+                hasError={Boolean(errors.grade)}
+                aria-describedby={
+                  errors.grade ? "assessment-grade-error" : "assessment-grade-hint"
+                }
+              />
+            </FormField>
+
+            <FormField id="assessment-weight" label="Peso" required error={errors.weight}>
+              <Input
+                id="assessment-weight"
+                type="text"
+                inputMode="decimal"
+                value={weightText}
+                onChange={(event) => setWeightText(event.target.value)}
+                placeholder="Ex.: 1"
+                hasError={Boolean(errors.weight)}
+                aria-describedby={errors.weight ? "assessment-weight-error" : undefined}
+                required
+              />
+            </FormField>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="outline" onClick={() => setModalOpen(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit">
+              {editingItem ? "Salvar alterações" : "Cadastrar avaliação"}
+            </Button>
+          </div>
+        </form>
+      </ModalDialog>
+  );
+  if (onQuickClose) return form;
 
   return (
     <div className="space-y-5">
@@ -376,103 +488,7 @@ export function AssessmentsView() {
         </Card>
       )}
 
-      <ModalDialog
-        open={modalOpen}
-        onOpenChange={setModalOpen}
-        title={editingItem ? "Editar avaliação" : "Nova avaliação"}
-        description="Deixe a nota vazia caso a avaliação ainda não tenha sido corrigida."
-      >
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <FormField
-            id="assessment-subject"
-            label="Disciplina"
-            required
-            error={errors.subjectId}
-          >
-            <Select
-              id="assessment-subject"
-              value={subjectId}
-              onValueChange={(value) => setSubjectId(value)}
-              hasError={Boolean(errors.subjectId)}
-              aria-describedby={errors.subjectId ? "assessment-subject-error" : undefined}
-            >
-              {selectableSubjectsForForm.map((subject) => (
-                <SelectOption key={subject.id} value={subject.id}>
-                  {formatSubjectOptionLabel(subject)}
-                </SelectOption>
-              ))}
-            </Select>
-          </FormField>
-
-          <FormField id="assessment-title" label="Título" required error={errors.title}>
-            <Input
-              id="assessment-title"
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              placeholder="Ex.: Prova 1"
-              hasError={Boolean(errors.title)}
-              aria-describedby={errors.title ? "assessment-title-error" : undefined}
-              required
-            />
-          </FormField>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <FormField id="assessment-date" label="Data" required error={errors.date}>
-              <DatePicker
-                id="assessment-date"
-                value={date}
-                onValueChange={setDate}
-                hasError={Boolean(errors.date)}
-                aria-describedby={errors.date ? "assessment-date-error" : undefined}
-                required
-              />
-            </FormField>
-
-            <FormField
-              id="assessment-grade"
-              label="Nota (0 a 10)"
-              hint="Vazio = sem nota"
-              error={errors.grade}
-            >
-              <Input
-                id="assessment-grade"
-                type="text"
-                inputMode="decimal"
-                value={gradeText}
-                onChange={(event) => setGradeText(event.target.value)}
-                placeholder="Ex.: 8,50"
-                hasError={Boolean(errors.grade)}
-                aria-describedby={
-                  errors.grade ? "assessment-grade-error" : "assessment-grade-hint"
-                }
-              />
-            </FormField>
-
-            <FormField id="assessment-weight" label="Peso" required error={errors.weight}>
-              <Input
-                id="assessment-weight"
-                type="text"
-                inputMode="decimal"
-                value={weightText}
-                onChange={(event) => setWeightText(event.target.value)}
-                placeholder="Ex.: 1"
-                hasError={Boolean(errors.weight)}
-                aria-describedby={errors.weight ? "assessment-weight-error" : undefined}
-                required
-              />
-            </FormField>
-          </div>
-
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => setModalOpen(false)}>
-              Cancelar
-            </Button>
-            <Button type="submit">
-              {editingItem ? "Salvar alterações" : "Cadastrar avaliação"}
-            </Button>
-          </div>
-        </form>
-      </ModalDialog>
+      {form}
 
       <ConfirmDialog
         open={deleteTarget !== null}

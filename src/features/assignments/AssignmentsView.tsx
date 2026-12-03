@@ -1,5 +1,7 @@
 "use client";
 
+import type { ContextFormProps } from "@/features/workspaces/navigation";
+
 import { announce } from "@/components/layout/action-events";
 
 import {
@@ -63,7 +65,7 @@ const PRIORITY_VARIANTS: Record<AssignmentPriority, "default" | "warning" | "dan
   high: "danger",
 };
 
-export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: () => void; quickOrigin?: HTMLElement | null } = {}) {
+export function AssignmentsView({ onQuickClose, quickOrigin, initialSubjectId, initialDate, onSaved, initialRecord }: ContextFormProps & { initialRecord?: Assignment } = {}) {
   const { state, dispatch } = useStudyCore();
   const [subjectFilter, setSubjectFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -73,14 +75,14 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
     setOpen(open);
     if (!open) onQuickClose?.();
   }
-  const [editingItem, setEditingItem] = useState<Assignment | null>(null);
+  const [editingItem, setEditingItem] = useState<Assignment | null>(initialRecord ?? null);
 
-  const [subjectId, setSubjectId] = useState(() => onQuickClose ? getActiveSubjects(state.envelope.subjects)[0]?.id ?? "" : "");
-  const [title, setTitle] = useState("");
-  const [dueDate, setDueDate] = useState(() => onQuickClose ? getTodayLocalDate() : "");
-  const [priority, setPriority] = useState<AssignmentPriority>("medium");
-  const [status, setStatus] = useState<AssignmentStatus>("pending");
-  const [description, setDescription] = useState("");
+  const [subjectId, setSubjectId] = useState(() => onQuickClose ? initialRecord?.subjectId ?? initialSubjectId ?? getActiveSubjects(state.envelope.subjects)[0]?.id ?? "" : "");
+  const [title, setTitle] = useState(initialRecord?.title ?? "");
+  const [dueDate, setDueDate] = useState(() => onQuickClose ? initialRecord?.dueDate ?? initialDate ?? getTodayLocalDate() : "");
+  const [priority, setPriority] = useState<AssignmentPriority>(initialRecord?.priority ?? "medium");
+  const [status, setStatus] = useState<AssignmentStatus>(initialRecord?.status ?? "pending");
+  const [description, setDescription] = useState(initialRecord?.description ?? "");
   const [errors, setErrors] = useState<AssignmentFormErrors>({});
 
   const [deleteTarget, setDeleteTarget] = useState<Assignment | null>(null);
@@ -178,6 +180,7 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
       return;
     }
 
+    const id = editingItem?.id ?? crypto.randomUUID();
     if (editingItem) {
       dispatch({
         type: "UPDATE_ASSIGNMENT",
@@ -187,12 +190,13 @@ export function AssignmentsView({ onQuickClose, quickOrigin }: { onQuickClose?: 
     } else {
       dispatch({
         type: "ADD_ASSIGNMENT",
-        id: crypto.randomUUID(),
+        id,
         input: parsed.data,
       });
     }
     announce(editingItem ? "Atividade atualizada." : "Atividade cadastrada.");
-    setModalOpen(false);
+    if (onSaved) onSaved(id, parsed.data.dueDate, parsed.data.subjectId);
+    else setModalOpen(false);
   };
 
   const form = (

@@ -1,5 +1,7 @@
 "use client";
 
+import type { ContextFormProps } from "@/features/workspaces/navigation";
+
 import { announce } from "@/components/layout/action-events";
 
 import { BookOpen, CalendarDays, Check, Clock, History, Pencil, Plus, Trash2 } from "lucide-react";
@@ -52,7 +54,7 @@ interface StudySessionFormErrors {
   notes?: string;
 }
 
-export function StudySessionsView({ onQuickClose, quickOrigin }: { onQuickClose?: () => void; quickOrigin?: HTMLElement | null } = {}) {
+export function StudySessionsView({ onQuickClose, quickOrigin, initialSubjectId }: ContextFormProps = {}) {
   const { state, dispatch } = useStudyCore();
   const [saved, setSaved] = useState<{ id: string; minutes: number; editing: boolean } | null>(null);
   const [subjectFilter, setSubjectFilter] = useState<string>("all");
@@ -64,7 +66,7 @@ export function StudySessionsView({ onQuickClose, quickOrigin }: { onQuickClose?
   }
   const [editingItem, setEditingItem] = useState<StudySession | null>(null);
 
-  const [subjectId, setSubjectId] = useState(() => onQuickClose ? getActiveSubjects(state.envelope.subjects)[0]?.id ?? "" : "");
+  const [subjectId, setSubjectId] = useState(() => onQuickClose ? initialSubjectId ?? getActiveSubjects(state.envelope.subjects)[0]?.id ?? "" : "");
   const [date, setDate] = useState(() => onQuickClose ? getTodayLocalDate() : "");
   const [durationText, setDurationText] = useState("60");
   const [notes, setNotes] = useState("");

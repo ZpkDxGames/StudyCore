@@ -36,6 +36,7 @@ export function DatePicker({ id, value, onValueChange, required, hasError, "aria
   const today = getTodayLocalDate();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(today);
+  const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
   const grid = useRef<HTMLDivElement>(null);
   const { year, month } = parseLocalDateParts(active);
   const start = getWeekdayMondayIndex(formatLocalDateParts({ year, month, day: 1 }));
@@ -66,8 +67,8 @@ export function DatePicker({ id, value, onValueChange, required, hasError, "aria
         placeholder="DD/MM/AAAA" inputMode="numeric" aria-describedby={describedBy} required={required} hasError={hasError} className="min-w-0" />
       <IconButton type="button" aria-label="Abrir calendário para escolher a data" aria-haspopup="dialog" aria-expanded={open}
         className="study-control size-11" icon={<CalendarDays className="size-4" aria-hidden="true" />}
-        onClick={() => { setActive(isValidLocalDate(value) ? value : today); setOpen(true); }} />
-      <ModalDialog open={open} onOpenChange={setOpen} title="Escolher data" description="Use as setas para navegar pelos dias e Enter para selecionar."
+        onClick={event => { setTrigger(event.currentTarget); setActive(isValidLocalDate(value) ? value : today); setOpen(true); }} />
+      <ModalDialog restoreFocusTo={trigger} open={open} onOpenChange={setOpen} title="Escolher data" description="Use as setas para navegar pelos dias e Enter para selecionar."
         onOpenAutoFocus={(event) => { const day = grid.current?.querySelector<HTMLButtonElement>('[tabindex="0"]'); if (day) { event.preventDefault(); day.focus(); } }}>
         <div className="flex items-center justify-between gap-2">
           <IconButton aria-label="Mês anterior" icon={<ChevronLeft className="size-4" aria-hidden="true" />}

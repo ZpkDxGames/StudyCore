@@ -10,7 +10,7 @@ export interface ModalDialogProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
-  restoreFocusTo?: HTMLElement | null;
+  restoreFocusTo?: HTMLElement | null | (() => HTMLElement | null);
   children: ReactNode;
   onOpenAutoFocus?: (event: Event) => void;
 }
@@ -33,9 +33,10 @@ export function ModalDialog({
         <Dialog.Content
           onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={event => {
-            if (restoreFocusTo?.isConnected) {
+            const target = typeof restoreFocusTo === "function" ? restoreFocusTo() : restoreFocusTo;
+            if (target?.isConnected) {
               event.preventDefault();
-              restoreFocusTo.focus();
+              target.focus();
             } else handleCloseAutoFocus(event);
           }}
           className="study-dialog study-modal-motion fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] p-5 text-[var(--text-primary)] shadow-[var(--shadow-modal)] focus:outline-none sm:p-6"

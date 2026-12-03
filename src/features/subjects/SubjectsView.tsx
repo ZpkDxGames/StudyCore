@@ -1,5 +1,7 @@
 "use client";
 
+import { useWorkspaceParams, navigateWorkspace } from "../workspaces/navigation";
+import { SubjectWorkspace } from "./SubjectWorkspace";
 import { Archive, ArchiveRestore, BookOpen, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import {
@@ -41,8 +43,11 @@ interface SubjectFormErrors {
 }
 
 export function SubjectsView() {
+  const params = useWorkspaceParams();
   const { state, dispatch } = useStudyCore();
-  const [filter, setFilter] = useState<SubjectFilter>("active");
+  const filterParam = params.get("filtro");
+  const filter: SubjectFilter = filterParam === "all" || filterParam === "archived" ? filterParam : "active";
+  const setFilter = (value: SubjectFilter) => navigateWorkspace({ filtro: value, disciplina: null, aba: null, registro: null });
   const [modalOpen, setModalOpen] = useState(false);
   const [editingSubject, setEditingSubject] = useState<Subject | null>(null);
 
@@ -63,6 +68,7 @@ export function SubjectsView() {
 
   const today = getTodayLocalDate();
   const allSummaries = calculateSubjectAcademicSummaries(state.envelope, today);
+  const selected = allSummaries.find(s => s.subject.id === params.get("disciplina"));
   const activeCount = allSummaries.filter((s) => s.subject.status === "active").length;
   const archivedCount = allSummaries.length - activeCount;
 
@@ -144,6 +150,7 @@ export function SubjectsView() {
 
   return (
     <div className="space-y-5">
+      <div className={selected ? "hidden lg:block" : undefined}>
       <PageHeader
         eyebrow="Organização acadêmica"
         title="Suas disciplinas"
@@ -156,6 +163,9 @@ export function SubjectsView() {
         }
       />
 
+      </div>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className={cn("min-w-0 space-y-3", selected && "hidden lg:block")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedControl
           ariaLabel="Filtro de disciplinas"
@@ -203,7 +213,7 @@ export function SubjectsView() {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2">
           {filteredSummaries.map((summary) => {
             const { subject } = summary;
             const archived = subject.status === "archived";
@@ -216,7 +226,7 @@ export function SubjectsView() {
                   <BookOpen className="mt-0.5 h-5 w-5 shrink-0" style={{ color: subject.color }} aria-hidden="true" />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <CardTitle className="min-w-0 break-words">{subject.name}</CardTitle>
+                      <CardTitle className="min-w-0 break-words"><button className="text-left underline" id={"disciplina-"+subject.id} onClick={() => { navigateWorkspace({ disciplina: subject.id, aba: "atividades", registro: null }); requestAnimationFrame(() => document.getElementById("subject-heading")?.focus()); }}>{subject.name}</button></CardTitle>
                       {archived ? (
                         <Badge variant="archived">
                           <Archive className="h-3 w-3" aria-hidden="true" />
@@ -234,6 +244,7 @@ export function SubjectsView() {
                 </CardHeader>
 
                 <CardContent className="space-y-4">
+                  <details><summary className="cursor-pointer text-sm">Resumo e gestão</summary>
                   <dl className="grid grid-cols-2 gap-x-3 gap-y-4 rounded-md bg-[var(--bg-surface-subtle)] p-3 text-xs sm:grid-cols-4">
                     <div className="min-w-0">
                       <dt className="text-[var(--text-muted)]">Média</dt>
@@ -312,13 +323,17 @@ export function SubjectsView() {
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       Excluir
                     </Button>
-                  </div>
+                  </div></details>
                 </CardContent>
               </Card>
             );
           })}
         </div>
       )}
+
+      </div>
+      {selected ? <SubjectWorkspace key={selected.subject.id} subject={selected.subject} params={params} average={selected.formattedAverage} /> : <p className="hidden p-4 lg:block">Selecione uma disciplina para abrir suas atividades, notas e sessões de estudo.</p>}
+      </div>
 
       <ModalDialog
         open={modalOpen}

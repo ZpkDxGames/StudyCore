@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { LoadingSkeleton } from "@/components/ui";
 import { CalendarRoute } from "@/features/calendar/CalendarRoute";
 
-export const metadata = { title: "Calendário | StudyCore" };
+export const metadata = { title: "Planejar | StudyCore" };
 
 export default function CalendarPage() {
   return (

@@ -2,7 +2,9 @@
 
 import { CalendarDays, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect } from "react";
+import { RecordEditor } from "../workspaces/RecordEditor";
+import { useWorkspaceParams, navigateWorkspace, returnToList } from "../workspaces/navigation";
 import {
   Badge,
   Button,
@@ -13,6 +15,10 @@ import {
   SectionHeader,
 } from "@/components/ui";
 import {
+  addDaysToLocalDate,
+  formatLocalDateParts,
+  getWeekdayMondayIndex,
+  isValidLocalDate,
   buildCalendarMonthCells,
   CALENDAR_WEEKDAY_HEADERS_PT_BR,
   formatGradePtBR,
@@ -30,15 +36,27 @@ import type { LocalDateString } from "@/types";
 export function CalendarView({ initialDate }: { initialDate?: LocalDateString } = {}) {
   const { state } = useStudyCore();
   const today = getTodayLocalDate();
-  const todayParts = parseLocalDateParts(today);
-  const startParts = parseLocalDateParts(initialDate ?? today);
+  const params = useWorkspaceParams();
+  const day = params.get("dia") ?? "";
+  const selectedDate = isValidLocalDate(day) ? day : initialDate ?? today;
+  const month = params.get("mes") ?? "";
+  const cursor = parseLocalDateParts(isValidLocalDate(month) ? month : selectedDate);
+  const detail = (isValidLocalDate(day) || Boolean(initialDate)) && !isValidLocalDate(month);
+  const record = params.get("registro");
+  useEffect(() => {
+    if (!record || state.status === "loading") return;
+    const frame = requestAnimationFrame(() => document.getElementById("registro-" + record)?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [record, state.status]);
 
-  const [cursor, setCursor] = useState<{ year: number; month: number }>({
-    year: startParts.year,
-    month: startParts.month,
-  });
-  const [selectedDate, setSelectedDate] = useState(initialDate ?? today);
-
+  function selectDate(date: string) {
+    navigateWorkspace({ dia: date, mes: null, registro: null });
+    requestAnimationFrame(() => document.getElementById("agenda-heading")?.focus({preventScroll: !window.matchMedia("(max-width: 767px)").matches}));
+  }
+  function moveMonth(delta: number) {
+    const next = shiftYearMonth(cursor.year, cursor.month, delta);
+    navigateWorkspace({ mes: formatLocalDateParts({ ...next, day: 1 }), registro: null });
+  }
   if (state.status === "loading") {
     return <LoadingSkeleton label="Carregando calendário..." />;
   }
@@ -58,20 +76,23 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
     0,
   );
 
-  const handleGoToToday = () => {
-    setCursor({ year: todayParts.year, month: todayParts.month });
-    setSelectedDate(today);
-  };
+  const canCreate = state.status !== "corrupted" && state.envelope.subjects.some(s => s.status === "active");
+  function recordActions(id: string, subjectId: string, kind: "atividade" | "avaliacao") {
+    return <div className="mt-2 flex flex-wrap items-center gap-3">
+      <Link className="underline" href={"/disciplinas?" + new URLSearchParams({disciplina: subjectId, aba:kind === "atividade" ? "atividades" : "notas", registro:id})}>Abrir disciplina</Link>
+      {state.status !== "corrupted" && <Button size="sm" variant="outline" id={"editar-"+id} onClick={() => navigateWorkspace({acao:kind, editar:id})}>Editar</Button>}
+    </div>;
+  }
 
   return (
     <div className="space-y-5">
       <PageHeader
         eyebrow="Organização acadêmica"
-        title="Planejamento mensal"
+        title="Planejar"
         description="Veja prazos e avaliações do mês e selecione um dia para consultar a agenda."
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:px-4">
+      <div className={cn(detail ? "hidden md:flex" : "flex", "flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:px-4")}>
         <h2 aria-live="polite" className="text-lg font-semibold tracking-tight first-letter:uppercase text-[var(--text-primary)] sm:text-xl">
           {formatMonthYearPtBR(cursor.year, cursor.month)}
         </h2>
@@ -79,18 +100,20 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
           <Button
             className="min-h-10"
             variant="outline"
-            onClick={() => setCursor((prev) => shiftYearMonth(prev.year, prev.month, -1))}
+            onClick={() => moveMonth(-1)}
+            disabled={cursor.year === 1900 && cursor.month === 1}
             aria-label="Mês anterior"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </Button>
-          <Button className="min-h-10" variant="secondary" onClick={handleGoToToday}>
+          <Button className="min-h-10" variant="secondary" onClick={() => selectDate(today)}>
             Hoje
           </Button>
           <Button
             className="min-h-10"
             variant="outline"
-            onClick={() => setCursor((prev) => shiftYearMonth(prev.year, prev.month, 1))}
+            onClick={() => moveMonth(1)}
+            disabled={cursor.year === 2100 && cursor.month === 12}
             aria-label="Próximo mês"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -98,8 +121,8 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-        <Card className="min-w-0 xl:col-span-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <Card className={cn("min-w-0 md:col-span-2", detail && "hidden md:block")}>
           <CardContent className="p-2 sm:p-4">
             <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
               {CALENDAR_WEEKDAY_HEADERS_PT_BR.map((label) => (
@@ -123,6 +146,7 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                 ];
                 const hiddenCount = totalEvents - previews.length;
                 const dayLabel = [
+                  [cell.dayOfMonth, totalEvents || "", ...previews.map(item => item.title), hiddenCount > 0 ? "+" + hiddenCount + " mais" : ""].filter(Boolean).join(" "),
                   formatLocalDatePtBR(cell.date),
                   totalEvents === 1 ? "1 compromisso" : `${totalEvents} compromissos`,
                   hasOverdue ? "com entrega atrasada" : null,
@@ -132,7 +156,18 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                   <button
                     key={cell.date}
                     type="button"
-                    onClick={() => setSelectedDate(cell.date)}
+                    id={"dia-"+cell.date}
+                    tabIndex={isSelected ? 0 : -1}
+                    onKeyDown={event => {
+                      const offsets: Record<string, number> = { ArrowRight:1, ArrowLeft:-1, ArrowDown:7, ArrowUp:-7, Home:-getWeekdayMondayIndex(cell.date), End:6-getWeekdayMondayIndex(cell.date) };
+                      const step = offsets[event.key];
+                      if (step === undefined) return;
+                      event.preventDefault();
+                      const next = addDaysToLocalDate(cell.date, step);
+                      if (!document.getElementById("dia-"+next)) navigateWorkspace({ mes: next }, true);
+                      requestAnimationFrame(() => document.getElementById("dia-"+next)?.focus());
+                    }}
+                    onClick={() => selectDate(cell.date)}
                     aria-pressed={isSelected}
                     aria-current={cell.isToday ? "date" : undefined}
                     aria-label={dayLabel}
@@ -164,12 +199,12 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                       ) : null}
                     </div>
 
-                    {totalEvents > 0 ? (
+                    {" "}{totalEvents > 0 ? (
                       <div aria-hidden="true" className="w-full min-w-0">
-                        <span className="mx-auto block w-fit rounded bg-[var(--bg-surface-subtle)] px-1 font-mono text-[10px] font-medium tabular-nums text-[var(--text-secondary)] lg:hidden">
+                        <span className="mx-auto block w-fit rounded bg-[var(--bg-surface-subtle)] px-1 font-mono text-[10px] font-medium tabular-nums text-[var(--text-secondary)]">
                           {totalEvents}
                         </span>
-                        <div className="hidden space-y-0.5 lg:block">
+                        {" "}<div className="hidden space-y-0.5 lg:block">
                           {previews.map((item) => (
                             <div
                               key={`${item.type}-${item.id}`}
@@ -181,7 +216,7 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                               )}
                             >
                               <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: item.subjectColor }} />
-                              {item.title}
+                              {item.title}{" "}
                             </div>
                           ))}
                           {hiddenCount > 0 ? (
@@ -205,13 +240,18 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
           </CardContent>
         </Card>
 
-        <Card className="min-w-0 self-start">
+        <Card className={cn("min-w-0 self-start", !detail && "hidden md:block")}>
+          <div className="p-3 md:hidden"><Button variant="outline" onClick={() => returnToList({ dia: selectedDate, mes: selectedDate, registro: null }, "dia-" + selectedDate)}>← Calendário</Button></div>
           <SectionHeader
             title="Agenda do dia"
             description={selectedCell ? formatLocalDatePtBR(selectedCell.date) : "Selecione uma data"}
             action={<CalendarDays className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />}
           />
           <CardContent className="space-y-4 pt-4">
+            <div id="agenda-heading" tabIndex={-1} aria-label={"Agenda de "+formatLocalDatePtBR(selectedDate)} className="flex flex-wrap gap-2">
+              {canCreate ? <><Button id="agendar-atividade" onClick={() => navigateWorkspace({ dia:selectedCell?.date ?? selectedDate, acao:"atividade" })}>Nova atividade</Button>
+                <Button id="agendar-avaliacao" variant="outline" onClick={() => navigateWorkspace({ dia:selectedCell?.date ?? selectedDate, acao:"avaliacao" })}>Nova avaliação</Button></> : <Link href="/disciplinas" className="underline">Ver disciplinas</Link>}
+            </div>
             {loggedMinutes > 0 ? (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3 py-2.5">
                 <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
@@ -238,6 +278,8 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                       {selectedCell.assignments.map((item) => (
                         <li
                           key={item.id}
+                          id={"registro-" + item.id}
+                          tabIndex={-1}
                           className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-3 text-sm"
                         >
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -268,6 +310,7 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                               {item.description}
                             </p>
                           ) : null}
+                          {recordActions(item.id, item.subjectId, "atividade")}
                         </li>
                       ))}
                     </ul>
@@ -283,6 +326,8 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                       {selectedCell.assessments.map((item) => (
                         <li
                           key={item.id}
+                          id={"registro-" + item.id}
+                          tabIndex={-1}
                           className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-3 text-sm"
                         >
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -307,6 +352,7 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                               {String(item.weight).replace(".", ",")}
                             </span>
                           </p>
+                          {recordActions(item.id, item.subjectId, "avaliacao")}
                         </li>
                       ))}
                     </ul>
@@ -317,6 +363,7 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
           </CardContent>
         </Card>
       </div>
+      {params.has("acao") && <RecordEditor params={params} date={selectedDate} />}
     </div>
   );
 }

@@ -15,55 +15,55 @@ export interface NavigationItem {
   label: string;
   description: string;
   icon: LucideIcon;
-  group: "Visão Geral" | "Acadêmico" | "Análise e Sistema";
+  group: "Área de trabalho" | "Listas gerais" | "Análise e Sistema";
 }
 
 export const NAV_ITEMS: readonly NavigationItem[] = [
   {
     href: "/",
-    label: "Dashboard",
+    label: "Hoje",
     description: "Resumo geral dos seus indicadores acadêmicos",
     icon: LayoutDashboard,
-    group: "Visão Geral",
+    group: "Área de trabalho",
+  },
+  {
+    href: "/calendario",
+    label: "Planejar",
+    description: "Visão mensal de entregas e avaliações",
+    icon: CalendarDays,
+    group: "Área de trabalho",
   },
   {
     href: "/disciplinas",
     label: "Disciplinas",
     description: "Cadastro, arquivamento e indicadores por disciplina",
     icon: BookOpen,
-    group: "Acadêmico",
+    group: "Área de trabalho",
   },
   {
     href: "/atividades",
     label: "Atividades",
     description: "Prazos, prioridades, filtros e identificação de atrasos",
     icon: CheckSquare,
-    group: "Acadêmico",
+    group: "Listas gerais",
   },
   {
     href: "/avaliacoes",
     label: "Avaliações",
     description: "Notas, pesos e médias ponderadas em pt-BR",
     icon: GraduationCap,
-    group: "Acadêmico",
-  },
-  {
-    href: "/calendario",
-    label: "Calendário",
-    description: "Visão mensal de entregas e avaliações",
-    icon: CalendarDays,
-    group: "Acadêmico",
+    group: "Listas gerais",
   },
   {
     href: "/estudos",
     label: "Estudos",
     description: "Registro de sessões e carga horária semanal",
     icon: Clock,
-    group: "Acadêmico",
+    group: "Listas gerais",
   },
   {
     href: "/desempenho",
-    label: "Desempenho",
+    label: "Progresso",
     description: "Gráficos e tabelas acessíveis de evolução",
     icon: BarChart3,
     group: "Análise e Sistema",
@@ -80,7 +80,7 @@ export const NAV_ITEMS: readonly NavigationItem[] = [
 export const NAV_GROUPS: readonly {
   title: NavigationItem["group"];
   items: readonly NavigationItem[];
-}[] = (["Visão Geral", "Acadêmico", "Análise e Sistema"] as const).map((group) => ({
+}[] = (["Área de trabalho", "Análise e Sistema", "Listas gerais"] as const).map((group) => ({
   title: group,
   items: NAV_ITEMS.filter((item) => item.group === group),
 }));

@@ -236,7 +236,7 @@ export function DashboardView() {
     <div className="space-y-6">
       <header className="desk-mast">
         <div className="desk-dateline"><time dateTime={today}>{new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" }).format(new Date(today + "T12:00:00"))}</time>
-          <h2>Mesa do dia</h2></div>
+          <h2>Fila de hoje</h2></div>
         <div className="flex flex-wrap gap-2"><QuickCreate kind="assignment" /><QuickCreate kind="study" /></div>
       </header>
       <div className="desk-columns">
@@ -258,20 +258,8 @@ export function DashboardView() {
           aria-label="Panorama das disciplinas ativas"
           className="study-depth-panel overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:col-span-12"
         >
-          <SectionHeader
-            title="Panorama das disciplinas ativas"
-            meta={`${summaries.length} ativa(s)`}
-            description="Médias ponderadas atuais, pendências e tempo acumulado"
-            action={
-              <Link
-                href="/disciplinas"
-                className="inline-flex items-center gap-1 whitespace-nowrap rounded text-xs font-medium text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-              >
-                Gerenciar
-                <ArrowRight className="h-3 w-3" aria-hidden="true" />
-              </Link>
-            }
-          />
+          <details>
+            <summary className="cursor-pointer px-4 py-3 font-semibold">Panorama das disciplinas ativas ({summaries.length})</summary>
 
           {summaries.length === 0 ? (
             <p className="p-5 text-sm text-[var(--text-muted)]">
@@ -299,9 +287,7 @@ export function DashboardView() {
                             style={{ backgroundColor: item.subject.color }}
                             aria-hidden="true"
                           />
-                          <span className="break-words text-sm font-medium text-[var(--text-primary)]">
-                            {item.subject.name}
-                          </span>
+                          <Link className="break-words text-sm font-medium underline" href={"/disciplinas?" + new URLSearchParams({disciplina: item.subject.id})}>{item.subject.name}</Link>
                         </div>
                         <div className="shrink-0 text-right">
                           <span className="font-mono text-sm font-semibold tabular-nums text-[var(--text-primary)]">
@@ -354,6 +340,7 @@ export function DashboardView() {
               </div>
             </>
           )}
+          </details>
         </section>
       </div>
     </div>
