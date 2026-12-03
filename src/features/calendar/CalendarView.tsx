@@ -158,7 +158,7 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
             <div role="grid" aria-label={formatMonthYearPtBR(cursor.year, cursor.month)}>
             <div role="row" className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
               {CALENDAR_WEEKDAY_HEADERS_PT_BR.map((label) => (
-                <div key={label} className="py-1.5">
+                <div role="columnheader" key={label} className="py-1.5">
                   {label}
                 </div>
               ))}
