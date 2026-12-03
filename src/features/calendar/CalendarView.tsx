@@ -2,7 +2,8 @@
 
 import { CalendarDays, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
+import { flushSync } from "react-dom";
 import { RecordEditor } from "../workspaces/RecordEditor";
 import { useWorkspaceParams, navigateWorkspace, returnToList } from "../workspaces/navigation";
 import {
@@ -18,6 +19,7 @@ import {
   addDaysToLocalDate,
   formatLocalDateParts,
   getWeekdayMondayIndex,
+  getDaysInMonth,
   isValidLocalDate,
   buildCalendarMonthCells,
   CALENDAR_WEEKDAY_HEADERS_PT_BR,
@@ -42,6 +44,7 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
   const month = params.get("mes") ?? "";
   const cursor = parseLocalDateParts(isValidLocalDate(month) ? month : selectedDate);
   const detail = (isValidLocalDate(day) || Boolean(initialDate)) && !isValidLocalDate(month);
+  const [keyboardDate, setKeyboardDate] = useState<string>();
   const record = params.get("registro");
   useEffect(() => {
     if (!record || state.status === "loading") return;
@@ -50,9 +53,36 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
   }, [record, state.status]);
 
   function selectDate(date: string) {
+    setKeyboardDate(date);
     navigateWorkspace({ dia: date, mes: null, registro: null });
     requestAnimationFrame(() => document.getElementById("agenda-heading")?.focus({preventScroll: !window.matchMedia("(max-width: 767px)").matches}));
   }
+  function moveFocus(event: KeyboardEvent<HTMLButtonElement>, date: string) {
+    const weekday = getWeekdayMondayIndex(date);
+    const offsets: Record<string, number> = {
+      ArrowRight: 1, ArrowLeft: -1, ArrowDown: 7, ArrowUp: -7, Home: -weekday, End: 6 - weekday,
+    };
+    const step = offsets[event.key];
+    const page = event.key === "PageUp" || event.key === "PageDown";
+    if (step === undefined && !page) return;
+    event.preventDefault();
+    let next: string;
+    try {
+      if (step !== undefined) next = addDaysToLocalDate(date, step);
+      else {
+        const parts = parseLocalDateParts(date);
+        const month = shiftYearMonth(parts.year, parts.month, event.key === "PageUp" ? -1 : 1);
+        next = formatLocalDateParts({ ...month, day: Math.min(parts.day, getDaysInMonth(month.year, month.month)) });
+      }
+    } catch {
+      return;
+    }
+    if (!document.getElementById("dia-" + next) || page) {
+      flushSync(() => navigateWorkspace({ mes: next }, true));
+    }
+    document.getElementById("dia-" + next)?.focus();
+  }
+
   function moveMonth(delta: number) {
     const next = shiftYearMonth(cursor.year, cursor.month, delta);
     navigateWorkspace({ mes: formatLocalDateParts({ ...next, day: 1 }), registro: null });
@@ -71,6 +101,7 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
     cells.find((cell) => cell.date === selectedDate) ??
     cells.find((cell) => cell.isCurrentMonth) ??
     cells[0];
+  const tabStop = cells.some(cell => cell.date === keyboardDate) ? keyboardDate : selectedCell?.date;
   const loggedMinutes = state.envelope.studySessions.reduce(
     (total, session) => session.date === selectedCell?.date ? total + session.durationMinutes : total,
     0,
@@ -124,7 +155,8 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         <Card className={cn("min-w-0 md:col-span-2", detail && "hidden md:block")}>
           <CardContent className="p-2 sm:p-4">
-            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+            <div role="grid" aria-label={formatMonthYearPtBR(cursor.year, cursor.month)}>
+            <div role="row" className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
               {CALENDAR_WEEKDAY_HEADERS_PT_BR.map((label) => (
                 <div key={label} className="py-1.5">
                   {label}
@@ -132,8 +164,9 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
               ))}
             </div>
 
-            <div className="mt-1 grid grid-cols-7 gap-1">
-              {cells.map((cell) => {
+            {Array.from({ length: Math.ceil(cells.length / 7) }, (_, week) => (
+              <div key={week} role="row" className="mt-1 grid grid-cols-7 gap-1">
+              {cells.slice(week * 7, week * 7 + 7).map((cell) => {
                 const totalEvents =
                   cell.assignments.length + cell.assessments.length;
                 const isSelected = selectedCell?.date === cell.date;
@@ -153,26 +186,19 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                 ].filter(Boolean).join(", ");
 
                 return (
+                  <div key={cell.date} role="gridcell" aria-selected={isSelected}>
                   <button
-                    key={cell.date}
                     type="button"
                     id={"dia-"+cell.date}
-                    tabIndex={isSelected ? 0 : -1}
-                    onKeyDown={event => {
-                      const offsets: Record<string, number> = { ArrowRight:1, ArrowLeft:-1, ArrowDown:7, ArrowUp:-7, Home:-getWeekdayMondayIndex(cell.date), End:6-getWeekdayMondayIndex(cell.date) };
-                      const step = offsets[event.key];
-                      if (step === undefined) return;
-                      event.preventDefault();
-                      const next = addDaysToLocalDate(cell.date, step);
-                      if (!document.getElementById("dia-"+next)) navigateWorkspace({ mes: next }, true);
-                      requestAnimationFrame(() => document.getElementById("dia-"+next)?.focus());
-                    }}
+                    tabIndex={cell.date === tabStop ? 0 : -1}
+                    onFocus={() => setKeyboardDate(cell.date)}
+                    onKeyDown={event => moveFocus(event, cell.date)}
                     onClick={() => selectDate(cell.date)}
                     aria-pressed={isSelected}
                     aria-current={cell.isToday ? "date" : undefined}
                     aria-label={dayLabel}
                     className={cn(
-                      "flex min-h-14 min-w-0 flex-col items-start gap-1 rounded-md border p-0.5 text-left transition-colors sm:min-h-20 sm:p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
+                      "flex h-full w-full min-h-14 min-w-0 flex-col items-start gap-1 rounded-md border p-0.5 text-left transition-colors sm:min-h-20 sm:p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
                       cell.isCurrentMonth
                         ? "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)]"
                         : "border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-[var(--text-muted)]",
@@ -227,9 +253,11 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
                         </div>
                       </div>
                     ) : null}
-                  </button>
+                  </button></div>
                 );
               })}
+              </div>
+            ))}
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border-subtle)] px-1 pt-3 text-xs text-[var(--text-muted)]">
               <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--accent-primary)]" />Hoje</span>
@@ -248,7 +276,7 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
             action={<CalendarDays className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />}
           />
           <CardContent className="space-y-4 pt-4">
-            <div id="agenda-heading" tabIndex={-1} aria-label={"Agenda de "+formatLocalDatePtBR(selectedDate)} className="flex flex-wrap gap-2">
+            <div id="agenda-heading" role="group" tabIndex={-1} aria-label={"Agenda de "+formatLocalDatePtBR(selectedDate)} className="flex flex-wrap gap-2">
               {canCreate ? <><Button id="agendar-atividade" onClick={() => navigateWorkspace({ dia:selectedCell?.date ?? selectedDate, acao:"atividade" })}>Nova atividade</Button>
                 <Button id="agendar-avaliacao" variant="outline" onClick={() => navigateWorkspace({ dia:selectedCell?.date ?? selectedDate, acao:"avaliacao" })}>Nova avaliação</Button></> : <Link href="/disciplinas" className="underline">Ver disciplinas</Link>}
             </div>
