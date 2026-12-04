@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "subjects": [
+    {
+      "id": "00000000-0000-4000-8000-000000000101",
+      "name": "Cálculo II (fictícia)",
+      "color": "#604198",
+      "status": "active",
+      "term": "2026.2"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000102",
+      "name": "Estruturas de Dados (fictícia)",
+      "color": "#356850",
+      "status": "active",
+      "term": "2026.2"
+    }
+  ],
+  "assignments": [
+    {
+      "id": "00000000-0000-4000-8000-000000000201",
+      "subjectId": "00000000-0000-4000-8000-000000000101",
+      "title": "Lista de integrais",
+      "dueDate": "2026-12-01",
+      "status": "pending",
+      "priority": "medium"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000202",
+      "subjectId": "00000000-0000-4000-8000-000000000102",
+      "title": "Árvore AVL",
+      "dueDate": "2026-12-03",
+      "status": "pending",
+      "priority": "medium"
+    }
+  ],
+  "assessments": [
+    {
+      "id": "00000000-0000-4000-8000-000000000301",
+      "subjectId": "00000000-0000-4000-8000-000000000101",
+      "title": "Prova de integrais",
+      "date": "2026-12-08",
+      "grade": null,
+      "weight": 1
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000302",
+      "subjectId": "00000000-0000-4000-8000-000000000101",
+      "title": "Primeira prova",
+      "date": "2026-11-27",
+      "grade": 7.5,
+      "weight": 1
+    }
+  ],
+  "studySessions": [
+    {
+      "id": "00000000-0000-4000-8000-000000000401",
+      "subjectId": "00000000-0000-4000-8000-000000000101",
+      "date": "2026-12-01",
+      "durationMinutes": 30
+    }
+  ],
+  "preferences": {
+    "theme": "light"
+  }
+}
