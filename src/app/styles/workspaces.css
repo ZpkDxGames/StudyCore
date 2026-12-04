@@ -1,0 +1,93 @@
+/* The month, agenda and course ledger share the foundation's paper and ink tokens. */
+.calendar-mast, .course-mast {
+  display:flex; align-items:flex-end; justify-content:space-between; gap:1rem;
+  padding:.6rem 0 1.15rem; border-bottom:2px solid var(--text-primary);
+}
+.work-label {display:flex;align-items:center;gap:.6rem;font:600 .68rem/1.4 var(--font-geist-mono),monospace;letter-spacing:.12em;text-transform:uppercase}
+.calendar-mast h2,.course-mast h2,.file-identity h2,.agenda-date h2 {
+  font:normal clamp(2rem,3.45vw,3.9rem)/1.08 var(--desk-title);
+  letter-spacing:-.045em; color:inherit;
+}
+.calendar-mast h2,.course-mast h2 {margin-top:.45rem}
+.planner-columns,.course-columns {display:grid;align-items:start;gap:clamp(1rem,1.7vw,1.65rem);margin-top:1.1rem}
+.month-sheet,.agenda-sheet,.course-file {overflow:visible;border:1px solid var(--border-subtle);border-radius:.55rem;background:var(--bg-surface);box-shadow:0 3px 0 var(--border-hairline)}
+.month-content,.agenda-content {padding:0}
+.month-summary {display:flex;gap:1.25rem;align-items:baseline;background:var(--bg-surface-subtle);padding:.8rem 1rem;border-radius:.5rem .5rem 0 0;color:var(--text-secondary);font-size:.8rem}
+.month-summary strong {color:var(--text-primary);font:600 1.05rem var(--font-geist-mono),monospace}
+.month-sheet [role=grid] {padding:.65rem .8rem 0}
+.month-sheet [role=row] {gap:0;margin:0}
+.month-sheet [role=columnheader] {text-align:left;padding:.55rem .45rem;font:600 .68rem var(--font-geist-mono),monospace}
+.month-sheet [role=gridcell] {min-width:0;border-top:1px solid var(--border-subtle);border-right:1px solid var(--border-hairline)}
+.month-sheet [role=gridcell]:last-child {border-right:0}
+.month-sheet [role=gridcell] button {border:0;border-radius:0;box-shadow:none;padding:.48rem .32rem;min-height:5.1rem}
+.month-sheet [role=gridcell] button[aria-pressed=true] {background:var(--accent-soft-bg);box-shadow:inset 0 3px var(--accent-text)}
+.month-sheet [role=gridcell] button:focus-visible {outline-offset:-3px}
+.month-content > div:last-child {margin:.65rem .8rem;padding:.65rem 0 0}
+.agenda-date,.file-cover {background:var(--deadline-bg);color:var(--deadline-ink);border-radius:.48rem .48rem 0 0;border-top:4px solid var(--deadline-action)}
+.agenda-date {display:flex;align-items:center;gap:.95rem;padding:1.2rem}
+.agenda-date h2 {font-size:clamp(1.5rem,2vw,2.15rem);margin:.25rem 0;text-transform:capitalize}
+.agenda-date time,.file-cover .work-label,.agenda-date .work-label,.file-identity p {color:var(--deadline-muted)}
+.agenda-date time {font:.75rem var(--font-geist-mono),monospace}
+.date-leaf {display:grid;min-width:3.5rem;text-align:center;border-radius:.2rem;background:var(--deadline-ink);color:var(--deadline-action-ink);overflow:hidden}
+.date-leaf small,.ledger-row time span {font:600 .64rem var(--font-geist-mono),monospace;letter-spacing:.08em;text-transform:uppercase}
+.date-leaf small {background:var(--deadline-action);padding:.27rem}
+.date-leaf strong {font:normal 2.25rem/1.25 var(--desk-title)}
+.agenda-content {padding:1rem}
+.agenda-entries h3 {padding-bottom:.42rem;border-bottom:1px solid var(--border-subtle);letter-spacing:.08em}
+.agenda-entries li {border:0;border-radius:0;border-left:3px solid var(--accent-soft-border);background:var(--bg-surface-subtle);padding:.7rem .85rem;overflow-wrap:anywhere}
+.agenda-entries li[data-current],.ledger-row[data-current] {box-shadow:inset 3px 0 var(--accent-text);background:var(--accent-soft-bg)}
+.agenda-entries li:focus,.ledger-row:focus {outline:2px solid var(--focus-ring);outline-offset:2px}
+.course-index {min-width:0}
+.course-index-entry {box-shadow:none;border:0;border-radius:0;border-bottom:1px solid var(--border-subtle);background:var(--bg-surface)}
+.course-index-entry[data-selected] {background:var(--accent-soft-bg);box-shadow:inset 4px 0 var(--accent-text)}
+.course-index-entry button[id^=disciplina-] {text-decoration:none;font-weight:650}
+.course-index-entry button[id^=disciplina-]:hover {text-decoration:underline}
+.course-index-entry > div {padding:.75rem .95rem}
+.course-index-entry > div+div {padding-top:0}
+.course-index-entry summary {color:var(--text-secondary);font-size:.75rem}
+.course-index-entry details[open] summary {margin-bottom:.65rem}
+.course-file {min-width:0}
+.file-cover {padding:clamp(1rem,2.2vw,2rem)}
+.file-identity {display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-top:.75rem}
+.file-identity h2 {font-size:clamp(1.85rem,2.7vw,3rem)}
+.file-identity p {margin-top:.4rem}
+.file-identity dl {border-left:1px solid var(--deadline-muted);padding-left:1rem;flex:none}
+.file-identity dt {font-size:.7rem;color:var(--deadline-muted)}
+.file-identity dd {font:normal 2.15rem/1.1 var(--desk-title);font-variant-numeric:tabular-nums}
+.file-tabs {display:flex;border-bottom:1px solid var(--border-subtle);padding:0 1rem;gap:.5rem}
+.file-tabs button {margin:0;padding:.8rem .55rem;height:auto;border:0;border-radius:0;background:transparent;color:var(--text-secondary);box-shadow:none}
+.file-tabs button[aria-pressed=true] {color:var(--accent-text);box-shadow:inset 0 -3px var(--accent-text);font-weight:700}
+.file-toolbar {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;padding:1.2rem 1.25rem .75rem}
+.file-toolbar h3 {font:normal 1.65rem var(--desk-title)}
+.file-toolbar h3 span {font:600 .78rem var(--font-geist-mono),monospace;color:var(--text-muted)}
+.file-ledger {padding:0 1.25rem 1.2rem}
+.ledger-row {display:grid;grid-template-columns:3.2rem minmax(0,1fr) auto;gap:.85rem;align-items:center;padding:1rem 0;border-top:1px solid var(--border-subtle)}
+.ledger-row h3 {font-weight:650}
+.ledger-row p {color:var(--text-secondary);font-size:.82rem}
+.ledger-row time {display:grid;justify-items:center;align-content:center;border-right:1px solid var(--border-subtle);color:var(--text-secondary)}
+.ledger-row time strong {font:normal 1.65rem/1 var(--desk-title)}
+.ledger-row time span {margin-top:.22rem}
+.ledger-row a,.agenda-entries a {font-size:.8rem;text-underline-offset:.2rem}
+@media(min-width:768px){.planner-columns {grid-template-columns:minmax(0,1.85fr) minmax(16rem,1fr)}}
+@media(min-width:1024px){.course-columns {grid-template-columns:minmax(15rem,1fr) minmax(0,2.25fr)}}
+@media(max-width:1023px){
+  .course-mast-detail {display:none}.course-mast-detail+.course-columns {margin:0}
+  .course-file > button:first-child,.agenda-sheet > div:first-child button {margin:.6rem .8rem}
+  .file-cover,.agenda-date {border-radius:0}
+}
+@media(max-width:767px){
+  .calendar-mast {align-items:flex-start;flex-direction:column}.calendar-mast-detail {display:none}
+  .calendar-mast-detail+.planner-columns {margin:0}.agenda-sheet > div:first-child {padding:0}
+  .month-sheet [role=gridcell] button {min-height:3.35rem}.month-sheet [role=grid] {padding:.35rem}
+  .month-sheet [role=columnheader] {padding:.55rem .2rem}
+  .file-cover,.agenda-date {padding:1rem}.course-mast {flex-wrap:wrap}
+  .file-identity {align-items:start;flex-wrap:wrap}.file-identity dl {display:flex;gap:.55rem;align-items:baseline;border:0;padding:0}.file-identity dd {font-size:1.35rem}
+  .file-toolbar,.file-ledger {padding-inline:.95rem}.ledger-row {grid-template-columns:2.8rem minmax(0,1fr);gap:.4rem .7rem}
+  .ledger-row>div:last-child:not(:nth-child(2)) {grid-column:2}
+}
+@media(prefers-reduced-motion:no-preference){
+  .course-file {animation:file-arrival 190ms ease-out}
+  .agenda-entries li[data-current],.ledger-row[data-current],.desk-confirmation {animation:record-confirm 380ms ease-out}
+  @keyframes file-arrival {from{transform:translateY(6px);opacity:.8}to{transform:none;opacity:1}}
+  @keyframes record-confirm {from{box-shadow:inset 7px 0 var(--deadline-action)}to{box-shadow:inset 3px 0 var(--accent-text)}}
+}

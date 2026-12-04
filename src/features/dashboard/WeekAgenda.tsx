@@ -124,7 +124,7 @@ export function WeekAgenda({ today, envelope, pending, storageStatus, onComplete
       <div className="px-3 pt-3 sm:px-5">
         <div role="status" aria-atomic="true">
           {confirmation && (
-            <p key={confirmation} className="study-enter mb-3 flex items-start gap-2 rounded-lg border border-[var(--status-success-border)] bg-[var(--status-success-bg)] px-3 py-2.5 text-sm text-[var(--status-success-text)]">
+            <p key={confirmation} className="desk-confirmation mb-3 flex items-start gap-2 rounded-lg border border-[var(--status-success-border)] bg-[var(--status-success-bg)] px-3 py-2.5 text-sm text-[var(--status-success-text)]">
               <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <span className="min-w-0 break-words">{confirmation}{!writable && " Alteração na sessão, sem confirmação de gravação local."}</span>
             </p>

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui";
 import { formatGradePtBR, formatLocalDatePtBR, formatStudyDurationPtBR } from "@/lib/domain";
 import { useStudyCore } from "@/state";
 import type { Subject } from "@/types";
+import { usePanelMotion } from "../workspaces/usePanelMotion";
 import { RecordEditor } from "../workspaces/RecordEditor";
 import { navigateWorkspace, returnToList } from "../workspaces/navigation";
 
@@ -30,6 +31,7 @@ export function SubjectWorkspace({ subject, params, average }: SubjectWorkspaceP
 
   const requestedTab = params.get("aba");
   const tab = requestedTab === "estudo" || requestedTab === "notas" ? requestedTab : "atividades";
+  const ledger = usePanelMotion(subject.id + "/" + tab, "detail");
   const canCreate = subject.status === "active" && state.status !== "corrupted";
   const belongsToSubject = (item: { subjectId: string }) => item.subjectId === subject.id;
 
@@ -65,14 +67,18 @@ export function SubjectWorkspace({ subject, params, average }: SubjectWorkspaceP
     ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
 
   return (
-    <section className="min-w-0 space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4" aria-labelledby="subject-heading">
+    <section className="course-file min-w-0" aria-labelledby="subject-heading">
       <Button className="lg:hidden" variant="outline" onClick={() => returnToList({
         disciplina: null, aba: null, registro: null,
         filtro: subject.status === "archived" ? "archived" : params.get("filtro"),
       }, "disciplina-" + subject.id)}>← Lista de disciplinas</Button>
 
-      <h2 id="subject-heading" tabIndex={-1} className="break-words text-2xl font-semibold">{subject.name}</h2>
-      <div className="flex flex-wrap gap-1" aria-label="Seções da disciplina" role="group">
+      <header className="file-cover">
+        <div className="work-label">{subject.status === "active" ? "Disciplina ativa" : "Disciplina arquivada"}{subject.term && " · " + subject.term}</div>
+        <div className="file-identity"><div><h2 id="subject-heading" tabIndex={-1} className="break-words text-2xl font-semibold">{subject.name}</h2>{subject.teacher && <p>{subject.teacher}</p>}</div>
+          <dl><dt>Média ponderada</dt><dd>{average}</dd></dl></div>
+      </header>
+      <div className="file-tabs" aria-label="Seções da disciplina" role="group">
         {Object.entries(sections).map(([key, label]) => (
           <Button key={key} id={"aba-" + key} size="sm"
             variant={tab === key ? "primary" : "outline"} aria-pressed={tab === key}
@@ -82,7 +88,7 @@ export function SubjectWorkspace({ subject, params, average }: SubjectWorkspaceP
         ))}
       </div>
 
-      {tab === "notas" && <p>Média ponderada · {average}</p>}
+      <div className="file-toolbar"><h3>{sections[tab]} <span>{records.length}</span></h3>
       {canCreate && (
         <div className="flex flex-wrap gap-2">
           {tab !== "estudo" && (
@@ -94,12 +100,15 @@ export function SubjectWorkspace({ subject, params, average }: SubjectWorkspaceP
             onClick={() => navigateWorkspace({ acao: "estudo" })}>Registrar estudo</Button>
         </div>
       )}
+      </div>
+      <div ref={ledger} className="file-ledger">
       {records.length === 0 && <p>Nenhum registro nesta seção.</p>}
       <ul className="divide-y divide-[var(--border-subtle)]">
         {records.map(item => (
-          <li key={item.id} id={"registro-" + item.id} tabIndex={-1} className="space-y-1 py-3">
-            <h3 className="break-words font-semibold">{item.title}</h3>
-            <p className="break-words">{formatLocalDatePtBR(item.date)}{item.detail && " · " + item.detail}</p>
+          <li key={item.id} id={"registro-" + item.id} tabIndex={-1} data-current={record === item.id || undefined} className="ledger-row">
+            <time dateTime={item.date} aria-label={formatLocalDatePtBR(item.date)}><strong>{item.date.slice(-2)}</strong><span>{new Intl.DateTimeFormat("pt-BR", {month:"short"}).format(new Date(item.date+"T12:00:00")).replace(".", "")}</span></time>
+            <div><h3 className="break-words font-semibold">{item.title}</h3>
+            <p className="break-words">{item.detail}</p></div>
             {item.action && (
               <div className="flex flex-wrap items-center gap-3">
                 <Link className="underline" href={"/calendario?" + new URLSearchParams({
@@ -113,7 +122,7 @@ export function SubjectWorkspace({ subject, params, average }: SubjectWorkspaceP
             )}
           </li>
         ))}
-      </ul>
+      </ul></div>
       {params.has("acao") && <RecordEditor params={params} subjectId={subject.id} />}
     </section>
   );

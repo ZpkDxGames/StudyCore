@@ -4,5 +4,6 @@
 @import "./styles/surfaces.css";
 @import "./styles/motion.css";
 @import "./styles/desk.css";
+@import "./styles/workspaces.css";
 
 @custom-variant dark (&:where(.dark, .dark *));

@@ -18,7 +18,6 @@ import {
   Input,
   LoadingSkeleton,
   ModalDialog,
-  PageHeader,
   SegmentedControl,
 } from "@/components/ui";
 import {
@@ -149,23 +148,14 @@ export function SubjectsView() {
   };
 
   return (
-    <div className="space-y-5">
-      <div className={selected ? "hidden lg:block" : undefined}>
-      <PageHeader
-        eyebrow="Organização acadêmica"
-        title="Suas disciplinas"
-        description="Acompanhe suas matérias, médias e pendências em um só lugar."
-        actions={
-          <Button onClick={openCreateModal}>
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Nova disciplina
-          </Button>
-        }
-      />
-
-      </div>
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div className={cn("min-w-0 space-y-3", selected && "hidden lg:block")}>
+    <div className="course-workspace">
+      <header className={cn("course-mast", selected && "course-mast-detail")}>
+        <div><p className="work-label"><BookOpen size={15} aria-hidden="true" /> Disciplinas</p>
+          <h2>Caderno de disciplinas</h2></div>
+        <Button onClick={openCreateModal}><Plus size={16} aria-hidden="true" />Nova disciplina</Button>
+      </header>
+      <div className="course-columns">
+      <div className={cn("course-index min-w-0 space-y-3", selected && "hidden lg:block")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedControl
           ariaLabel="Filtro de disciplinas"
@@ -220,7 +210,8 @@ export function SubjectsView() {
             return (
               <Card
                 key={subject.id}
-                className="min-w-0"
+                data-selected={selected?.subject.id === subject.id || undefined}
+                className="course-index-entry min-w-0"
               >
                 <CardHeader className="flex-row items-start gap-3 pb-2">
                   <BookOpen className="mt-0.5 h-5 w-5 shrink-0" style={{ color: subject.color }} aria-hidden="true" />
