@@ -55,7 +55,7 @@ export function CalendarView({ initialDate }: { initialDate?: LocalDateString } 
   function selectDate(date: string) {
     setKeyboardDate(date);
     navigateWorkspace({ dia: date, mes: null, registro: null });
-    requestAnimationFrame(() => document.getElementById("agenda-heading")?.focus({preventScroll: !window.matchMedia("(max-width: 767px)").matches}));
+    requestAnimationFrame(() => document.getElementById("agenda-heading")?.focus({preventScroll: window.innerWidth >= 768}));
   }
   function moveFocus(event: KeyboardEvent<HTMLButtonElement>, date: string) {
     const weekday = getWeekdayMondayIndex(date);

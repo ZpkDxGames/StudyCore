@@ -17,6 +17,9 @@ export function RecordEditor({ params, date, subjectId }: {
   const action = params.get("acao");
   if (!action || state.status === "corrupted") return null;
   const id = params.get("editar");
+  if (!id && subjectId && !state.envelope.subjects.some(subject => subject.id === subjectId && subject.status === "active")) {
+    return null;
+  }
   const clear = { acao: null, editar: null };
   const origin = history.state?.origin ?? "";
   const props: ContextFormProps = {
