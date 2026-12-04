@@ -1,0 +1,1996 @@
+[
+  {
+    "width": 1024,
+    "theme": "light",
+    "screen": "hoje",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1024,
+    "theme": "light",
+    "screen": "mes",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1024,
+    "theme": "light",
+    "screen": "dia",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1024,
+    "theme": "light",
+    "screen": "disciplinas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1024,
+    "theme": "light",
+    "screen": "notas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1024,
+    "theme": "dark",
+    "screen": "hoje",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1024,
+    "theme": "dark",
+    "screen": "mes",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1024,
+    "theme": "dark",
+    "screen": "dia",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1024,
+    "theme": "dark",
+    "screen": "disciplinas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1024,
+    "theme": "dark",
+    "screen": "notas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "screen": "hoje",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "screen": "mes",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "screen": "dia",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "screen": "disciplinas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "screen": "notas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "screen": "criar",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".sr-only"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "aside"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "header"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "div[aria-label=\"Navegação do calendário\"]"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".gap-5"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(13)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "screen": "seletor",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".sr-only"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "aside"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "header"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "div[aria-label=\"Navegação do calendário\"]"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".gap-5"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "#radix-_r_0_"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(15)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              "#radix-_r_1_"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#radix-_r_2_"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-subject\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-subject > span:nth-child(1)"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-title\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-title"
+            ],
+            "reason": "Fix any of the following:\n  Element has no value; test color contrast with a value entered"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-dueDate\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-dueDate"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-priority\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-priority > span:nth-child(1)"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-status\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-status > span:nth-child(1)"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-description\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-description"
+            ],
+            "reason": "Fix any of the following:\n  Element has no value; test color contrast with a value entered"
+          },
+          {
+            "target": [
+              ".pt-2 > .max-w-full.whitespace-normal.sm\\:whitespace-nowrap:nth-child(1)"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "button[type=\"submit\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "screen": "avaliacao",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".sr-only"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "aside"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "header"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "div[aria-label=\"Navegação do calendário\"]"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".gap-5"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(13)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "screen": "sessao",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".study-workspace"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"]:nth-child(11)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "screen": "hoje",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "screen": "mes",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "screen": "dia",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "screen": "disciplinas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "screen": "notas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "screen": "criar",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".sr-only"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "aside"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "header"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "div[aria-label=\"Navegação do calendário\"]"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".gap-5"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(13)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "screen": "seletor",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".sr-only"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "aside"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "header"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "div[aria-label=\"Navegação do calendário\"]"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".gap-5"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "#radix-_r_0_"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(15)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              "#radix-_r_1_"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#radix-_r_2_"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-subject\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-subject > span:nth-child(1)"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-title\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-title"
+            ],
+            "reason": "Fix any of the following:\n  Element has no value; test color contrast with a value entered"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-dueDate\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-dueDate"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-priority\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-priority > span:nth-child(1)"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-status\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-status > span:nth-child(1)"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-description\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-description"
+            ],
+            "reason": "Fix any of the following:\n  Element has no value; test color contrast with a value entered"
+          },
+          {
+            "target": [
+              ".pt-2 > .max-w-full.whitespace-normal.sm\\:whitespace-nowrap:nth-child(1)"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "button[type=\"submit\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "screen": "avaliacao",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".sr-only"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "aside"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "header"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "div[aria-label=\"Navegação do calendário\"]"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".gap-5"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(13)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "screen": "sessao",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".study-workspace"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"]:nth-child(11)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1920,
+    "theme": "light",
+    "screen": "hoje",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              "#semester-tab-2026-12-09 > .min-h-3.text-\\[9px\\].tabular-nums"
+            ],
+            "reason": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1920,
+    "theme": "light",
+    "screen": "mes",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1920,
+    "theme": "light",
+    "screen": "dia",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1920,
+    "theme": "light",
+    "screen": "disciplinas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1920,
+    "theme": "light",
+    "screen": "notas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 1920,
+    "theme": "dark",
+    "screen": "hoje",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              "#semester-tab-2026-12-09 > .min-h-3.text-\\[9px\\].tabular-nums"
+            ],
+            "reason": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1920,
+    "theme": "dark",
+    "screen": "mes",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1920,
+    "theme": "dark",
+    "screen": "dia",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1920,
+    "theme": "dark",
+    "screen": "disciplinas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 1920,
+    "theme": "dark",
+    "screen": "notas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 320,
+    "theme": "light",
+    "screen": "hoje",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 320,
+    "theme": "light",
+    "screen": "mes",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 320,
+    "theme": "light",
+    "screen": "dia",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 320,
+    "theme": "light",
+    "screen": "disciplinas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 320,
+    "theme": "light",
+    "screen": "notas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 320,
+    "theme": "dark",
+    "screen": "hoje",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 320,
+    "theme": "dark",
+    "screen": "mes",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 320,
+    "theme": "dark",
+    "screen": "dia",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 320,
+    "theme": "dark",
+    "screen": "disciplinas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 320,
+    "theme": "dark",
+    "screen": "notas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "screen": "hoje",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "screen": "mes",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "screen": "dia",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "screen": "disciplinas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "screen": "notas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "screen": "atividades",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "screen": "avaliacoes",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "screen": "estudos",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "screen": "desempenho",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              "tspan[x=\"172\"][dy=\"0.71em\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              "text[y=\"212\"][width=\"32\"][orientation=\"left\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "text[y=\"171.60000000000002\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "text[y=\"131.2\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "text[y=\"90.80000000000001\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "text[y=\"50.39999999999999\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "text[y=\"12\"][width=\"32\"][orientation=\"left\"] > tspan[dy=\"0.355em\"][x=\"24\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              "tspan[x=\"57.57142857142857\"][dy=\"0.71em\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              "tspan[x=\"96.71428571428571\"][dy=\"0.71em\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              "tspan[x=\"135.85714285714286\"][dy=\"0.71em\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              "tspan[x=\"175.00000000000003\"][dy=\"0.71em\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              "tspan[x=\"214.14285714285717\"][dy=\"0.71em\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              "tspan[x=\"253.2857142857143\"][dy=\"0.71em\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              "tspan[x=\"292.42857142857144\"][dy=\"0.71em\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              "text[y=\"212\"][width=\"38\"][x=\"30\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "text[y=\"161.5\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              "text[y=\"111\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              "text[y=\"60.5\"][width=\"38\"][x=\"30\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              "text[y=\"12\"][width=\"38\"][x=\"30\"] > tspan[x=\"30\"][dy=\"0.355em\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "screen": "configuracoes",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "screen": "criar",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".sr-only"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "header"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".gap-5"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(13)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "screen": "seletor",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".sr-only"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "header"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".gap-5"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "#radix-_r_0_"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(15)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              "#radix-_r_1_"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#radix-_r_2_"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-subject\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-subject > span:nth-child(1)"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-title\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-title"
+            ],
+            "reason": "Fix any of the following:\n  Element has no value; test color contrast with a value entered"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-dueDate\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-dueDate"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-priority\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-priority > span:nth-child(1)"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-status\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-status > span:nth-child(1)"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-description\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-description"
+            ],
+            "reason": "Fix any of the following:\n  Element has no value; test color contrast with a value entered"
+          },
+          {
+            "target": [
+              ".pt-2 > .max-w-full.whitespace-normal.sm\\:whitespace-nowrap:nth-child(1)"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "button[type=\"submit\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#radix-_r_6_"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "screen": "avaliacao",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".sr-only"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "header"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".gap-5"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(13)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "screen": "sessao",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".study-workspace"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"]:nth-child(11)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "screen": "hoje",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "screen": "mes",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "screen": "dia",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "screen": "disciplinas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "screen": "notas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "screen": "criar",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".sr-only"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "header"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".gap-5"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(13)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "screen": "seletor",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".sr-only"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "header"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".gap-5"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "#radix-_r_0_"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(15)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              "#radix-_r_1_"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#radix-_r_2_"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-subject\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-subject > span:nth-child(1)"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-title\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-title"
+            ],
+            "reason": "Fix any of the following:\n  Element has no value; test color contrast with a value entered"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-dueDate\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-dueDate"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-priority\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-priority > span:nth-child(1)"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-status\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-status > span:nth-child(1)"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "label[for=\"assignment-description\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#assignment-description"
+            ],
+            "reason": "Fix any of the following:\n  Element has no value; test color contrast with a value entered"
+          },
+          {
+            "target": [
+              ".pt-2 > .max-w-full.whitespace-normal.sm\\:whitespace-nowrap:nth-child(1)"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "button[type=\"submit\"]"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "#radix-_r_6_"
+            ],
+            "reason": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "screen": "avaliacao",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".sr-only"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "header"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".gap-5"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(13)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "screen": "sessao",
+    "errors": [],
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".study-workspace"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"]:nth-child(11)"
+            ],
+            "reason": "Fix all of the following:\n  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      }
+    ],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 768,
+    "theme": "light",
+    "screen": "hoje",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 768,
+    "theme": "light",
+    "screen": "mes",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 768,
+    "theme": "light",
+    "screen": "dia",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 768,
+    "theme": "light",
+    "screen": "disciplinas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 768,
+    "theme": "light",
+    "screen": "notas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "light"
+  },
+  {
+    "width": 768,
+    "theme": "dark",
+    "screen": "hoje",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 768,
+    "theme": "dark",
+    "screen": "mes",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 768,
+    "theme": "dark",
+    "screen": "dia",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 768,
+    "theme": "dark",
+    "screen": "disciplinas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  },
+  {
+    "width": 768,
+    "theme": "dark",
+    "screen": "notas",
+    "errors": [],
+    "violations": [],
+    "incomplete": [],
+    "overflow": 0,
+    "actualTheme": "dark"
+  }
+]

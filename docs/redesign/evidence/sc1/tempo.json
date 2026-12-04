@@ -1,0 +1,70 @@
+[
+  {
+    "width": 390,
+    "version": "foundation",
+    "median": 3.0,
+    "samples": [
+      4,
+      3,
+      4,
+      3,
+      3,
+      3,
+      2,
+      3,
+      2,
+      4
+    ]
+  },
+  {
+    "width": 390,
+    "version": "sc1",
+    "median": 3.0,
+    "samples": [
+      6,
+      4,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      5,
+      3
+    ]
+  },
+  {
+    "width": 1440,
+    "version": "foundation",
+    "median": 3.0,
+    "samples": [
+      3,
+      4,
+      4,
+      2,
+      3,
+      3,
+      2,
+      3,
+      2,
+      2
+    ]
+  },
+  {
+    "width": 1440,
+    "version": "sc1",
+    "median": 3.0,
+    "samples": [
+      4,
+      5,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      3
+    ]
+  }
+]
