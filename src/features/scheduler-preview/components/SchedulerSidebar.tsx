@@ -155,7 +155,11 @@ export function SchedulerSidebar({
                     }`}
                     aria-hidden="true"
                   />
-                  <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <Calendar
+                    className="h-4 w-4 shrink-0"
+                    style={{ color: "var(--sc5-kpi-indigo-accent)" }}
+                    aria-hidden="true"
+                  />
                   <span className="truncate">{copy.brand.navPlan}</span>
                 </span>
               </button>
@@ -180,6 +184,7 @@ export function SchedulerSidebar({
                   />
                   <CheckSquare
                     className="h-4 w-4 shrink-0"
+                    style={{ color: "var(--sc5-kpi-sage-accent)" }}
                     aria-hidden="true"
                   />
                   <span className="truncate">{copy.brand.navAssignments}</span>
@@ -212,7 +217,11 @@ export function SchedulerSidebar({
                     }`}
                     aria-hidden="true"
                   />
-                  <Bell className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <Bell
+                    className="h-4 w-4 shrink-0"
+                    style={{ color: "var(--sc5-kpi-violet-accent)" }}
+                    aria-hidden="true"
+                  />
                   <span className="truncate">{copy.brand.navAssessments}</span>
                 </span>
                 {fixtureLoaded && upcomingRemindersCount > 0 ? (
@@ -247,7 +256,11 @@ export function SchedulerSidebar({
                     }`}
                     aria-hidden="true"
                   />
-                  <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <BookOpen
+                    className="h-4 w-4 shrink-0"
+                    style={{ color: "var(--sc5-kpi-indigo-accent)" }}
+                    aria-hidden="true"
+                  />
                   <span className="truncate">{copy.brand.navSubjects}</span>
                 </span>
                 {fixtureLoaded && activeSubjectsCount > 0 ? (
@@ -276,7 +289,11 @@ export function SchedulerSidebar({
                     }`}
                     aria-hidden="true"
                   />
-                  <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <Clock
+                    className="h-4 w-4 shrink-0"
+                    style={{ color: "var(--sc5-kpi-sky-accent)" }}
+                    aria-hidden="true"
+                  />
                   <span className="truncate">{copy.brand.navStudy}</span>
                 </span>
               </button>
@@ -299,7 +316,11 @@ export function SchedulerSidebar({
                     }`}
                     aria-hidden="true"
                   />
-                  <BarChart3 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <BarChart3
+                    className="h-4 w-4 shrink-0"
+                    style={{ color: "var(--sc5-kpi-amber-accent)" }}
+                    aria-hidden="true"
+                  />
                   <span className="truncate">{copy.brand.navPerformance}</span>
                 </span>
               </button>

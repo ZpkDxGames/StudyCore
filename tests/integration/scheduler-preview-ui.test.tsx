@@ -2,6 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { computeDropdownViewportLayout } from "@/features/scheduler-preview/components/CompactSectionNav";
 import { SchedulerPreviewApp } from "@/features/scheduler-preview/SchedulerPreviewApp";
 
 function mockViewportWidth(widthPx: number) {
@@ -975,7 +976,7 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
     window.history.replaceState(null, "", "/");
   });
 
-  it("renders working 6-section compact navigation bar below 1280px without disturbing legacy back link", async () => {
+  it("renders accessible phone disclosure below 768px and 6-section inline tablet navigation at 768px without disturbing legacy back link", async () => {
     mockViewportWidth(390);
     await act(async () => {
       root.render(<SchedulerPreviewApp defaultFixtureLoaded />);
@@ -983,27 +984,65 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
 
     const compactBar = container.querySelector("[data-sc5-compact-bar]")!;
     expect(compactBar.querySelector('a[href="/"]')).not.toBeNull();
-    expect(
-      compactBar.querySelectorAll("[data-sc5-compact-nav-section]"),
-    ).toHaveLength(6);
 
-    // Navigate to Atividades, Avaliações, Disciplinas, Estudos, and Desempenho from compact bar
-    for (const [section, selector] of [
-      ["assignments", '[data-sc5-daily-assignments="loaded"]'],
-      ["assessments", '[data-sc5-daily-assessments="loaded"]'],
-      ["subjects", '[data-sc5-academic-subjects="loaded"]'],
-      ["study", '[data-sc5-academic-study="loaded"]'],
-      ["performance", '[data-sc5-academic-performance="loaded"]'],
+    // Phone (<768px): single disclosure trigger showing active section; tablet inline bar is CSS-hidden below md
+    const trigger = compactBar.querySelector<HTMLButtonElement>(
+      "[data-sc5-compact-nav-trigger]",
+    )!;
+    expect(trigger).not.toBeNull();
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(trigger.textContent).toContain("Planejar");
+    expect(
+      compactBar.querySelector("[data-sc5-tablet-nav-list]")?.className,
+    ).toContain("hidden");
+    expect(
+      compactBar.querySelector("[data-sc5-tablet-nav-list]")?.className,
+    ).toContain("md:grid");
+
+    // Navigate to Atividades, Avaliações, Disciplinas, Estudos, and Desempenho via phone disclosure
+    for (const [section, label, selector] of [
+      ["assignments", "Atividades", '[data-sc5-daily-assignments="loaded"]'],
+      ["assessments", "Avaliações", '[data-sc5-daily-assessments="loaded"]'],
+      ["subjects", "Disciplinas", '[data-sc5-academic-subjects="loaded"]'],
+      ["study", "Estudos", '[data-sc5-academic-study="loaded"]'],
+      ["performance", "Desempenho", '[data-sc5-academic-performance="loaded"]'],
     ] as const) {
       await act(async () => {
-        compactBar
+        trigger.click();
+      });
+      const panel = compactBar.querySelector("[data-sc5-compact-nav-panel]")!;
+      expect(panel).not.toBeNull();
+      // Disclosure uses native buttons inside <nav>, never ARIA menu/menuitem roles
+      expect(panel.querySelector('[role="menu"], [role="menuitem"]')).toBeNull();
+
+      await act(async () => {
+        panel
           .querySelector<HTMLButtonElement>(
-            `[data-sc5-compact-nav-section="${section}"]`,
+            `[data-sc5-mobile-nav-option="${section}"]`,
           )!
           .click();
       });
+      expect(compactBar.querySelector("[data-sc5-compact-nav-panel]")).toBeNull();
+      expect(trigger.getAttribute("aria-expanded")).toBe("false");
+      expect(trigger.textContent).toContain(label);
       expect(container.querySelector(selector)).not.toBeNull();
     }
+
+    // Tablet (768px): inline 6-section navigation buttons remain intact and functional
+    mockViewportWidth(768);
+    expect(
+      compactBar.querySelectorAll("[data-sc5-compact-nav-section]"),
+    ).toHaveLength(6);
+    await act(async () => {
+      compactBar
+        .querySelector<HTMLButtonElement>(
+          '[data-sc5-compact-nav-section="plan"]',
+        )!
+        .click();
+    });
+    expect(
+      container.querySelector(".sc5-root")?.getAttribute("data-sc5-active-section"),
+    ).toBe("plan");
 
     window.history.replaceState(null, "", "/");
   });
@@ -1279,7 +1318,7 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
   });
 
   it("keeps all compact controls inside a semantic banner header and avoids duplicate landmarks across all 6 preview sections", async () => {
-    for (const width of [390, 1279, 1280, 1440]) {
+    for (const width of [320, 390, 767, 768, 1279, 1280, 1440]) {
       mockViewportWidth(width);
       for (const section of [
         "plan",
@@ -1304,7 +1343,7 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
         const main = mains[0]!;
         expect(main.id).toBe("sc5-main-schedule");
 
-        // Compact bar is a top-level semantic <header> (banner) hidden at xl+, containing back link, theme controls, and labelled nav
+        // Compact bar is a top-level semantic <header> (banner) hidden at xl+, containing back link, theme controls, and one labelled nav
         const compactBar = container.querySelector<HTMLElement>(
           "[data-sc5-compact-bar]",
         )!;
@@ -1315,8 +1354,10 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
         expect(
           compactBar.querySelector('[data-sc5-theme-control="compact"]'),
         ).not.toBeNull();
-        const compactNav = compactBar.querySelector('nav[aria-label="ÁREA DE ESTUDO"]');
-        expect(compactNav).not.toBeNull();
+        const compactNavs = compactBar.querySelectorAll(
+          'nav[aria-label="ÁREA DE ESTUDO"]',
+        );
+        expect(compactNavs).toHaveLength(1);
 
         // Section <header> sits inside <main> so only compactBar is a top-level banner (zero duplicate banner landmarks)
         const allHeaders = Array.from(container.querySelectorAll("header"));
@@ -1759,6 +1800,558 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
       root = createRoot(container);
     }
 
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("handles phone disclosure Escape focus recovery, outside dismissal, non-color current cue, useful post-selection focus, breakpoint exit (767->768), and hashchange", async () => {
+    const tabletListeners = new Set<(event: MediaQueryListEvent) => void>();
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: (query: string) => {
+        const minWidthMatch = query.match(/min-width:\s*(\d+)px/);
+        const matches = minWidthMatch ? 390 >= Number(minWidthMatch[1]) : false;
+        return {
+          matches,
+          media: query,
+          onchange: null,
+          addEventListener: (
+            type: string,
+            cb: (event: MediaQueryListEvent) => void,
+          ) => {
+            if (type === "change" && query.includes("768px")) {
+              tabletListeners.add(cb);
+            }
+          },
+          removeEventListener: (
+            type: string,
+            cb: (event: MediaQueryListEvent) => void,
+          ) => {
+            if (type === "change" && query.includes("768px")) {
+              tabletListeners.delete(cb);
+            }
+          },
+          addListener: () => {},
+          removeListener: () => {},
+          dispatchEvent: () => false,
+        };
+      },
+    });
+
+    await act(async () => {
+      root.render(<SchedulerPreviewApp defaultFixtureLoaded />);
+    });
+
+    const trigger = container.querySelector<HTMLButtonElement>(
+      "[data-sc5-compact-nav-trigger]",
+    )!;
+    expect(trigger).not.toBeNull();
+    expect(trigger.className).toContain("min-h-11");
+
+    // 1. Open disclosure -> shows 6 options with non-color "Atual" + aria-current="page" on Planejar + scroll clamping
+    await act(async () => {
+      trigger.focus();
+      trigger.click();
+    });
+    const panel = container.querySelector<HTMLElement>(
+      "[data-sc5-compact-nav-panel]",
+    )!;
+    expect(panel).not.toBeNull();
+    expect(panel.className).toContain("overflow-y-auto");
+    expect(panel.querySelectorAll("[data-sc5-mobile-nav-option]")).toHaveLength(
+      6,
+    );
+    const activeOption = panel.querySelector<HTMLButtonElement>(
+      '[data-sc5-mobile-nav-option="plan"]',
+    )!;
+    expect(activeOption.getAttribute("aria-current")).toBe("page");
+    expect(activeOption.textContent).toContain("Atual");
+
+    // 2. Escape dismisses disclosure and restores exact focus to trigger
+    await act(async () => {
+      document.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          code: "Escape",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+    expect(container.querySelector("[data-sc5-compact-nav-panel]")).toBeNull();
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(trigger);
+
+    // 3. Outside pointer dismissal closes disclosure cleanly
+    await act(async () => {
+      trigger.click();
+    });
+    expect(
+      container.querySelector("[data-sc5-compact-nav-panel]"),
+    ).not.toBeNull();
+    await act(async () => {
+      container
+        .querySelector("main")!
+        .dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    });
+    expect(container.querySelector("[data-sc5-compact-nav-panel]")).toBeNull();
+
+    // 4. Breakpoint transition >=768px auto-dismisses open disclosure
+    await act(async () => {
+      trigger.click();
+    });
+    expect(
+      container.querySelector("[data-sc5-compact-nav-panel]"),
+    ).not.toBeNull();
+    await act(async () => {
+      for (const listener of tabletListeners) {
+        listener({ matches: true } as MediaQueryListEvent);
+      }
+    });
+    expect(container.querySelector("[data-sc5-compact-nav-panel]")).toBeNull();
+
+    // 5. Selecting another section moves useful focus to #sc5-main-schedule (never BODY)
+    await act(async () => {
+      trigger.click();
+    });
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>(
+          '[data-sc5-mobile-nav-option="performance"]',
+        )!
+        .click();
+    });
+    expect(
+      container.querySelector(".sc5-root")?.getAttribute("data-sc5-active-section"),
+    ).toBe("performance");
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(
+        container.querySelector("#sc5-main-schedule"),
+      );
+    });
+
+    // 6. Direct hashchange updates section cleanly
+    window.history.replaceState(null, "", "#estudos");
+    await act(async () => {
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(
+      container.querySelector(".sc5-root")?.getAttribute("data-sc5-active-section"),
+    ).toBe("study");
+
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("renders accessible Desempenho charts without aria-prohibited-attr, marks true zero at origin without nonzero bar, separates ungraded subjects, and handles empty/single weekly study states", async () => {
+    mockViewportWidth(1440);
+    await act(async () => {
+      root.render(
+        <SchedulerPreviewApp
+          defaultFixtureLoaded
+          defaultSection="performance"
+        />,
+      );
+    });
+
+    const perfRoot = container.querySelector<HTMLElement>(
+      '[data-sc5-academic-performance="loaded"]',
+    )!;
+    expect(perfRoot).not.toBeNull();
+
+    // No generic <div> inside Desempenho carries aria-label (prevents axe aria-prohibited-attr)
+    const divsWithAriaLabel = Array.from(
+      perfRoot.querySelectorAll("div[aria-label]"),
+    ).filter((el) => !el.hasAttribute("role"));
+    expect(divsWithAriaLabel).toHaveLength(0);
+
+    // Visual charts are decorative (aria-hidden="true") paired with real named semantic tables
+    expect(
+      perfRoot
+        .querySelector("[data-sc5-perf-grade-chart]")
+        ?.getAttribute("aria-hidden"),
+    ).toBe("true");
+    expect(
+      perfRoot
+        .querySelector("[data-sc5-perf-study-chart]")
+        ?.getAttribute("aria-hidden"),
+    ).toBe("true");
+    expect(perfRoot.querySelectorAll("table")).toHaveLength(2);
+
+    // Opt in to mixed-weight + real zero sample
+    await act(async () => {
+      perfRoot
+        .querySelector<HTMLButtonElement>("[data-sc5-load-graded-sample]")!
+        .click();
+    });
+
+    // Explicit 0-10 scale labels present
+    const scaleText =
+      perfRoot.querySelector("[data-sc5-perf-grade-scale]")?.textContent ?? "";
+    expect(scaleText).toContain("0");
+    expect(scaleText).toContain("2,5");
+    expect(scaleText).toContain("5");
+    expect(scaleText).toContain("7,5");
+    expect(scaleText).toContain("10");
+
+    // True zero (Banco de Dados = 0,00) is marked at origin with ZERO-length bar (no filled bar segment!)
+    expect(
+      perfRoot.querySelector('[data-sc5-perf-zero-origin="subj-bd"]'),
+    ).not.toBeNull();
+    expect(
+      perfRoot.querySelector('[data-sc5-perf-origin-marker="subj-bd"]'),
+    ).not.toBeNull();
+    expect(
+      perfRoot.querySelector('[data-sc5-perf-grade-fill="subj-bd"]'),
+    ).toBeNull();
+
+    // Positive averages render proportional bars (Cálculo II = 80%, Estruturas de Dados = 85%)
+    expect(
+      perfRoot
+        .querySelector<HTMLElement>('[data-sc5-perf-grade-fill="subj-calc-2"]')
+        ?.style.width,
+    ).toBe("80%");
+    expect(
+      perfRoot
+        .querySelector<HTMLElement>('[data-sc5-perf-grade-fill="subj-ed"]')
+        ?.style.width,
+    ).toBe("85%");
+
+    // Ungraded Matemática Discreta is separated outside 0-10 chart (never plotted as zero)
+    expect(
+      perfRoot.querySelector('[data-sc5-perf-ungraded-pill="subj-md"]'),
+    ).not.toBeNull();
+    expect(
+      perfRoot.querySelector('[data-sc5-perf-grade-bar="subj-md"]'),
+    ).toBeNull();
+
+    // Exact fixture totals remain 5,50 overall & 270 min (4h 30min) weekly study with nice y-axis ticks (90m / 45m / 0m)
+    expect(
+      perfRoot.querySelector("[data-sc5-perf-overall-average]")?.textContent,
+    ).toBe("5,50");
+    expect(
+      perfRoot.querySelector("[data-sc5-perf-weekly-minutes]")?.textContent,
+    ).toBe("4h 30min");
+    expect(
+      perfRoot.querySelector("[data-sc5-perf-study-scale]")?.textContent,
+    ).toContain("90m");
+    expect(
+      perfRoot.querySelector('[data-sc5-perf-study-state="normal"]'),
+    ).not.toBeNull();
+
+    // Single-record state: filter by Estruturas de Dados (only Tue 90 min)
+    const subjectFilter = perfRoot.querySelector<HTMLSelectElement>(
+      "#sc5-perf-study-subject-filter",
+    )!;
+    await act(async () => {
+      setFieldValue(subjectFilter, "subj-ed");
+    });
+    expect(
+      perfRoot.querySelector('[data-sc5-perf-study-state="single"]'),
+    ).not.toBeNull();
+    expect(
+      perfRoot.querySelector("[data-sc5-perf-weekly-minutes]")?.textContent,
+    ).toBe("1h 30min");
+
+    // All-zero state: filter by Matemática Discreta (0 min in Dec 7-13) shows empty card + preserves 7-day table
+    await act(async () => {
+      setFieldValue(subjectFilter, "subj-md");
+    });
+    expect(perfRoot.querySelector("[data-sc5-perf-study-empty]")).not.toBeNull();
+    expect(perfRoot.querySelectorAll("[data-sc5-perf-study-row]")).toHaveLength(
+      7,
+    );
+    expect(perfRoot.querySelector('a[href="/avaliacoes"]')).not.toBeNull();
+    expect(perfRoot.querySelector('a[href="/desempenho"]')).not.toBeNull();
+
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("preserves keyboard focus across 767/768 and 1279/1280 breakpoint changes for both trigger and focused options without stealing focus from content", async () => {
+    let currentWidth = 767;
+    const listenersByQuery = new Map<
+      string,
+      Set<(event: MediaQueryListEvent) => void>
+    >();
+
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: (query: string) => {
+        const minWidthMatch = query.match(/min-width:\s*(\d+)px/);
+        const minWidth = minWidthMatch ? Number(minWidthMatch[1]) : 0;
+        return {
+          get matches() {
+            return currentWidth >= minWidth;
+          },
+          media: query,
+          onchange: null,
+          addEventListener: (
+            type: string,
+            cb: (event: MediaQueryListEvent) => void,
+          ) => {
+            if (type !== "change") {
+              return;
+            }
+            const set = listenersByQuery.get(query) ?? new Set();
+            set.add(cb);
+            listenersByQuery.set(query, set);
+          },
+          removeEventListener: (
+            type: string,
+            cb: (event: MediaQueryListEvent) => void,
+          ) => {
+            if (type !== "change") {
+              return;
+            }
+            listenersByQuery.get(query)?.delete(cb);
+          },
+          addListener: () => {},
+          removeListener: () => {},
+          dispatchEvent: () => false,
+        };
+      },
+    });
+
+    const resizeTo = async (nextWidth: number, simulateBrowserBlur = true) => {
+      const prevWidth = currentWidth;
+      currentWidth = nextWidth;
+      await act(async () => {
+        // Real Chromium drops activeElement to document.body when display:none hides the focused control
+        if (simulateBrowserBlur && document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+        for (const [query, callbacks] of listenersByQuery.entries()) {
+          const minWidthMatch = query.match(/min-width:\s*(\d+)px/);
+          if (!minWidthMatch) {
+            continue;
+          }
+          const minWidth = Number(minWidthMatch[1]);
+          const prevMatches = prevWidth >= minWidth;
+          const nextMatches = nextWidth >= minWidth;
+          if (prevMatches !== nextMatches) {
+            for (const cb of callbacks) {
+              cb({
+                matches: nextMatches,
+                media: query,
+              } as MediaQueryListEvent);
+            }
+          }
+        }
+        window.dispatchEvent(new Event("resize"));
+      });
+    };
+
+    await act(async () => {
+      root.render(<SchedulerPreviewApp defaultFixtureLoaded />);
+    });
+
+    const trigger = container.querySelector<HTMLButtonElement>(
+      "[data-sc5-compact-nav-trigger]",
+    )!;
+
+    // 1. 767 -> 768 while focused on phone option "Planejar" -> closes dropdown & focuses inline "Planejar"
+    await act(async () => {
+      trigger.click();
+    });
+    const planMobileOption = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-mobile-nav-option="plan"]',
+    )!;
+    await act(async () => {
+      planMobileOption.focus();
+    });
+    expect(document.activeElement).toBe(planMobileOption);
+
+    await resizeTo(768);
+    expect(container.querySelector("[data-sc5-compact-nav-panel]")).toBeNull();
+    expect(document.activeElement).toBe(
+      container.querySelector('[data-sc5-compact-nav-section="plan"]'),
+    );
+
+    // 2. 768 -> 767 while focused on inline "Desempenho" -> focuses phone disclosure trigger (not BODY)
+    const inlinePerfBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-compact-nav-section="performance"]',
+    )!;
+    await act(async () => {
+      inlinePerfBtn.focus();
+    });
+    expect(document.activeElement).toBe(inlinePerfBtn);
+
+    await resizeTo(767);
+    expect(document.activeElement).toBe(trigger);
+
+    // 3. 767 -> 768 while focused on phone trigger on "Estudos" -> focuses inline "Estudos"
+    await act(async () => {
+      trigger.click();
+    });
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>('[data-sc5-mobile-nav-option="study"]')!
+        .click();
+    });
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(
+        container.querySelector("#sc5-main-schedule"),
+      );
+    });
+    await act(async () => {
+      trigger.focus();
+    });
+    await resizeTo(768);
+    expect(document.activeElement).toBe(
+      container.querySelector('[data-sc5-compact-nav-section="study"]'),
+    );
+
+    // 4. 1279 -> 1280 while focused on inline "Desempenho" -> focuses desktop sidebar "Desempenho"
+    await resizeTo(1279, false);
+    await act(async () => {
+      inlinePerfBtn.focus();
+    });
+    await resizeTo(1280);
+    expect(document.activeElement).toBe(
+      container.querySelector('[data-sc5-nav-section="performance"]'),
+    );
+
+    // 5. 1280 -> 1279 while focused on desktop sidebar "Avaliações" -> focuses inline "Avaliações"
+    const desktopAsmtBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-nav-section="assessments"]',
+    )!;
+    await act(async () => {
+      desktopAsmtBtn.focus();
+    });
+    await resizeTo(1279);
+    expect(document.activeElement).toBe(
+      container.querySelector('[data-sc5-compact-nav-section="assessments"]'),
+    );
+
+    // 6. Never steal focus from non-nav content controls across breakpoint resizes
+    const contentControl = container.querySelector<HTMLButtonElement>(
+      "main button",
+    )!;
+    expect(contentControl).not.toBeNull();
+    await act(async () => {
+      contentControl.focus();
+    });
+    expect(document.activeElement).toBe(contentControl);
+    await resizeTo(767, false);
+    expect(document.activeElement).toBe(contentControl);
+    await resizeTo(1280, false);
+    expect(document.activeElement).toBe(contentControl);
+
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("clamps the open phone dropdown strictly within the visual viewport across 320x568, 390x400, 667x375, scrolled, and large-text/zoom states", async () => {
+    // 1. Pure geometry verification against all reported short/scrolled/zoomed viewports
+    const phone320 = computeDropdownViewportLayout(
+      { top: 152, bottom: 196, height: 44 },
+      { top: 0, height: 568 },
+    );
+    expect(phone320.placement).toBe("below");
+    expect(196 + phone320.gap + phone320.maxHeight).toBeLessThanOrEqual(568);
+    expect(phone320.maxHeight).toBe(352);
+
+    const short390 = computeDropdownViewportLayout(
+      { top: 152, bottom: 196, height: 44 },
+      { top: 0, height: 400 },
+    );
+    expect(short390.placement).toBe("below");
+    expect(196 + short390.gap + short390.maxHeight).toBeLessThanOrEqual(400);
+    expect(short390.maxHeight).toBe(184);
+
+    const landscape667 = computeDropdownViewportLayout(
+      { top: 88, bottom: 132, height: 44 },
+      { top: 0, height: 375 },
+    );
+    expect(landscape667.placement).toBe("below");
+    expect(132 + landscape667.gap + landscape667.maxHeight).toBeLessThanOrEqual(
+      375,
+    );
+    expect(landscape667.maxHeight).toBe(223);
+
+    const scrolledShort = computeDropdownViewportLayout(
+      { top: 52, bottom: 96, height: 44 },
+      { top: 0, height: 400 },
+    );
+    expect(scrolledShort.placement).toBe("below");
+    expect(96 + scrolledShort.gap + scrolledShort.maxHeight).toBeLessThanOrEqual(
+      400,
+    );
+    expect(scrolledShort.maxHeight).toBe(284);
+
+    // Large text / zoomed low anchor: flips above when space below is cramped and space above is larger
+    const zoomedLowAnchor = computeDropdownViewportLayout(
+      { top: 290, bottom: 334, height: 44 },
+      { top: 0, height: 400 },
+    );
+    expect(zoomedLowAnchor.placement).toBe("above");
+    expect(290 - zoomedLowAnchor.gap - zoomedLowAnchor.maxHeight).toBeGreaterThanOrEqual(
+      0,
+    );
+    expect(zoomedLowAnchor.maxHeight).toBe(270);
+
+    // 2. Live DOM integration: panel applies measured maxHeight/placement and updates on scroll & zoom
+    mockViewportWidth(390);
+    const originalInnerHeight = window.innerHeight;
+    Object.defineProperty(window, "innerHeight", {
+      writable: true,
+      configurable: true,
+      value: 400,
+    });
+
+    await act(async () => {
+      root.render(<SchedulerPreviewApp defaultFixtureLoaded />);
+    });
+
+    const trigger = container.querySelector<HTMLButtonElement>(
+      "[data-sc5-compact-nav-trigger]",
+    )!;
+    let mockRect = {
+      top: 152,
+      bottom: 196,
+      left: 12,
+      right: 378,
+      width: 366,
+      height: 44,
+      x: 12,
+      y: 152,
+      toJSON: () => ({}),
+    };
+    vi.spyOn(trigger, "getBoundingClientRect").mockImplementation(() => mockRect);
+
+    await act(async () => {
+      trigger.click();
+    });
+
+    const panel = container.querySelector<HTMLElement>(
+      "[data-sc5-compact-nav-panel]",
+    )!;
+    expect(panel).not.toBeNull();
+    expect(panel.getAttribute("data-sc5-panel-placement")).toBe("below");
+    expect(panel.style.maxHeight).toBe("184px");
+    expect(panel.className).toContain("overflow-y-auto");
+    expect(panel.querySelectorAll("[data-sc5-mobile-nav-option]")).toHaveLength(
+      6,
+    );
+
+    // Simulate page scroll shifting anchor higher -> panel expands dynamically to 284px still within 400px
+    mockRect = { ...mockRect, top: 52, bottom: 96, y: 52 };
+    await act(async () => {
+      window.dispatchEvent(new Event("scroll"));
+    });
+    expect(panel.getAttribute("data-sc5-panel-placement")).toBe("below");
+    expect(panel.style.maxHeight).toBe("284px");
+
+    // Simulate large-text / zoomed low anchor -> panel flips above cleanly within viewport
+    mockRect = { ...mockRect, top: 290, bottom: 334, y: 290 };
+    await act(async () => {
+      window.dispatchEvent(new Event("resize"));
+    });
+    expect(panel.getAttribute("data-sc5-panel-placement")).toBe("above");
+    expect(panel.style.maxHeight).toBe("270px");
+
+    Object.defineProperty(window, "innerHeight", {
+      writable: true,
+      configurable: true,
+      value: originalInnerHeight,
+    });
     window.history.replaceState(null, "", "/");
   });
 });

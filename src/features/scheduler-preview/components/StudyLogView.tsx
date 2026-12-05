@@ -382,9 +382,19 @@ export function StudyLogView({
         </div>
 
         <dl className="grid grid-cols-1 gap-2.5 border-t border-[var(--sc5-border)] pt-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] px-3.5 py-2.5">
-            <dt className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--sc5-text-muted)]">
-              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+          <div
+            className="sc5-kpi-card rounded-xl border px-3.5 py-2.5"
+            style={{
+              backgroundColor: "var(--sc5-kpi-sky-bg)",
+              borderColor: "var(--sc5-kpi-sky-border)",
+            }}
+          >
+            <dt className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--sc5-text-secondary)]">
+              <Clock
+                className="h-3.5 w-3.5"
+                style={{ color: "var(--sc5-kpi-sky-accent)" }}
+                aria-hidden="true"
+              />
               <span>Total na semana (Seg–Dom)</span>
             </dt>
             <dd
@@ -398,9 +408,19 @@ export function StudyLogView({
             </dd>
           </div>
 
-          <div className="rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] px-3.5 py-2.5">
-            <dt className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--sc5-text-muted)]">
-              <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+          <div
+            className="sc5-kpi-card rounded-xl border px-3.5 py-2.5"
+            style={{
+              backgroundColor: "var(--sc5-kpi-sage-bg)",
+              borderColor: "var(--sc5-kpi-sage-border)",
+            }}
+          >
+            <dt className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--sc5-text-secondary)]">
+              <CalendarDays
+                className="h-3.5 w-3.5"
+                style={{ color: "var(--sc5-kpi-sage-accent)" }}
+                aria-hidden="true"
+              />
               <span>Sessões na semana</span>
             </dt>
             <dd className="mt-1 text-lg font-bold tabular-nums text-[var(--sc5-text)]">
@@ -408,9 +428,19 @@ export function StudyLogView({
             </dd>
           </div>
 
-          <div className="rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] px-3.5 py-2.5">
-            <dt className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--sc5-text-muted)]">
-              <History className="h-3.5 w-3.5" aria-hidden="true" />
+          <div
+            className="sc5-kpi-card rounded-xl border px-3.5 py-2.5"
+            style={{
+              backgroundColor: "var(--sc5-kpi-indigo-bg)",
+              borderColor: "var(--sc5-kpi-indigo-border)",
+            }}
+          >
+            <dt className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--sc5-text-secondary)]">
+              <History
+                className="h-3.5 w-3.5"
+                style={{ color: "var(--sc5-kpi-indigo-accent)" }}
+                aria-hidden="true"
+              />
               <span>Total acumulado</span>
             </dt>
             <dd

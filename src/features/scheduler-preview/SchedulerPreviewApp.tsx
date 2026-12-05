@@ -3,12 +3,7 @@
 import {
   AlertTriangle,
   ArrowLeft,
-  BarChart3,
-  Bell,
-  BookOpen,
-  Calendar,
   CheckCircle2,
-  CheckSquare,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -39,6 +34,7 @@ import type {
 } from "@/types";
 import { AssessmentsDailyView } from "./components/AssessmentsDailyView";
 import { AssignmentsDailyView } from "./components/AssignmentsDailyView";
+import { CompactSectionNav } from "./components/CompactSectionNav";
 import { ConflictInspectorContent } from "./components/ConflictInspectorContent";
 import { MobileInspectorSheet } from "./components/MobileInspectorSheet";
 import { PerformanceAcademicView } from "./components/PerformanceAcademicView";
@@ -85,7 +81,20 @@ import type {
   TimedOccurrence,
 } from "./types";
 
+const TABLET_MEDIA_QUERY = "(min-width: 768px)";
 const DESKTOP_MEDIA_QUERY = "(min-width: 1280px)";
+
+type NavSurface =
+  | "phone-trigger"
+  | "phone-option"
+  | "tablet-inline"
+  | "desktop-sidebar";
+
+interface TrackedNavFocus {
+  readonly surface: NavSurface;
+  readonly section: DailyWorkSection;
+  readonly element: HTMLElement;
+}
 
 const SECTION_HASH: Record<DailyWorkSection, string> = {
   plan: "#planejar",
@@ -105,6 +114,47 @@ function isDailyWorkSection(value: unknown): value is DailyWorkSection {
     value === "study" ||
     value === "performance"
   );
+}
+
+function identifyNavFocus(
+  target: EventTarget | null,
+  activeSection: DailyWorkSection,
+): TrackedNavFocus | null {
+  if (!(target instanceof HTMLElement)) {
+    return null;
+  }
+  if (target.hasAttribute("data-sc5-compact-nav-trigger")) {
+    return {
+      surface: "phone-trigger",
+      section: activeSection,
+      element: target,
+    };
+  }
+  const mobileOption = target.getAttribute("data-sc5-mobile-nav-option");
+  if (isDailyWorkSection(mobileOption)) {
+    return {
+      surface: "phone-option",
+      section: mobileOption,
+      element: target,
+    };
+  }
+  const tabletButton = target.getAttribute("data-sc5-compact-nav-section");
+  if (isDailyWorkSection(tabletButton)) {
+    return {
+      surface: "tablet-inline",
+      section: tabletButton,
+      element: target,
+    };
+  }
+  const desktopButton = target.getAttribute("data-sc5-nav-section");
+  if (isDailyWorkSection(desktopButton)) {
+    return {
+      surface: "desktop-sidebar",
+      section: desktopButton,
+      element: target,
+    };
+  }
+  return null;
 }
 
 function parseSectionFromHash(hash: string): DailyWorkSection {
@@ -197,8 +247,12 @@ export function SchedulerPreviewApp({
   );
 
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [sheetTriggerEl, setSheetTriggerEl] = useState<HTMLElement | null>(null);
+  const [sectionTransitionSeq, setSectionTransitionSeq] = useState(0);
 
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const lastFocusedNavRef = useRef<TrackedNavFocus | null>(null);
   const scheduleMainRef = useRef<HTMLElement | null>(null);
   const confirmButtonRef = useRef<HTMLButtonElement | null>(null);
   const undoButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -208,6 +262,20 @@ export function SchedulerPreviewApp({
     if (typeof window === "undefined") {
       return;
     }
+
+    // Preserve direct section deep-link hashes (#atividades, #desempenho, etc.) after hydration
+    let cancelled = false;
+    if (defaultSection === "plan" && window.location.hash.length > 1) {
+      const initialHashSection = parseSectionFromHash(window.location.hash);
+      if (initialHashSection !== "plan") {
+        window.requestAnimationFrame(() => {
+          if (!cancelled) {
+            dispatch({ type: "SET_SECTION", section: initialHashSection });
+          }
+        });
+      }
+    }
+
     const handlePopState = (event: PopStateEvent) => {
       const historySection = (event.state as { sc5Section?: unknown } | null)
         ?.sc5Section;
@@ -215,10 +283,187 @@ export function SchedulerPreviewApp({
         ? historySection
         : parseSectionFromHash(window.location.hash);
       setMobileSheetOpen(false);
+      setMobileNavOpen(false);
+      setSectionTransitionSeq((seq) => seq + 1);
       dispatch({ type: "SET_SECTION", section: nextSection });
     };
+
+    const handleHashChange = () => {
+      const nextSection = parseSectionFromHash(window.location.hash);
+      setMobileSheetOpen(false);
+      setMobileNavOpen(false);
+      setSectionTransitionSeq((seq) => seq + 1);
+      dispatch({ type: "SET_SECTION", section: nextSection });
+    };
+
     window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
+    window.addEventListener("hashchange", handleHashChange);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("popstate", handlePopState);
+      window.removeEventListener("hashchange", handleHashChange);
+    };
+  }, [defaultSection]);
+
+  // Preserve keyboard focus across 767/768 and 1279/1280 transitions ONLY when the
+  // focused navigation control becomes hidden (never stealing focus from content/dialogs).
+  useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      typeof document === "undefined" ||
+      typeof window.matchMedia !== "function"
+    ) {
+      return;
+    }
+
+    let pendingRafId: number | null = null;
+
+    const getCurrentSection = (): DailyWorkSection => {
+      const attr = rootRef.current?.getAttribute("data-sc5-active-section");
+      return isDailyWorkSection(attr) ? attr : "plan";
+    };
+
+    const handleFocusIn = (event: FocusEvent) => {
+      lastFocusedNavRef.current = identifyNavFocus(
+        event.target,
+        getCurrentSection(),
+      );
+    };
+
+    const handlePointerDown = (event: PointerEvent | MouseEvent) => {
+      const rawTarget = event.target;
+      const buttonTarget =
+        rawTarget instanceof Element ? rawTarget.closest("button") : null;
+      if (
+        !identifyNavFocus(buttonTarget ?? rawTarget, getCurrentSection())
+      ) {
+        lastFocusedNavRef.current = null;
+      }
+    };
+
+    const syncNavForBreakpoint = (override?: {
+      readonly tablet?: boolean;
+      readonly desktop?: boolean;
+    }) => {
+      const root = rootRef.current;
+      if (!root) {
+        return;
+      }
+
+      const isDesktopNow =
+        override?.desktop ?? window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
+      const isTabletNow =
+        !isDesktopNow &&
+        (override?.tablet ?? window.matchMedia(TABLET_MEDIA_QUERY).matches);
+      const isPhoneNow = !isDesktopNow && !isTabletNow;
+
+      if (!isPhoneNow) {
+        setMobileNavOpen(false);
+      }
+
+      const currentSection = getCurrentSection();
+      const activeEl = document.activeElement;
+      const liveNav = identifyNavFocus(activeEl, currentSection);
+      const tracked = liveNav ?? lastFocusedNavRef.current;
+
+      if (!tracked) {
+        return;
+      }
+
+      // Never steal focus when another connected, non-body element holds focus
+      if (
+        activeEl &&
+        activeEl !== document.body &&
+        activeEl !== document.documentElement &&
+        activeEl !== tracked.element
+      ) {
+        lastFocusedNavRef.current = null;
+        return;
+      }
+
+      const isSurfaceStillVisible =
+        (isPhoneNow &&
+          (tracked.surface === "phone-trigger" ||
+            tracked.surface === "phone-option")) ||
+        (isTabletNow && tracked.surface === "tablet-inline") ||
+        (isDesktopNow && tracked.surface === "desktop-sidebar");
+
+      if (isSurfaceStillVisible) {
+        return;
+      }
+
+      const targetSection =
+        tracked.surface === "phone-trigger" ? currentSection : tracked.section;
+      const targetSelector = isDesktopNow
+        ? `[data-sc5-nav-section="${targetSection}"]`
+        : isTabletNow
+          ? `[data-sc5-compact-nav-section="${targetSection}"]`
+          : "[data-sc5-compact-nav-trigger]";
+
+      const targetEl = root.querySelector<HTMLButtonElement>(targetSelector);
+      if (!targetEl) {
+        return;
+      }
+
+      const applyFocus = () => {
+        const nowActive = document.activeElement;
+        if (
+          nowActive &&
+          nowActive !== document.body &&
+          nowActive !== document.documentElement &&
+          nowActive !== tracked.element &&
+          nowActive !== targetEl
+        ) {
+          return;
+        }
+        targetEl.focus({ preventScroll: true });
+        lastFocusedNavRef.current = identifyNavFocus(
+          targetEl,
+          getCurrentSection(),
+        );
+      };
+
+      applyFocus();
+      if (pendingRafId !== null) {
+        window.cancelAnimationFrame(pendingRafId);
+      }
+      pendingRafId = window.requestAnimationFrame(() => {
+        pendingRafId = null;
+        applyFocus();
+      });
+    };
+
+    const handleTabletChange = (event: MediaQueryListEvent) => {
+      syncNavForBreakpoint({ tablet: event.matches });
+    };
+    const handleDesktopChange = (event: MediaQueryListEvent) => {
+      syncNavForBreakpoint({ desktop: event.matches });
+    };
+    const handleWindowResize = () => {
+      syncNavForBreakpoint();
+    };
+
+    const tabletMql = window.matchMedia(TABLET_MEDIA_QUERY);
+    const desktopMql = window.matchMedia(DESKTOP_MEDIA_QUERY);
+
+    document.addEventListener("focusin", handleFocusIn);
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("mousedown", handlePointerDown);
+    tabletMql.addEventListener("change", handleTabletChange);
+    desktopMql.addEventListener("change", handleDesktopChange);
+    window.addEventListener("resize", handleWindowResize, { passive: true });
+
+    return () => {
+      if (pendingRafId !== null) {
+        window.cancelAnimationFrame(pendingRafId);
+      }
+      document.removeEventListener("focusin", handleFocusIn);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("mousedown", handlePointerDown);
+      tabletMql.removeEventListener("change", handleTabletChange);
+      desktopMql.removeEventListener("change", handleDesktopChange);
+      window.removeEventListener("resize", handleWindowResize);
+    };
   }, []);
 
   const weekDates = useMemo(
@@ -402,11 +647,13 @@ export function SchedulerPreviewApp({
   }, []);
 
   const handleFocusSchedule = useCallback(() => {
-    scheduleMainRef.current?.focus();
+    scheduleMainRef.current?.focus({ preventScroll: true });
   }, []);
 
   const handleSectionChange = useCallback((section: DailyWorkSection) => {
     setMobileSheetOpen(false);
+    setMobileNavOpen(false);
+    setSectionTransitionSeq((seq) => seq + 1);
     dispatch({ type: "SET_SECTION", section });
     pushSectionHistory(section);
   }, []);
@@ -414,11 +661,13 @@ export function SchedulerPreviewApp({
   const handleJumpToScheduleDate = useCallback(
     (date: CivilDate, occurrenceId: string | null = null) => {
       setMobileSheetOpen(false);
+      setMobileNavOpen(false);
+      setSectionTransitionSeq((seq) => seq + 1);
       dispatch({ type: "JUMP_TO_SCHEDULE_DATE", date, occurrenceId });
       pushSectionHistory("plan");
       if (typeof window !== "undefined") {
         window.requestAnimationFrame(() => {
-          scheduleMainRef.current?.focus();
+          scheduleMainRef.current?.focus({ preventScroll: true });
         });
       }
     },
@@ -544,11 +793,6 @@ export function SchedulerPreviewApp({
   const effectiveSheetOpen =
     state.activeSection === "plan" && !isDesktop && mobileSheetOpen;
 
-  const compactNavItemClass = (isActive: boolean) =>
-    isActive
-      ? "sc5-focus-ring sc5-press sc5-raised-pill flex min-h-11 items-center justify-center gap-1 rounded-xl border border-[var(--sc5-accent-soft-border)] bg-[var(--sc5-accent-soft)] px-1.5 text-[11px] font-semibold text-[var(--sc5-accent-soft-ink)] transition-colors sm:text-xs"
-      : "sc5-focus-ring sc5-press flex min-h-11 items-center justify-center gap-1 rounded-xl border border-transparent px-1.5 text-[11px] font-medium text-[var(--sc5-text-secondary)] transition-colors hover:bg-[var(--sc5-surface-subtle)] hover:text-[var(--sc5-text)] sm:text-xs";
-
   const baseInspectorProps = {
     copy,
     fixtureLoaded: state.fixtureLoaded,
@@ -566,6 +810,7 @@ export function SchedulerPreviewApp({
 
   return (
     <div
+      ref={rootRef}
       className="sc5-root min-h-screen w-full overflow-x-clip"
       data-sc5-theme={state.theme}
       data-sc5-active-section={state.activeSection}
@@ -619,7 +864,7 @@ export function SchedulerPreviewApp({
           {/* Compact mobile/tablet/intermediate banner landmark (<1280px) — CSS-hidden on xl+ to avoid duplicate visible landmarks */}
           <header
             data-sc5-compact-bar
-            className="sc5-chrome flex flex-col gap-2.5 rounded-2xl px-3 py-2.5 xl:hidden"
+            className="sc5-chrome relative z-30 flex flex-col gap-2.5 rounded-2xl px-3 py-2.5 xl:hidden"
           >
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center justify-between gap-2">
@@ -724,102 +969,18 @@ export function SchedulerPreviewApp({
               </div>
             </div>
 
-            <nav
-              aria-label={copy.brand.sectionLabel}
-              className="grid grid-cols-3 gap-1.5 border-t border-[var(--sc5-border)] pt-2 sm:grid-cols-6"
-            >
-              <button
-                type="button"
-                data-sc5-compact-nav-section="plan"
-                aria-current={state.activeSection === "plan" ? "page" : undefined}
-                onClick={() => handleSectionChange("plan")}
-                className={compactNavItemClass(state.activeSection === "plan")}
-              >
-                <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{copy.brand.navPlan}</span>
-              </button>
-              <button
-                type="button"
-                data-sc5-compact-nav-section="assignments"
-                aria-current={
-                  state.activeSection === "assignments" ? "page" : undefined
-                }
-                onClick={() => handleSectionChange("assignments")}
-                className={compactNavItemClass(
-                  state.activeSection === "assignments",
-                )}
-              >
-                <CheckSquare
-                  className="h-3.5 w-3.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <span className="truncate">{copy.brand.navAssignments}</span>
-                {state.fixtureLoaded && pendingAssignmentsCount > 0 ? (
-                  <span className="rounded-full bg-[var(--sc5-surface)] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[var(--sc5-text)]">
-                    {pendingAssignmentsCount}
-                  </span>
-                ) : null}
-              </button>
-              <button
-                type="button"
-                data-sc5-compact-nav-section="assessments"
-                aria-current={
-                  state.activeSection === "assessments" ? "page" : undefined
-                }
-                onClick={() => handleSectionChange("assessments")}
-                className={compactNavItemClass(
-                  state.activeSection === "assessments",
-                )}
-              >
-                <Bell className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{copy.brand.navAssessments}</span>
-                {state.fixtureLoaded && upcomingRemindersCount > 0 ? (
-                  <span className="rounded-full bg-[var(--sc5-surface)] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[var(--sc5-text)]">
-                    {upcomingRemindersCount}
-                  </span>
-                ) : null}
-              </button>
-              <button
-                type="button"
-                data-sc5-compact-nav-section="subjects"
-                aria-current={
-                  state.activeSection === "subjects" ? "page" : undefined
-                }
-                onClick={() => handleSectionChange("subjects")}
-                className={compactNavItemClass(
-                  state.activeSection === "subjects",
-                )}
-              >
-                <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{copy.brand.navSubjects}</span>
-              </button>
-              <button
-                type="button"
-                data-sc5-compact-nav-section="study"
-                aria-current={
-                  state.activeSection === "study" ? "page" : undefined
-                }
-                onClick={() => handleSectionChange("study")}
-                className={compactNavItemClass(state.activeSection === "study")}
-              >
-                <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{copy.brand.navStudy}</span>
-              </button>
-              <button
-                type="button"
-                data-sc5-compact-nav-section="performance"
-                aria-current={
-                  state.activeSection === "performance" ? "page" : undefined
-                }
-                onClick={() => handleSectionChange("performance")}
-                className={compactNavItemClass(
-                  state.activeSection === "performance",
-                )}
-              >
-                <BarChart3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{copy.brand.navPerformance}</span>
-              </button>
-            </nav>
+            <CompactSectionNav
+              copy={copy}
+              fixtureLoaded={state.fixtureLoaded}
+              activeSection={state.activeSection}
+              pendingAssignmentsCount={pendingAssignmentsCount}
+              upcomingRemindersCount={upcomingRemindersCount}
+              activeSubjectsCount={activeSubjectsCount}
+              open={mobileNavOpen}
+              onOpenChange={setMobileNavOpen}
+              onSelectSection={handleSectionChange}
+              onFocusMainContent={handleFocusSchedule}
+            />
           </header>
 
           <main
@@ -828,6 +989,14 @@ export function SchedulerPreviewApp({
             tabIndex={-1}
             className="flex min-w-0 flex-1 flex-col gap-3 focus:outline-none sm:gap-4"
           >
+            <div
+              key={sectionTransitionSeq}
+              className={
+                sectionTransitionSeq > 0
+                  ? "sc5-section-enter flex min-w-0 flex-1 flex-col gap-3 sm:gap-4"
+                  : "flex min-w-0 flex-1 flex-col gap-3 sm:gap-4"
+              }
+            >
             {state.activeSection === "plan" ? (
               <>
                 {/* Section header inside <main> (avoids duplicate top-level banner with compact <header>) */}
@@ -1410,6 +1579,7 @@ export function SchedulerPreviewApp({
             </div>
           </>
         )}
+            </div>
           </main>
         </div>
       </div>
