@@ -1,5 +1,13 @@
 (function () {
   try {
+    if (
+      window.location &&
+      typeof window.location.pathname === "string" &&
+      (window.location.pathname === "/scheduler-preview" ||
+        window.location.pathname.indexOf("/scheduler-preview/") === 0)
+    ) {
+      return;
+    }
     var root = document.documentElement;
     var raw = window.localStorage.getItem("studycore:v1");
     var theme = "system";

@@ -1,0 +1,166 @@
+export type ScheduleItemKind = "class" | "study" | "assessment" | "deadline";
+
+export type ScheduleTone = "indigo" | "sky" | "sage" | "violet" | "neutral";
+
+/** ISO weekday: 1 = Monday ... 7 = Sunday */
+export type IsoWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+/** Local civil date in YYYY-MM-DD format (interpreted in America/Sao_Paulo). */
+export type CivilDate = string;
+
+export interface WeeklyRecurrenceRule {
+  readonly frequency: "weekly";
+  readonly weekday: IsoWeekday;
+  readonly startDate: CivilDate;
+  readonly endDate: CivilDate;
+}
+
+export interface TimedScheduleItem {
+  readonly id: string;
+  readonly title: string;
+  readonly subjectLabel: string;
+  readonly kind: Exclude<ScheduleItemKind, "deadline">;
+  readonly tone: ScheduleTone;
+  readonly allDay: false;
+  /** Fixed single date when recurrence is null. */
+  readonly date: CivilDate | null;
+  readonly recurrence: WeeklyRecurrenceRule | null;
+  /** Minutes from 00:00 (0..1440), half-open [startMinutes, endMinutes). */
+  readonly startMinutes: number;
+  readonly endMinutes: number;
+  readonly location?: string;
+  readonly movable: boolean;
+}
+
+export interface AllDayScheduleItem {
+  readonly id: string;
+  readonly title: string;
+  readonly subjectLabel: string;
+  readonly kind: "deadline";
+  readonly tone: ScheduleTone;
+  readonly allDay: true;
+  readonly date: CivilDate;
+  readonly recurrence: null;
+  readonly movable: false;
+}
+
+export type ScheduleItem = TimedScheduleItem | AllDayScheduleItem;
+
+export interface TimedOccurrence {
+  readonly occurrenceId: string;
+  readonly itemId: string;
+  readonly title: string;
+  readonly subjectLabel: string;
+  readonly kind: Exclude<ScheduleItemKind, "deadline">;
+  readonly tone: ScheduleTone;
+  readonly allDay: false;
+  readonly date: CivilDate;
+  readonly startMinutes: number;
+  readonly endMinutes: number;
+  readonly location?: string;
+  readonly movable: boolean;
+  readonly isRecurring: boolean;
+}
+
+export interface AllDayOccurrence {
+  readonly occurrenceId: string;
+  readonly itemId: string;
+  readonly title: string;
+  readonly subjectLabel: string;
+  readonly kind: "deadline";
+  readonly tone: ScheduleTone;
+  readonly allDay: true;
+  readonly date: CivilDate;
+  readonly movable: false;
+  readonly isRecurring: false;
+}
+
+export type ScheduleOccurrence = TimedOccurrence | AllDayOccurrence;
+
+export interface TimeConflict {
+  readonly id: string;
+  readonly date: CivilDate;
+  readonly overlapStartMinutes: number;
+  readonly overlapEndMinutes: number;
+  readonly overlapDurationMinutes: number;
+  readonly firstOccurrenceId: string;
+  readonly secondOccurrenceId: string;
+  readonly firstItemId: string;
+  readonly secondItemId: string;
+  /** Movable study block involved in this conflict, if exactly one or more is movable. */
+  readonly movableOccurrenceId: string | null;
+  /** Fixed occurrence (e.g. recurring weekly class) that must remain anchored. */
+  readonly fixedOccurrenceId: string | null;
+}
+
+export interface SlotProposal {
+  readonly targetItemId: string;
+  readonly targetOccurrenceId: string;
+  readonly targetTitle: string;
+  readonly fixedTitle: string | null;
+  readonly date: CivilDate;
+  readonly currentStartMinutes: number;
+  readonly currentEndMinutes: number;
+  readonly proposedStartMinutes: number;
+  readonly proposedEndMinutes: number;
+  readonly reason: "after_conflict" | "before_conflict";
+}
+
+export interface PositionedOccurrence {
+  readonly occurrence: TimedOccurrence;
+  readonly columnIndex: number;
+  readonly columnCount: number;
+  readonly hasConflict: boolean;
+}
+
+export interface UndoRescheduleRecord {
+  readonly itemId: string;
+  readonly occurrenceId: string;
+  readonly title: string;
+  readonly date: CivilDate;
+  readonly previousStartMinutes: number;
+  readonly previousEndMinutes: number;
+  readonly newStartMinutes: number;
+  readonly newEndMinutes: number;
+  readonly revision: number;
+}
+
+export type SchedulerTheme = "light" | "dark";
+export type SchedulerViewMode = "week" | "day";
+export type NavigationDirection = "none" | "forward" | "backward";
+
+export interface SchedulerPreviewState {
+  readonly fixtureLoaded: boolean;
+  readonly items: readonly ScheduleItem[];
+  readonly selectedDate: CivilDate;
+  readonly selectedOccurrenceId: string | null;
+  readonly viewMode: SchedulerViewMode;
+  readonly theme: SchedulerTheme;
+  readonly navDirection: NavigationDirection;
+  readonly navSequence: number;
+  readonly lastReschedule: UndoRescheduleRecord | null;
+  readonly highlightedItemId: string | null;
+  readonly highlightKind: "moved" | "undone" | null;
+  readonly highlightSequence: number;
+  readonly liveAnnouncement: string;
+  readonly announcementSequence: number;
+}
+
+export type SchedulerPreviewAction =
+  | { readonly type: "LOAD_FICTIONAL_FIXTURE" }
+  | { readonly type: "CLEAR_FIXTURE" }
+  | { readonly type: "RESET_FIXTURE" }
+  | { readonly type: "SELECT_DATE"; readonly date: CivilDate; readonly autoSelectEvent?: boolean }
+  | { readonly type: "NAVIGATE_WEEK"; readonly deltaWeeks: -1 | 1 }
+  | { readonly type: "JUMP_TO_TODAY" }
+  | { readonly type: "SELECT_OCCURRENCE"; readonly occurrenceId: string; readonly date?: CivilDate }
+  | { readonly type: "CLEAR_SELECTED_OCCURRENCE" }
+  | { readonly type: "SET_VIEW_MODE"; readonly viewMode: SchedulerViewMode }
+  | { readonly type: "SET_THEME"; readonly theme: SchedulerTheme }
+  | {
+      readonly type: "CONFIRM_RESCHEDULE";
+      readonly itemId: string;
+      readonly proposedStartMinutes: number;
+      readonly proposedEndMinutes: number;
+    }
+  | { readonly type: "UNDO_RESCHEDULE" };

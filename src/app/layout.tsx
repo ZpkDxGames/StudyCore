@@ -3,8 +3,7 @@ import { GeistSans } from "geist/font/sans";
 import type { Metadata } from "next";
 import Script from "next/script";
 import type { ReactNode } from "react";
-import { AppShell } from "@/components/layout";
-import { StudyCoreProvider } from "@/state";
+import { RootShellGate } from "@/components/layout/RootShellGate";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -26,9 +25,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen antialiased">
         <Script src="/theme-init.js" strategy="beforeInteractive" />
-        <StudyCoreProvider>
-          <AppShell>{children}</AppShell>
-        </StudyCoreProvider>
+        <RootShellGate>{children}</RootShellGate>
       </body>
     </html>
   );
