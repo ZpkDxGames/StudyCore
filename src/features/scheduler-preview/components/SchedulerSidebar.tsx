@@ -2,14 +2,16 @@
 
 import {
   ArrowLeft,
+  Bell,
   Calendar,
+  CheckSquare,
   Database,
   RotateCcw,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
 import type { SchedulerCopy } from "../i18n/pt-BR";
-import type { SchedulerTheme } from "../types";
+import type { DailyWorkSection, SchedulerTheme } from "../types";
 import { SchedulerThemeControl } from "./SchedulerThemeControl";
 
 export interface SchedulerSidebarProps {
@@ -17,12 +19,18 @@ export interface SchedulerSidebarProps {
   readonly theme: SchedulerTheme;
   readonly fixtureLoaded: boolean;
   readonly hasUndoableMove: boolean;
+  readonly canResetFixture?: boolean;
+  readonly resetLabel?: string;
+  readonly activeSection?: DailyWorkSection;
+  readonly pendingAssignmentsCount?: number;
+  readonly upcomingRemindersCount?: number;
   readonly desktopBreakpoint?: "lg" | "xl";
   readonly onThemeChange: (theme: SchedulerTheme) => void;
   readonly onLoadFixture: () => void;
   readonly onResetFixture: () => void;
   readonly onClearFixture: () => void;
   readonly onFocusSchedule: () => void;
+  readonly onSectionChange?: (section: DailyWorkSection) => void;
 }
 
 function StudyCoreGridLogo() {
@@ -69,17 +77,30 @@ export function SchedulerSidebar({
   theme,
   fixtureLoaded,
   hasUndoableMove,
+  canResetFixture = false,
+  resetLabel,
+  activeSection = "plan",
+  pendingAssignmentsCount = 0,
+  upcomingRemindersCount = 0,
   desktopBreakpoint = "lg",
   onThemeChange,
   onLoadFixture,
   onResetFixture,
   onClearFixture,
   onFocusSchedule,
+  onSectionChange,
 }: SchedulerSidebarProps) {
   const responsiveClass =
     desktopBreakpoint === "xl"
       ? "hidden w-[216px] shrink-0 flex-col justify-between rounded-2xl p-4 xl:flex min-[1400px]:w-[232px]"
       : "hidden w-[216px] shrink-0 flex-col justify-between rounded-2xl p-4 lg:flex xl:w-[232px]";
+
+  const navItemClass = (isActive: boolean) =>
+    isActive
+      ? "sc5-focus-ring sc5-press sc5-raised-pill flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-[var(--sc5-accent-soft-border)] bg-[var(--sc5-accent-soft)] px-3 py-2 text-left text-sm font-semibold text-[var(--sc5-accent-soft-ink)] transition-colors"
+      : "sc5-focus-ring sc5-press flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-transparent px-3 py-2 text-left text-sm font-medium text-[var(--sc5-text-secondary)] transition-colors hover:bg-[var(--sc5-surface-subtle)] hover:text-[var(--sc5-text)]";
+
+  const showResetButton = hasUndoableMove || canResetFixture;
 
   return (
     <aside
@@ -105,19 +126,115 @@ export function SchedulerSidebar({
           <p className="px-2.5 text-[10px] font-semibold tracking-[0.1em] text-[var(--sc5-text-muted)]">
             {copy.brand.sectionLabel}
           </p>
-          <button
-            type="button"
-            aria-current="page"
-            onClick={onFocusSchedule}
-            className="sc5-focus-ring sc5-press sc5-raised-pill flex min-h-11 w-full items-center gap-2.5 rounded-xl border border-[var(--sc5-accent-soft-border)] bg-[var(--sc5-accent-soft)] px-3 py-2 text-left text-sm font-semibold text-[var(--sc5-accent-soft-ink)] transition-colors"
-          >
-            <span
-              className="h-4 w-1 shrink-0 rounded-full bg-[var(--sc5-accent)]"
-              aria-hidden="true"
-            />
-            <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">{copy.brand.navPlan}</span>
-          </button>
+          {onSectionChange ? (
+            <>
+              <button
+                type="button"
+                data-sc5-nav-section="plan"
+                aria-current={activeSection === "plan" ? "page" : undefined}
+                onClick={() => {
+                  if (activeSection === "plan") {
+                    onFocusSchedule();
+                  } else {
+                    onSectionChange("plan");
+                  }
+                }}
+                className={navItemClass(activeSection === "plan")}
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    className={`h-4 w-1 shrink-0 rounded-full ${
+                      activeSection === "plan"
+                        ? "bg-[var(--sc5-accent)]"
+                        : "bg-transparent"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{copy.brand.navPlan}</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                data-sc5-nav-section="assignments"
+                aria-current={
+                  activeSection === "assignments" ? "page" : undefined
+                }
+                onClick={() => onSectionChange("assignments")}
+                className={navItemClass(activeSection === "assignments")}
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    className={`h-4 w-1 shrink-0 rounded-full ${
+                      activeSection === "assignments"
+                        ? "bg-[var(--sc5-accent)]"
+                        : "bg-transparent"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <CheckSquare
+                    className="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{copy.brand.navAssignments}</span>
+                </span>
+                {fixtureLoaded && pendingAssignmentsCount > 0 ? (
+                  <span
+                    data-sc5-nav-badge="assignments"
+                    className="rounded-full bg-[var(--sc5-surface)] px-2 py-0.5 text-[11px] font-bold tabular-nums text-[var(--sc5-text)]"
+                  >
+                    {pendingAssignmentsCount}
+                  </span>
+                ) : null}
+              </button>
+
+              <button
+                type="button"
+                data-sc5-nav-section="assessments"
+                aria-current={
+                  activeSection === "assessments" ? "page" : undefined
+                }
+                onClick={() => onSectionChange("assessments")}
+                className={navItemClass(activeSection === "assessments")}
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    className={`h-4 w-1 shrink-0 rounded-full ${
+                      activeSection === "assessments"
+                        ? "bg-[var(--sc5-accent)]"
+                        : "bg-transparent"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <Bell className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{copy.brand.navAssessments}</span>
+                </span>
+                {fixtureLoaded && upcomingRemindersCount > 0 ? (
+                  <span
+                    data-sc5-nav-badge="assessments"
+                    className="rounded-full bg-[var(--sc5-surface)] px-2 py-0.5 text-[11px] font-bold tabular-nums text-[var(--sc5-text)]"
+                  >
+                    {upcomingRemindersCount}
+                  </span>
+                ) : null}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              aria-current="page"
+              onClick={onFocusSchedule}
+              className="sc5-focus-ring sc5-press sc5-raised-pill flex min-h-11 w-full items-center gap-2.5 rounded-xl border border-[var(--sc5-accent-soft-border)] bg-[var(--sc5-accent-soft)] px-3 py-2 text-left text-sm font-semibold text-[var(--sc5-accent-soft-ink)] transition-colors"
+            >
+              <span
+                className="h-4 w-1 shrink-0 rounded-full bg-[var(--sc5-accent)]"
+                aria-hidden="true"
+              />
+              <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{copy.brand.navPlan}</span>
+            </button>
+          )}
 
           <Link
             href="/"
@@ -157,14 +274,14 @@ export function SchedulerSidebar({
             </button>
           ) : (
             <div className="space-y-1.5">
-              {hasUndoableMove ? (
+              {showResetButton ? (
                 <button
                   type="button"
                   onClick={onResetFixture}
                   className="sc5-focus-ring sc5-press flex min-h-11 w-full items-center gap-2 rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] px-3 py-2 text-left text-xs font-semibold text-[var(--sc5-text-secondary)] transition-colors hover:bg-[var(--sc5-surface-hover)] hover:text-[var(--sc5-text)]"
                 >
                   <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{copy.controls.resetFixture}</span>
+                  <span>{resetLabel ?? copy.controls.resetFixture}</span>
                 </button>
               ) : null}
               <button

@@ -1,11 +1,13 @@
+import type { Assignment, AssignmentStatus } from "@/types";
 import { PT_BR_COPY, type SchedulerCopy } from "../i18n/pt-BR";
 import type {
   CivilDate,
-  ScheduleItem,
+  DailyWorkSection,
   SchedulerPreviewAction,
   SchedulerPreviewState,
   SchedulerTheme,
   SchedulerViewMode,
+  TimedScheduleItem,
 } from "../types";
 import {
   detectConflictsForDay,
@@ -13,10 +15,10 @@ import {
   makeOccurrenceId,
 } from "./conflicts";
 import {
-  createFictionalWeekFixture,
-  FIXTURE_TODAY,
-  WEDNESDAY_LAB_ITEM_ID,
-} from "./fixture";
+  buildEffectiveScheduleItems,
+  createFictionalDailyWorkFixture,
+} from "./daily-work";
+import { FIXTURE_TODAY, WEDNESDAY_LAB_ITEM_ID } from "./fixture";
 import {
   addDaysToCivilDate,
   formatAccessibleDayLabel,
@@ -30,10 +32,11 @@ export interface InitialSchedulerOptions {
   readonly theme?: SchedulerTheme;
   readonly viewMode?: SchedulerViewMode;
   readonly selectedDate?: CivilDate;
+  readonly activeSection?: DailyWorkSection;
 }
 
 function pickDefaultOccurrenceForDate(
-  items: readonly ScheduleItem[],
+  items: SchedulerPreviewState["items"],
   date: CivilDate,
 ): string | null {
   const expanded = expandScheduleForDate(items, date);
@@ -49,7 +52,21 @@ export function createInitialSchedulerState(
   options: InitialSchedulerOptions = {},
 ): SchedulerPreviewState {
   const fixtureLoaded = options.fixtureLoaded ?? false;
-  const items = fixtureLoaded ? createFictionalWeekFixture() : [];
+  const fixture = fixtureLoaded ? createFictionalDailyWorkFixture() : null;
+  const baseScheduleItems = fixture ? fixture.baseScheduleItems : [];
+  const subjects = fixture ? fixture.subjects : [];
+  const assignments = fixture ? fixture.assignments : [];
+  const assessments = fixture ? fixture.assessments : [];
+  const assessmentScheduleMeta = fixture ? fixture.assessmentScheduleMeta : {};
+  const items = fixtureLoaded
+    ? buildEffectiveScheduleItems(
+        baseScheduleItems,
+        subjects,
+        assignments,
+        assessments,
+        assessmentScheduleMeta,
+      )
+    : [];
   const selectedDate = options.selectedDate ?? FIXTURE_TODAY;
   const selectedOccurrenceId = fixtureLoaded
     ? makeOccurrenceId(WEDNESDAY_LAB_ITEM_ID, FIXTURE_TODAY)
@@ -57,6 +74,12 @@ export function createInitialSchedulerState(
 
   return {
     fixtureLoaded,
+    activeSection: options.activeSection ?? "plan",
+    baseScheduleItems,
+    subjects,
+    assignments,
+    assessments,
+    assessmentScheduleMeta,
     items,
     selectedDate,
     selectedOccurrenceId:
@@ -83,11 +106,23 @@ export function schedulerPreviewReducer(
 ): SchedulerPreviewState {
   switch (action.type) {
     case "LOAD_FICTIONAL_FIXTURE": {
-      const items = createFictionalWeekFixture();
+      const fixture = createFictionalDailyWorkFixture();
+      const items = buildEffectiveScheduleItems(
+        fixture.baseScheduleItems,
+        fixture.subjects,
+        fixture.assignments,
+        fixture.assessments,
+        fixture.assessmentScheduleMeta,
+      );
       const selectedDate = FIXTURE_TODAY;
       return {
         ...state,
         fixtureLoaded: true,
+        baseScheduleItems: fixture.baseScheduleItems,
+        subjects: fixture.subjects,
+        assignments: fixture.assignments,
+        assessments: fixture.assessments,
+        assessmentScheduleMeta: fixture.assessmentScheduleMeta,
         items,
         selectedDate,
         selectedOccurrenceId: makeOccurrenceId(WEDNESDAY_LAB_ITEM_ID, selectedDate),
@@ -104,6 +139,11 @@ export function schedulerPreviewReducer(
       return {
         ...state,
         fixtureLoaded: false,
+        baseScheduleItems: [],
+        subjects: [],
+        assignments: [],
+        assessments: [],
+        assessmentScheduleMeta: {},
         items: [],
         selectedDate: FIXTURE_TODAY,
         selectedOccurrenceId: null,
@@ -117,10 +157,22 @@ export function schedulerPreviewReducer(
     }
 
     case "RESET_FIXTURE": {
-      const items = createFictionalWeekFixture();
+      const fixture = createFictionalDailyWorkFixture();
+      const items = buildEffectiveScheduleItems(
+        fixture.baseScheduleItems,
+        fixture.subjects,
+        fixture.assignments,
+        fixture.assessments,
+        fixture.assessmentScheduleMeta,
+      );
       return {
         ...state,
         fixtureLoaded: true,
+        baseScheduleItems: fixture.baseScheduleItems,
+        subjects: fixture.subjects,
+        assignments: fixture.assignments,
+        assessments: fixture.assessments,
+        assessmentScheduleMeta: fixture.assessmentScheduleMeta,
         items,
         selectedDate: FIXTURE_TODAY,
         selectedOccurrenceId: makeOccurrenceId(WEDNESDAY_LAB_ITEM_ID, FIXTURE_TODAY),
@@ -130,6 +182,16 @@ export function schedulerPreviewReducer(
         highlightKind: null,
         liveAnnouncement: copy.announcements.fixtureReset,
         announcementSequence: state.announcementSequence + 1,
+      };
+    }
+
+    case "SET_SECTION": {
+      if (action.section === state.activeSection) {
+        return state;
+      }
+      return {
+        ...state,
+        activeSection: action.section,
       };
     }
 
@@ -239,14 +301,14 @@ export function schedulerPreviewReducer(
     }
 
     case "CONFIRM_RESCHEDULE": {
-      const targetIndex = state.items.findIndex(
-        (item) => item.id === action.itemId && !item.allDay && item.movable,
+      const targetIndex = state.baseScheduleItems.findIndex(
+        (item) => item.id === action.itemId && item.movable,
       );
       if (targetIndex === -1) {
         return state;
       }
-      const target = state.items[targetIndex];
-      if (!target || target.allDay || !target.movable || target.date === null) {
+      const target = state.baseScheduleItems[targetIndex];
+      if (!target || !target.movable || target.date === null) {
         return state;
       }
       if (action.proposedEndMinutes <= action.proposedStartMinutes) {
@@ -266,14 +328,23 @@ export function schedulerPreviewReducer(
           ) ?? null
         : null;
 
-      const updatedItems: ScheduleItem[] = state.items.map((item, idx) =>
-        idx === targetIndex && !item.allDay
-          ? {
-              ...item,
-              startMinutes: action.proposedStartMinutes,
-              endMinutes: action.proposedEndMinutes,
-            }
-          : item,
+      const updatedBaseItems: TimedScheduleItem[] = state.baseScheduleItems.map(
+        (item, idx) =>
+          idx === targetIndex
+            ? {
+                ...item,
+                startMinutes: action.proposedStartMinutes,
+                endMinutes: action.proposedEndMinutes,
+              }
+            : item,
+      );
+
+      const updatedItems = buildEffectiveScheduleItems(
+        updatedBaseItems,
+        state.subjects,
+        state.assignments,
+        state.assessments,
+        state.assessmentScheduleMeta,
       );
 
       const afterDay = expandScheduleForDate(updatedItems, targetDate);
@@ -294,8 +365,8 @@ export function schedulerPreviewReducer(
 
       return {
         ...state,
+        baseScheduleItems: updatedBaseItems,
         items: updatedItems,
-        // Preserve selected day and event context cleanly.
         selectedDate: state.selectedDate,
         selectedOccurrenceId: state.selectedOccurrenceId ?? targetOccurrenceId,
         lastReschedule: {
@@ -329,14 +400,23 @@ export function schedulerPreviewReducer(
         return state;
       }
 
-      const updatedItems: ScheduleItem[] = state.items.map((item) =>
-        item.id === undo.itemId && !item.allDay
-          ? {
-              ...item,
-              startMinutes: undo.previousStartMinutes,
-              endMinutes: undo.previousEndMinutes,
-            }
-          : item,
+      const updatedBaseItems: TimedScheduleItem[] = state.baseScheduleItems.map(
+        (item) =>
+          item.id === undo.itemId
+            ? {
+                ...item,
+                startMinutes: undo.previousStartMinutes,
+                endMinutes: undo.previousEndMinutes,
+              }
+            : item,
+      );
+
+      const updatedItems = buildEffectiveScheduleItems(
+        updatedBaseItems,
+        state.subjects,
+        state.assignments,
+        state.assessments,
+        state.assessmentScheduleMeta,
       );
 
       const afterDay = expandScheduleForDate(updatedItems, undo.date);
@@ -348,6 +428,7 @@ export function schedulerPreviewReducer(
 
       return {
         ...state,
+        baseScheduleItems: updatedBaseItems,
         items: updatedItems,
         selectedDate: state.selectedDate,
         selectedOccurrenceId: state.selectedOccurrenceId ?? undo.occurrenceId,
@@ -360,6 +441,277 @@ export function schedulerPreviewReducer(
           previousRange,
           afterConflicts.length,
         ),
+        announcementSequence: state.announcementSequence + 1,
+      };
+    }
+
+    case "ADD_ASSIGNMENT": {
+      if (!state.subjects.some((s) => s.id === action.input.subjectId)) {
+        return state;
+      }
+      const nextAssignments = [
+        ...state.assignments,
+        {
+          id: action.id,
+          subjectId: action.input.subjectId,
+          title: action.input.title.trim(),
+          dueDate: action.input.dueDate,
+          priority: action.input.priority,
+          status: action.input.status ?? "pending",
+          description: action.input.description?.trim() || undefined,
+        },
+      ];
+      const nextItems = buildEffectiveScheduleItems(
+        state.baseScheduleItems,
+        state.subjects,
+        nextAssignments,
+        state.assessments,
+        state.assessmentScheduleMeta,
+      );
+      return {
+        ...state,
+        assignments: nextAssignments,
+        items: nextItems,
+        liveAnnouncement: `Atividade ${action.input.title.trim()} cadastrada em memória.`,
+        announcementSequence: state.announcementSequence + 1,
+      };
+    }
+
+    case "UPDATE_ASSIGNMENT": {
+      const existing = state.assignments.find((item) => item.id === action.id);
+      if (!existing) {
+        return state;
+      }
+      const nextSubjectId = action.input.subjectId ?? existing.subjectId;
+      if (!state.subjects.some((s) => s.id === nextSubjectId)) {
+        return state;
+      }
+      const updatedTitle =
+        action.input.title !== undefined
+          ? action.input.title.trim()
+          : existing.title;
+      const nextAssignments = state.assignments.map((item) =>
+        item.id === action.id
+          ? {
+              ...item,
+              subjectId: nextSubjectId,
+              title: updatedTitle,
+              dueDate: action.input.dueDate ?? item.dueDate,
+              priority: action.input.priority ?? item.priority,
+              status: action.input.status ?? item.status,
+              description:
+                action.input.description !== undefined
+                  ? action.input.description.trim() || undefined
+                  : item.description,
+            }
+          : item,
+      );
+      const nextItems = buildEffectiveScheduleItems(
+        state.baseScheduleItems,
+        state.subjects,
+        nextAssignments,
+        state.assessments,
+        state.assessmentScheduleMeta,
+      );
+      return {
+        ...state,
+        assignments: nextAssignments,
+        items: nextItems,
+        liveAnnouncement: `Atividade ${updatedTitle} atualizada.`,
+        announcementSequence: state.announcementSequence + 1,
+      };
+    }
+
+    case "TOGGLE_ASSIGNMENT_STATUS": {
+      const existing = state.assignments.find((item) => item.id === action.id);
+      if (!existing) {
+        return state;
+      }
+      const nextStatus: AssignmentStatus =
+        existing.status === "completed" ? "pending" : "completed";
+      const nextAssignments: readonly Assignment[] = state.assignments.map(
+        (item): Assignment =>
+          item.id === action.id ? { ...item, status: nextStatus } : item,
+      );
+      const nextItems = buildEffectiveScheduleItems(
+        state.baseScheduleItems,
+        state.subjects,
+        nextAssignments,
+        state.assessments,
+        state.assessmentScheduleMeta,
+      );
+      return {
+        ...state,
+        assignments: nextAssignments,
+        items: nextItems,
+        liveAnnouncement:
+          nextStatus === "completed"
+            ? `Atividade ${existing.title} concluída.`
+            : `Atividade ${existing.title} reaberta como pendente.`,
+        announcementSequence: state.announcementSequence + 1,
+      };
+    }
+
+    case "DELETE_ASSIGNMENT": {
+      const existing = state.assignments.find((item) => item.id === action.id);
+      if (!existing) {
+        return state;
+      }
+      const nextAssignments = state.assignments.filter(
+        (item) => item.id !== action.id,
+      );
+      const nextItems = buildEffectiveScheduleItems(
+        state.baseScheduleItems,
+        state.subjects,
+        nextAssignments,
+        state.assessments,
+        state.assessmentScheduleMeta,
+      );
+      return {
+        ...state,
+        assignments: nextAssignments,
+        items: nextItems,
+        liveAnnouncement: `Atividade ${existing.title} excluída.`,
+        announcementSequence: state.announcementSequence + 1,
+      };
+    }
+
+    case "ADD_ASSESSMENT": {
+      if (!state.subjects.some((s) => s.id === action.input.subjectId)) {
+        return state;
+      }
+      const nextAssessments = [
+        ...state.assessments,
+        {
+          id: action.id,
+          subjectId: action.input.subjectId,
+          title: action.input.title.trim(),
+          date: action.input.date,
+          grade: action.input.grade,
+          weight: action.input.weight,
+        },
+      ];
+      const nextMeta = action.scheduleMeta
+        ? { ...state.assessmentScheduleMeta, [action.id]: action.scheduleMeta }
+        : state.assessmentScheduleMeta;
+      const nextItems = buildEffectiveScheduleItems(
+        state.baseScheduleItems,
+        state.subjects,
+        state.assignments,
+        nextAssessments,
+        nextMeta,
+      );
+      return {
+        ...state,
+        assessments: nextAssessments,
+        assessmentScheduleMeta: nextMeta,
+        items: nextItems,
+        liveAnnouncement: `Avaliação ${action.input.title.trim()} cadastrada em memória.`,
+        announcementSequence: state.announcementSequence + 1,
+      };
+    }
+
+    case "UPDATE_ASSESSMENT": {
+      const existing = state.assessments.find((item) => item.id === action.id);
+      if (!existing) {
+        return state;
+      }
+      const nextSubjectId = action.input.subjectId ?? existing.subjectId;
+      if (!state.subjects.some((s) => s.id === nextSubjectId)) {
+        return state;
+      }
+      const updatedTitle =
+        action.input.title !== undefined
+          ? action.input.title.trim()
+          : existing.title;
+      const nextAssessments = state.assessments.map((item) =>
+        item.id === action.id
+          ? {
+              ...item,
+              subjectId: nextSubjectId,
+              title: updatedTitle,
+              date: action.input.date ?? item.date,
+              grade:
+                action.input.grade !== undefined
+                  ? action.input.grade
+                  : item.grade,
+              weight: action.input.weight ?? item.weight,
+            }
+          : item,
+      );
+      let nextMeta = state.assessmentScheduleMeta;
+      if (action.scheduleMeta !== undefined) {
+        if (action.scheduleMeta === null) {
+          const rest = { ...state.assessmentScheduleMeta };
+          delete rest[action.id];
+          nextMeta = rest;
+        } else {
+          nextMeta = {
+            ...state.assessmentScheduleMeta,
+            [action.id]: action.scheduleMeta,
+          };
+        }
+      }
+      const nextItems = buildEffectiveScheduleItems(
+        state.baseScheduleItems,
+        state.subjects,
+        state.assignments,
+        nextAssessments,
+        nextMeta,
+      );
+      return {
+        ...state,
+        assessments: nextAssessments,
+        assessmentScheduleMeta: nextMeta,
+        items: nextItems,
+        liveAnnouncement: `Avaliação ${updatedTitle} atualizada.`,
+        announcementSequence: state.announcementSequence + 1,
+      };
+    }
+
+    case "DELETE_ASSESSMENT": {
+      const existing = state.assessments.find((item) => item.id === action.id);
+      if (!existing) {
+        return state;
+      }
+      const nextAssessments = state.assessments.filter(
+        (item) => item.id !== action.id,
+      );
+      const restMeta = { ...state.assessmentScheduleMeta };
+      delete restMeta[action.id];
+      const nextItems = buildEffectiveScheduleItems(
+        state.baseScheduleItems,
+        state.subjects,
+        state.assignments,
+        nextAssessments,
+        restMeta,
+      );
+      const clearedSelected =
+        state.selectedOccurrenceId?.startsWith(`${action.id}@`)
+          ? null
+          : state.selectedOccurrenceId;
+      return {
+        ...state,
+        assessments: nextAssessments,
+        assessmentScheduleMeta: restMeta,
+        items: nextItems,
+        selectedOccurrenceId: clearedSelected,
+        liveAnnouncement: `Avaliação ${existing.title} excluída.`,
+        announcementSequence: state.announcementSequence + 1,
+      };
+    }
+
+    case "JUMP_TO_SCHEDULE_DATE": {
+      const targetOccurrence =
+        action.occurrenceId ??
+        pickDefaultOccurrenceForDate(state.items, action.date);
+      return {
+        ...state,
+        activeSection: "plan",
+        selectedDate: action.date,
+        selectedOccurrenceId: targetOccurrence,
+        navDirection: "none",
+        liveAnnouncement: `Agenda aberta em ${formatAccessibleDayLabel(action.date, copy)}.`,
         announcementSequence: state.announcementSequence + 1,
       };
     }

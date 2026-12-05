@@ -1,3 +1,13 @@
+import type {
+  Assessment,
+  Assignment,
+  CreateAssessmentInput,
+  CreateAssignmentInput,
+  Subject,
+  UpdateAssessmentInput,
+  UpdateAssignmentInput,
+} from "@/types";
+
 export type ScheduleItemKind = "class" | "study" | "assessment" | "deadline";
 
 export type ScheduleTone = "indigo" | "sky" | "sage" | "violet" | "neutral";
@@ -128,9 +138,36 @@ export interface UndoRescheduleRecord {
 export type SchedulerTheme = "light" | "dark" | "oled";
 export type SchedulerViewMode = "week" | "day";
 export type NavigationDirection = "none" | "forward" | "backward";
+export type DailyWorkSection = "plan" | "assignments" | "assessments";
+
+export interface AssessmentScheduleMeta {
+  readonly startMinutes: number;
+  readonly endMinutes: number;
+  readonly location?: string;
+}
+
+export interface AssessmentReminder {
+  readonly assessment: Assessment;
+  readonly subjectName: string;
+  readonly subjectColor: string;
+  readonly daysUntil: number;
+  readonly scheduleMeta: AssessmentScheduleMeta | null;
+}
 
 export interface SchedulerPreviewState {
   readonly fixtureLoaded: boolean;
+  readonly activeSection: DailyWorkSection;
+  /** Authoritative class & study block schedule entries (classes + movable study blocks). */
+  readonly baseScheduleItems: readonly TimedScheduleItem[];
+  /** Authoritative fictional subjects (read-only contract from @/types). */
+  readonly subjects: readonly Subject[];
+  /** Authoritative fictional assignments projected live onto the schedule all-day lane. */
+  readonly assignments: readonly Assignment[];
+  /** Authoritative fictional assessments projected live onto reminders and timed assessment blocks. */
+  readonly assessments: readonly Assessment[];
+  /** Optional timetable time/location metadata keyed by Assessment.id. */
+  readonly assessmentScheduleMeta: Readonly<Record<string, AssessmentScheduleMeta>>;
+  /** Effective projected schedule items consumed by WeekClockGrid and WeekFocusView. */
   readonly items: readonly ScheduleItem[];
   readonly selectedDate: CivilDate;
   readonly selectedOccurrenceId: string | null;
@@ -150,6 +187,7 @@ export type SchedulerPreviewAction =
   | { readonly type: "LOAD_FICTIONAL_FIXTURE" }
   | { readonly type: "CLEAR_FIXTURE" }
   | { readonly type: "RESET_FIXTURE" }
+  | { readonly type: "SET_SECTION"; readonly section: DailyWorkSection }
   | { readonly type: "SELECT_DATE"; readonly date: CivilDate; readonly autoSelectEvent?: boolean }
   | { readonly type: "NAVIGATE_WEEK"; readonly deltaWeeks: -1 | 1 }
   | { readonly type: "JUMP_TO_TODAY" }
@@ -163,4 +201,34 @@ export type SchedulerPreviewAction =
       readonly proposedStartMinutes: number;
       readonly proposedEndMinutes: number;
     }
-  | { readonly type: "UNDO_RESCHEDULE" };
+  | { readonly type: "UNDO_RESCHEDULE" }
+  | {
+      readonly type: "ADD_ASSIGNMENT";
+      readonly id: string;
+      readonly input: CreateAssignmentInput;
+    }
+  | {
+      readonly type: "UPDATE_ASSIGNMENT";
+      readonly id: string;
+      readonly input: UpdateAssignmentInput;
+    }
+  | { readonly type: "TOGGLE_ASSIGNMENT_STATUS"; readonly id: string }
+  | { readonly type: "DELETE_ASSIGNMENT"; readonly id: string }
+  | {
+      readonly type: "ADD_ASSESSMENT";
+      readonly id: string;
+      readonly input: CreateAssessmentInput;
+      readonly scheduleMeta?: AssessmentScheduleMeta | null;
+    }
+  | {
+      readonly type: "UPDATE_ASSESSMENT";
+      readonly id: string;
+      readonly input: UpdateAssessmentInput;
+      readonly scheduleMeta?: AssessmentScheduleMeta | null;
+    }
+  | { readonly type: "DELETE_ASSESSMENT"; readonly id: string }
+  | {
+      readonly type: "JUMP_TO_SCHEDULE_DATE";
+      readonly date: CivilDate;
+      readonly occurrenceId?: string | null;
+    };

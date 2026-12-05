@@ -3,7 +3,10 @@
 import {
   AlertTriangle,
   ArrowLeft,
+  Bell,
+  Calendar,
   CheckCircle2,
+  CheckSquare,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -15,12 +18,21 @@ import {
 import Link from "next/link";
 import {
   useCallback,
+  useEffect,
   useMemo,
   useReducer,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
+import type {
+  CreateAssessmentInput,
+  CreateAssignmentInput,
+  UpdateAssessmentInput,
+  UpdateAssignmentInput,
+} from "@/types";
+import { AssessmentsDailyView } from "./components/AssessmentsDailyView";
+import { AssignmentsDailyView } from "./components/AssignmentsDailyView";
 import { ConflictInspectorContent } from "./components/ConflictInspectorContent";
 import { MobileInspectorSheet } from "./components/MobileInspectorSheet";
 import { SchedulerSidebar } from "./components/SchedulerSidebar";
@@ -34,7 +46,8 @@ import {
   getDayTotalScheduledMinutes,
   proposeSafeRescheduleSlot,
 } from "./engine/conflicts";
-import { FIXTURE_SEMESTER_START_MONDAY } from "./engine/fixture";
+import { computeAssessmentReminders } from "./engine/daily-work";
+import { FIXTURE_SEMESTER_START_MONDAY, FIXTURE_TODAY } from "./engine/fixture";
 import {
   createInitialSchedulerState,
   schedulerPreviewReducer,
@@ -53,7 +66,9 @@ import {
 import { PT_BR_COPY } from "./i18n/pt-BR";
 import "./scheduler-preview.css";
 import type {
+  AssessmentScheduleMeta,
   CivilDate,
+  DailyWorkSection,
   SchedulerPreviewAction,
   SchedulerPreviewState,
   SchedulerTheme,
@@ -62,6 +77,40 @@ import type {
 } from "./types";
 
 const DESKTOP_MEDIA_QUERY = "(min-width: 1280px)";
+
+const SECTION_HASH: Record<DailyWorkSection, string> = {
+  plan: "#planejar",
+  assignments: "#atividades",
+  assessments: "#avaliacoes",
+};
+
+function isDailyWorkSection(value: unknown): value is DailyWorkSection {
+  return value === "plan" || value === "assignments" || value === "assessments";
+}
+
+function parseSectionFromHash(hash: string): DailyWorkSection {
+  if (hash === "#atividades") {
+    return "assignments";
+  }
+  if (hash === "#avaliacoes") {
+    return "assessments";
+  }
+  return "plan";
+}
+
+function pushSectionHistory(section: DailyWorkSection): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  const targetHash = SECTION_HASH[section];
+  try {
+    if (window.location.hash !== targetHash) {
+      window.history.pushState({ sc5Section: section }, "", targetHash);
+    }
+  } catch {
+    // Ignore restricted history environments without throwing
+  }
+}
 
 function previewReducer(
   current: SchedulerPreviewState,
@@ -94,11 +143,13 @@ export interface SchedulerPreviewAppProps {
   /** Optional initial state override for isolated unit/integration tests. */
   readonly defaultFixtureLoaded?: boolean;
   readonly defaultTheme?: SchedulerTheme;
+  readonly defaultSection?: DailyWorkSection;
 }
 
 export function SchedulerPreviewApp({
   defaultFixtureLoaded = false,
   defaultTheme = "light",
+  defaultSection = "plan",
 }: SchedulerPreviewAppProps) {
   const copy = PT_BR_COPY;
   const isDesktop = useSyncExternalStore(
@@ -109,7 +160,11 @@ export function SchedulerPreviewApp({
 
   const [state, dispatch] = useReducer(
     previewReducer,
-    { fixtureLoaded: defaultFixtureLoaded, theme: defaultTheme },
+    {
+      fixtureLoaded: defaultFixtureLoaded,
+      theme: defaultTheme,
+      activeSection: defaultSection,
+    },
     createInitialSchedulerState,
   );
 
@@ -120,6 +175,23 @@ export function SchedulerPreviewApp({
   const confirmButtonRef = useRef<HTMLButtonElement | null>(null);
   const undoButtonRef = useRef<HTMLButtonElement | null>(null);
   const bannerUndoButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+    const handlePopState = (event: PopStateEvent) => {
+      const historySection = (event.state as { sc5Section?: unknown } | null)
+        ?.sc5Section;
+      const nextSection = isDailyWorkSection(historySection)
+        ? historySection
+        : parseSectionFromHash(window.location.hash);
+      setMobileSheetOpen(false);
+      dispatch({ type: "SET_SECTION", section: nextSection });
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
 
   const weekDates = useMemo(
     () => getWeekDates(state.selectedDate),
@@ -305,7 +377,99 @@ export function SchedulerPreviewApp({
     scheduleMainRef.current?.focus();
   }, []);
 
-  const effectiveSheetOpen = !isDesktop && mobileSheetOpen;
+  const handleSectionChange = useCallback((section: DailyWorkSection) => {
+    setMobileSheetOpen(false);
+    dispatch({ type: "SET_SECTION", section });
+    pushSectionHistory(section);
+  }, []);
+
+  const handleJumpToScheduleDate = useCallback(
+    (date: CivilDate, occurrenceId: string | null = null) => {
+      setMobileSheetOpen(false);
+      dispatch({ type: "JUMP_TO_SCHEDULE_DATE", date, occurrenceId });
+      pushSectionHistory("plan");
+      if (typeof window !== "undefined") {
+        window.requestAnimationFrame(() => {
+          scheduleMainRef.current?.focus();
+        });
+      }
+    },
+    [],
+  );
+
+  const handleAddAssignment = useCallback(
+    (id: string, input: CreateAssignmentInput) => {
+      dispatch({ type: "ADD_ASSIGNMENT", id, input });
+    },
+    [],
+  );
+
+  const handleUpdateAssignment = useCallback(
+    (id: string, input: UpdateAssignmentInput) => {
+      dispatch({ type: "UPDATE_ASSIGNMENT", id, input });
+    },
+    [],
+  );
+
+  const handleToggleAssignmentStatus = useCallback((id: string) => {
+    dispatch({ type: "TOGGLE_ASSIGNMENT_STATUS", id });
+  }, []);
+
+  const handleDeleteAssignment = useCallback((id: string) => {
+    dispatch({ type: "DELETE_ASSIGNMENT", id });
+  }, []);
+
+  const handleAddAssessment = useCallback(
+    (
+      id: string,
+      input: CreateAssessmentInput,
+      scheduleMeta?: AssessmentScheduleMeta | null,
+    ) => {
+      dispatch({ type: "ADD_ASSESSMENT", id, input, scheduleMeta });
+    },
+    [],
+  );
+
+  const handleUpdateAssessment = useCallback(
+    (
+      id: string,
+      input: UpdateAssessmentInput,
+      scheduleMeta?: AssessmentScheduleMeta | null,
+    ) => {
+      dispatch({ type: "UPDATE_ASSESSMENT", id, input, scheduleMeta });
+    },
+    [],
+  );
+
+  const handleDeleteAssessment = useCallback((id: string) => {
+    dispatch({ type: "DELETE_ASSESSMENT", id });
+  }, []);
+
+  const pendingAssignmentsCount = useMemo(
+    () =>
+      state.assignments.filter((assignment) => assignment.status === "pending")
+        .length,
+    [state.assignments],
+  );
+
+  const upcomingRemindersCount = useMemo(
+    () =>
+      computeAssessmentReminders(
+        state.assessments,
+        state.subjects,
+        state.assessmentScheduleMeta,
+        FIXTURE_TODAY,
+      ).length,
+    [state.assessments, state.subjects, state.assessmentScheduleMeta],
+  );
+
+  const effectiveSheetOpen =
+    state.activeSection === "plan" && !isDesktop && mobileSheetOpen;
+
+  const compactNavItemClass = (isActive: boolean) =>
+    isActive
+      ? "sc5-focus-ring sc5-press sc5-raised-pill flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--sc5-accent-soft-border)] bg-[var(--sc5-accent-soft)] px-2 text-xs font-semibold text-[var(--sc5-accent-soft-ink)] transition-colors"
+      : "sc5-focus-ring sc5-press flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-transparent px-2 text-xs font-medium text-[var(--sc5-text-secondary)] transition-colors hover:bg-[var(--sc5-surface-subtle)] hover:text-[var(--sc5-text)]";
 
   const baseInspectorProps = {
     copy,
@@ -326,6 +490,7 @@ export function SchedulerPreviewApp({
     <div
       className="sc5-root min-h-screen w-full overflow-x-clip"
       data-sc5-theme={state.theme}
+      data-sc5-active-section={state.activeSection}
     >
       {/* Skip link */}
       <a
@@ -353,6 +518,11 @@ export function SchedulerPreviewApp({
           theme={state.theme}
           fixtureLoaded={state.fixtureLoaded}
           hasUndoableMove={state.lastReschedule !== null}
+          canResetFixture={state.fixtureLoaded}
+          resetLabel={copy.controls.resetDailyWorkFixture}
+          activeSection={state.activeSection}
+          pendingAssignmentsCount={pendingAssignmentsCount}
+          upcomingRemindersCount={upcomingRemindersCount}
           desktopBreakpoint="xl"
           onThemeChange={(theme) => dispatch({ type: "SET_THEME", theme })}
           onLoadFixture={() => dispatch({ type: "LOAD_FICTIONAL_FIXTURE" })}
@@ -362,123 +532,187 @@ export function SchedulerPreviewApp({
             dispatch({ type: "CLEAR_FIXTURE" });
           }}
           onFocusSchedule={handleFocusSchedule}
+          onSectionChange={handleSectionChange}
         />
 
         {/* Primary workspace column */}
         <div className="flex min-w-0 flex-1 flex-col gap-3 sm:gap-4">
-          {/* Compact mobile/tablet/intermediate utility bar (<1280px) — CSS-hidden on xl+ to prevent SSR/hydration swap */}
-          <div
+          {/* Compact mobile/tablet/intermediate banner landmark (<1280px) — CSS-hidden on xl+ to avoid duplicate visible landmarks */}
+          <header
             data-sc5-compact-bar
-            className="sc5-chrome flex flex-col gap-2.5 rounded-2xl px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between xl:hidden"
+            className="sc5-chrome flex flex-col gap-2.5 rounded-2xl px-3 py-2.5 xl:hidden"
           >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2">
-                <Link
-                  href="/"
-                  aria-label={copy.brand.backToLegacy}
-                  className="sc5-focus-ring sc5-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] text-[var(--sc5-text-secondary)] hover:bg-[var(--sc5-surface-hover)]"
-                >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold tracking-tight text-[var(--sc5-text)]">
-                    {copy.brand.name}
-                  </p>
-                  <p className="truncate text-[10px] font-semibold tracking-[0.06em] text-[var(--sc5-text-muted)]">
-                    {copy.brand.subtitle}
-                  </p>
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <Link
+                    href="/"
+                    aria-label={copy.brand.backToLegacy}
+                    className="sc5-focus-ring sc5-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] text-[var(--sc5-text-secondary)] hover:bg-[var(--sc5-surface-hover)]"
+                  >
+                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold tracking-tight text-[var(--sc5-text)]">
+                      {copy.brand.name}
+                    </p>
+                    <p className="truncate text-[10px] font-semibold tracking-[0.06em] text-[var(--sc5-text-muted)]">
+                      {copy.brand.subtitle}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 sm:hidden">
+                  {state.fixtureLoaded ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => dispatch({ type: "RESET_FIXTURE" })}
+                        aria-label={copy.controls.resetDailyWorkFixture}
+                        className="sc5-focus-ring sc5-press inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] text-[var(--sc5-text-secondary)] hover:bg-[var(--sc5-surface-hover)]"
+                      >
+                        <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileSheetOpen(false);
+                          dispatch({ type: "CLEAR_FIXTURE" });
+                        }}
+                        aria-label={copy.controls.clearFixture}
+                        className="sc5-focus-ring sc5-press inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] text-[var(--sc5-text-secondary)] hover:bg-[var(--sc5-surface-hover)]"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => dispatch({ type: "LOAD_FICTIONAL_FIXTURE" })}
+                      className="sc5-focus-ring sc5-press sc5-btn-primary inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--sc5-accent)] px-3 text-xs font-semibold text-[var(--sc5-accent-ink)]"
+                    >
+                      <Database className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Fictícios</span>
+                    </button>
+                  )}
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 sm:hidden">
-                {state.fixtureLoaded ? (
-                  <>
-                    {state.lastReschedule ? (
+              <div className="flex items-center gap-2">
+                <div className="w-full sm:w-auto sm:min-w-[236px]">
+                  <SchedulerThemeControl
+                    copy={copy}
+                    theme={state.theme}
+                    variant="compact"
+                    onThemeChange={(theme) => dispatch({ type: "SET_THEME", theme })}
+                  />
+                </div>
+
+                <div className="hidden items-center gap-1.5 sm:flex">
+                  {state.fixtureLoaded ? (
+                    <>
                       <button
                         type="button"
                         onClick={() => dispatch({ type: "RESET_FIXTURE" })}
-                        aria-label={copy.controls.resetFixture}
+                        aria-label={copy.controls.resetDailyWorkFixture}
                         className="sc5-focus-ring sc5-press inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] text-[var(--sc5-text-secondary)] hover:bg-[var(--sc5-surface-hover)]"
                       >
                         <RotateCcw className="h-4 w-4" aria-hidden="true" />
                       </button>
-                    ) : null}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileSheetOpen(false);
+                          dispatch({ type: "CLEAR_FIXTURE" });
+                        }}
+                        aria-label={copy.controls.clearFixture}
+                        className="sc5-focus-ring sc5-press inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] text-[var(--sc5-text-secondary)] hover:bg-[var(--sc5-surface-hover)]"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </>
+                  ) : (
                     <button
                       type="button"
-                      onClick={() => {
-                        setMobileSheetOpen(false);
-                        dispatch({ type: "CLEAR_FIXTURE" });
-                      }}
-                      aria-label={copy.controls.clearFixture}
-                      className="sc5-focus-ring sc5-press inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] text-[var(--sc5-text-secondary)] hover:bg-[var(--sc5-surface-hover)]"
+                      onClick={() => dispatch({ type: "LOAD_FICTIONAL_FIXTURE" })}
+                      className="sc5-focus-ring sc5-press sc5-btn-primary inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--sc5-accent)] px-3 text-xs font-semibold text-[var(--sc5-accent-ink)]"
                     >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      <Database className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Fictícios</span>
                     </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => dispatch({ type: "LOAD_FICTIONAL_FIXTURE" })}
-                    className="sc5-focus-ring sc5-press sc5-btn-primary inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--sc5-accent)] px-3 text-xs font-semibold text-[var(--sc5-accent-ink)]"
-                  >
-                    <Database className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>Fictícios</span>
-                  </button>
-                )}
+                  )}
+                </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="w-full sm:w-auto sm:min-w-[236px]">
-                <SchedulerThemeControl
-                  copy={copy}
-                  theme={state.theme}
-                  variant="compact"
-                  onThemeChange={(theme) => dispatch({ type: "SET_THEME", theme })}
+            <nav
+              aria-label={copy.brand.sectionLabel}
+              className="grid grid-cols-3 gap-1.5 border-t border-[var(--sc5-border)] pt-2"
+            >
+              <button
+                type="button"
+                data-sc5-compact-nav-section="plan"
+                aria-current={state.activeSection === "plan" ? "page" : undefined}
+                onClick={() => handleSectionChange("plan")}
+                className={compactNavItemClass(state.activeSection === "plan")}
+              >
+                <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{copy.brand.navPlan}</span>
+              </button>
+              <button
+                type="button"
+                data-sc5-compact-nav-section="assignments"
+                aria-current={
+                  state.activeSection === "assignments" ? "page" : undefined
+                }
+                onClick={() => handleSectionChange("assignments")}
+                className={compactNavItemClass(
+                  state.activeSection === "assignments",
+                )}
+              >
+                <CheckSquare
+                  className="h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
                 />
-              </div>
-
-              <div className="hidden items-center gap-1.5 sm:flex">
-                {state.fixtureLoaded ? (
-                  <>
-                    {state.lastReschedule ? (
-                      <button
-                        type="button"
-                        onClick={() => dispatch({ type: "RESET_FIXTURE" })}
-                        aria-label={copy.controls.resetFixture}
-                        className="sc5-focus-ring sc5-press inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] text-[var(--sc5-text-secondary)] hover:bg-[var(--sc5-surface-hover)]"
-                      >
-                        <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    ) : null}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileSheetOpen(false);
-                        dispatch({ type: "CLEAR_FIXTURE" });
-                      }}
-                      aria-label={copy.controls.clearFixture}
-                      className="sc5-focus-ring sc5-press inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] text-[var(--sc5-text-secondary)] hover:bg-[var(--sc5-surface-hover)]"
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => dispatch({ type: "LOAD_FICTIONAL_FIXTURE" })}
-                    className="sc5-focus-ring sc5-press sc5-btn-primary inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--sc5-accent)] px-3 text-xs font-semibold text-[var(--sc5-accent-ink)]"
-                  >
-                    <Database className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>Fictícios</span>
-                  </button>
+                <span className="truncate">{copy.brand.navAssignments}</span>
+                {state.fixtureLoaded && pendingAssignmentsCount > 0 ? (
+                  <span className="rounded-full bg-[var(--sc5-surface)] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[var(--sc5-text)]">
+                    {pendingAssignmentsCount}
+                  </span>
+                ) : null}
+              </button>
+              <button
+                type="button"
+                data-sc5-compact-nav-section="assessments"
+                aria-current={
+                  state.activeSection === "assessments" ? "page" : undefined
+                }
+                onClick={() => handleSectionChange("assessments")}
+                className={compactNavItemClass(
+                  state.activeSection === "assessments",
                 )}
-              </div>
-            </div>
-          </div>
+              >
+                <Bell className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{copy.brand.navAssessments}</span>
+                {state.fixtureLoaded && upcomingRemindersCount > 0 ? (
+                  <span className="rounded-full bg-[var(--sc5-surface)] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[var(--sc5-text)]">
+                    {upcomingRemindersCount}
+                  </span>
+                ) : null}
+              </button>
+            </nav>
+          </header>
 
-          {/* Header: restrained typography, anchored day/week context, and real controls */}
-          <header className="flex flex-col gap-3 px-0.5 pt-0.5">
+          <main
+            id="sc5-main-schedule"
+            ref={scheduleMainRef}
+            tabIndex={-1}
+            className="flex min-w-0 flex-1 flex-col gap-3 focus:outline-none sm:gap-4"
+          >
+            {state.activeSection === "plan" ? (
+              <>
+                {/* Section header inside <main> (avoids duplicate top-level banner with compact <header>) */}
+                <header className="flex flex-col gap-3 px-0.5 pt-0.5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
@@ -727,12 +961,7 @@ export function SchedulerPreviewApp({
           </header>
 
           {/* Main schedule area + persistent desktop right inspector (CSS-driven responsive shells at >=1280px) */}
-          <main
-            id="sc5-main-schedule"
-            ref={scheduleMainRef}
-            tabIndex={-1}
-            className="flex min-w-0 flex-1 items-start gap-4 focus:outline-none min-[1400px]:gap-5"
-          >
+          <div className="flex min-w-0 flex-1 items-start gap-4 min-[1400px]:gap-5">
             {state.viewMode === "week" ? (
               <>
                 <div
@@ -820,6 +1049,108 @@ export function SchedulerPreviewApp({
                 onClose={() => dispatch({ type: "CLEAR_SELECTED_OCCURRENCE" })}
               />
             </aside>
+          </div>
+          </>
+        ) : state.activeSection === "assignments" ? (
+          <>
+            <header className="flex flex-col gap-2 px-0.5 pt-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-[10px] font-semibold tracking-[0.1em] text-[var(--sc5-text-muted)]">
+                  {copy.brand.breadcrumbAssignments}
+                </p>
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] px-2 py-0.5 text-[10px] font-semibold text-[var(--sc5-text-secondary)]">
+                  <Database
+                    className="h-2.5 w-2.5 shrink-0 text-[var(--sc5-accent)]"
+                    aria-hidden="true"
+                  />
+                  <span>{copy.grid.demoBannerBadge}</span>
+                </span>
+              </div>
+              <h1 className="text-2xl font-bold tracking-tight text-[var(--sc5-text)] sm:text-3xl">
+                Atividades
+              </h1>
+              <p className="text-xs font-medium text-[var(--sc5-text-muted)]">
+                Entregas pendentes aparecem automaticamente na faixa do dia em{" "}
+                <span className="font-semibold text-[var(--sc5-text-secondary)]">
+                  Planejar
+                </span>
+                . Os dados desta prévia ficam apenas em memória e voltam ao
+                estado inicial ao recarregar a página.
+              </p>
+            </header>
+
+            <div className="min-w-0 flex-1">
+              <AssignmentsDailyView
+                copy={copy}
+                theme={state.theme}
+                fixtureLoaded={state.fixtureLoaded}
+                subjects={state.subjects}
+                assignments={state.assignments}
+                selectedDate={state.selectedDate}
+                onLoadFixture={() =>
+                  dispatch({ type: "LOAD_FICTIONAL_FIXTURE" })
+                }
+                onAddAssignment={handleAddAssignment}
+                onUpdateAssignment={handleUpdateAssignment}
+                onToggleAssignmentStatus={handleToggleAssignmentStatus}
+                onDeleteAssignment={handleDeleteAssignment}
+                onJumpToScheduleDate={(date) =>
+                  handleJumpToScheduleDate(date, null)
+                }
+              />
+            </div>
+          </>
+        ) : (
+          <>
+            <header className="flex flex-col gap-2 px-0.5 pt-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-[10px] font-semibold tracking-[0.1em] text-[var(--sc5-text-muted)]">
+                  {copy.brand.breadcrumbAssessments}
+                </p>
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] px-2 py-0.5 text-[10px] font-semibold text-[var(--sc5-text-secondary)]">
+                  <Database
+                    className="h-2.5 w-2.5 shrink-0 text-[var(--sc5-accent)]"
+                    aria-hidden="true"
+                  />
+                  <span>{copy.grid.demoBannerBadge}</span>
+                </span>
+              </div>
+              <h1 className="text-2xl font-bold tracking-tight text-[var(--sc5-text)] sm:text-3xl">
+                Avaliações e lembretes
+              </h1>
+              <p className="text-xs font-medium text-[var(--sc5-text-muted)]">
+                Lembretes calculados no próprio app (sem notificações do
+                navegador) com base na data fictícia de referência{" "}
+                <span className="font-semibold text-[var(--sc5-text-secondary)]">
+                  09/12/2026
+                </span>
+                . Alterações ficam apenas em memória e são descartadas ao
+                recarregar a página.
+              </p>
+            </header>
+
+            <div className="min-w-0 flex-1">
+              <AssessmentsDailyView
+                copy={copy}
+                theme={state.theme}
+                fixtureLoaded={state.fixtureLoaded}
+                subjects={state.subjects}
+                assessments={state.assessments}
+                assessmentScheduleMeta={state.assessmentScheduleMeta}
+                selectedDate={state.selectedDate}
+                onLoadFixture={() =>
+                  dispatch({ type: "LOAD_FICTIONAL_FIXTURE" })
+                }
+                onAddAssessment={handleAddAssessment}
+                onUpdateAssessment={handleUpdateAssessment}
+                onDeleteAssessment={handleDeleteAssessment}
+                onJumpToScheduleAssessment={(date, occurrenceId) =>
+                  handleJumpToScheduleDate(date, occurrenceId)
+                }
+              />
+            </div>
+          </>
+        )}
           </main>
         </div>
       </div>

@@ -638,4 +638,718 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
     });
   });
 
+  it("supports opt-in empty state, real Activities CRUD with Zod validation, filters, and live schedule sync with zero localStorage access", async () => {
+    const getItemSpy = vi.spyOn(Storage.prototype, "getItem");
+    const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
+
+    const setFieldValue = (
+      element: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
+      value: string,
+    ) => {
+      const proto =
+        element instanceof HTMLSelectElement
+          ? HTMLSelectElement.prototype
+          : element instanceof HTMLTextAreaElement
+            ? HTMLTextAreaElement.prototype
+            : HTMLInputElement.prototype;
+      const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
+      setter?.call(element, value);
+      element.dispatchEvent(
+        new Event(element instanceof HTMLSelectElement ? "change" : "input", {
+          bubbles: true,
+        }),
+      );
+    };
+
+    mockViewportWidth(1440);
+    await act(async () => {
+      root.render(<SchedulerPreviewApp />);
+    });
+
+    // Switch to Atividades before opt-in -> shows honest opt-in empty state
+    const navAssignments = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-nav-section="assignments"]',
+    )!;
+    expect(navAssignments).not.toBeNull();
+    await act(async () => {
+      navAssignments.click();
+    });
+    expect(
+      container.querySelector('[data-sc5-daily-assignments="unloaded"]'),
+    ).not.toBeNull();
+
+    // Load fictional scenario from inside Atividades
+    const loadBtn = findButtonByText(container, "Carregar semana fictícia")!;
+    expect(loadBtn).not.toBeNull();
+    await act(async () => {
+      loadBtn.click();
+    });
+    expect(
+      container.querySelector('[data-sc5-daily-assignments="loaded"]'),
+    ).not.toBeNull();
+    expect(container.querySelectorAll("[data-sc5-assignment-id]")).toHaveLength(4);
+
+    // Filter by Atrasadas -> only Lista 04 — Séries e Integrais appears
+    const overdueTab = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-assignment-filter="overdue"]',
+    )!;
+    await act(async () => {
+      overdueTab.click();
+    });
+    const overdueRows = container.querySelectorAll("[data-sc5-assignment-id]");
+    expect(overdueRows).toHaveLength(1);
+    expect(overdueRows[0]?.textContent).toContain("Lista 04 — Séries e Integrais");
+
+    // Return to Todas
+    const allTab = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-assignment-filter="all"]',
+    )!;
+    await act(async () => {
+      allTab.click();
+    });
+
+    // Create a new assignment: first submit empty title to verify inline Zod validation
+    const addBtn = container.querySelector<HTMLButtonElement>(
+      "[data-sc5-add-assignment]",
+    )!;
+    await act(async () => {
+      addBtn.click();
+    });
+    const dialog = document.body.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(dialog).not.toBeNull();
+    const saveBtn = findButtonByText(dialog, "Criar atividade")!;
+    expect(saveBtn).not.toBeNull();
+    await act(async () => {
+      saveBtn.click();
+    });
+    expect(dialog.querySelector("#sc5-asgn-title-error")?.textContent).toContain(
+      "título da atividade",
+    );
+
+    // Fill valid fields due on 2026-12-09 and submit
+    const titleInput = dialog.querySelector<HTMLInputElement>("#sc5-asgn-title")!;
+    const dateInput = dialog.querySelector<HTMLInputElement>("#sc5-asgn-dueDate")!;
+    await act(async () => {
+      setFieldValue(titleInput, "Entrega prática de IA");
+      setFieldValue(dateInput, "2026-12-09");
+    });
+    await act(async () => {
+      saveBtn.click();
+    });
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(container.querySelector("main")?.textContent).toContain(
+      "Entrega prática de IA",
+    );
+
+    // Verify live sync to Planejar on 2026-12-09 all-day lane
+    const navPlan = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-nav-section="plan"]',
+    )!;
+    await act(async () => {
+      navPlan.click();
+    });
+    expect(container.querySelector("main")?.textContent).toContain(
+      "Entrega prática de IA",
+    );
+
+    // Return to Atividades, complete the new activity, and verify it disappears from Planejar (zero stale work)
+    await act(async () => {
+      navAssignments.click();
+    });
+    const createdRow = Array.from(
+      container.querySelectorAll<HTMLElement>("[data-sc5-assignment-id]"),
+    ).find((row) => row.textContent?.includes("Entrega prática de IA"))!;
+    expect(createdRow).not.toBeNull();
+    const createdId = createdRow.getAttribute("data-sc5-assignment-id")!;
+    const toggleBtn = createdRow.querySelector<HTMLButtonElement>(
+      `[data-sc5-toggle-assignment="${createdId}"]`,
+    )!;
+    await act(async () => {
+      toggleBtn.click();
+    });
+    expect(
+      container
+        .querySelector(`[data-sc5-assignment-id="${createdId}"]`)
+        ?.getAttribute("data-sc5-assignment-status"),
+    ).toBe("completed");
+
+    await act(async () => {
+      navPlan.click();
+    });
+    expect(container.querySelector("main")?.textContent).not.toContain(
+      "Entrega prática de IA",
+    );
+
+    // Return to Atividades and delete via accessible confirmation dialog (cancel keeps, confirm deletes)
+    await act(async () => {
+      navAssignments.click();
+    });
+    const deleteBtn = container.querySelector<HTMLButtonElement>(
+      `[data-sc5-delete-assignment="${createdId}"]`,
+    )!;
+    await act(async () => {
+      deleteBtn.click();
+    });
+    const alertDialog = document.body.querySelector<HTMLElement>('[role="alertdialog"]')!;
+    expect(alertDialog).not.toBeNull();
+    const cancelDelete = findButtonByText(alertDialog, "Cancelar")!;
+    expect(cancelDelete).not.toBeNull();
+    await act(async () => {
+      cancelDelete.click();
+    });
+    expect(
+      container.querySelector(`[data-sc5-assignment-id="${createdId}"]`),
+    ).not.toBeNull();
+
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>(`[data-sc5-delete-assignment="${createdId}"]`)!
+        .click();
+    });
+    const confirmAlertDialog = document.body.querySelector<HTMLElement>(
+      '[role="alertdialog"]',
+    )!;
+    const confirmDelete = findButtonByText(confirmAlertDialog, "Confirmar exclusão")!;
+    expect(confirmDelete).not.toBeNull();
+    await act(async () => {
+      confirmDelete.click();
+    });
+    expect(
+      container.querySelector(`[data-sc5-assignment-id="${createdId}"]`),
+    ).toBeNull();
+
+    expect(getItemSpy).not.toHaveBeenCalled();
+    expect(setItemSpy).not.toHaveBeenCalled();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("computes deterministic in-app assessment reminders pointing to the exact record, jumps to the schedule day, and recalculates on date shift", async () => {
+    mockViewportWidth(1440);
+    await act(async () => {
+      root.render(<SchedulerPreviewApp defaultFixtureLoaded />);
+    });
+
+    // Open Avaliações via sidebar navigation
+    const navAssessments = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-nav-section="assessments"]',
+    )!;
+    await act(async () => {
+      navAssessments.click();
+    });
+
+    const remindersRegion = container.querySelector(
+      "[data-sc5-assessment-reminders]",
+    )!;
+    expect(remindersRegion).not.toBeNull();
+    const reminderCards = remindersRegion.querySelectorAll("[data-sc5-reminder-id]");
+    expect(reminderCards).toHaveLength(2);
+    expect(remindersRegion.textContent).toContain("Prova de cálculo");
+    expect(remindersRegion.textContent).toContain("Em 2 dias");
+    expect(remindersRegion.textContent).toContain("Defesa prática — Lab 3");
+    expect(remindersRegion.textContent).toContain("Em 6 dias");
+    // Past assessment is NOT shown in upcoming reminders
+    expect(remindersRegion.textContent).not.toContain("Prova 1 — Estruturas");
+
+    // Honest out-of-scope notice points to legacy /avaliacoes
+    expect(container.querySelector('a[href="/avaliacoes"]')).not.toBeNull();
+
+    // Clicking Abrir detalhes on Defesa prática — Lab 3 shows the exact same record in the detail pane
+    const detailsBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-reminder-details="assessment-defesa-lab-bd"]',
+    )!;
+    await act(async () => {
+      detailsBtn.click();
+    });
+    const detailPane = container.querySelector("[data-sc5-assessment-detail]")!;
+    expect(detailPane.textContent).toContain("Defesa prática — Lab 3");
+    expect(detailPane.textContent).toContain("15/12/2026");
+    expect(detailPane.textContent).toContain("15:00–16:30");
+    expect(detailPane.textContent).toContain("Lab 3");
+
+    // Clicking Ver na agenda on Prova de cálculo jumps straight to Planejar on 2026-12-11
+    const jumpBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-reminder-schedule="assessment-prova-calc-fri"]',
+    )!;
+    await act(async () => {
+      jumpBtn.click();
+    });
+    expect(
+      container.querySelector(".sc5-root")?.getAttribute("data-sc5-active-section"),
+    ).toBe("plan");
+    expect(container.textContent).toContain("Em foco: Sexta-feira, 11 de dezembro");
+
+    // Return to Avaliações and switch reminder anchor to Dia selecionado (2026-12-11) -> Prova de cálculo becomes Hoje
+    await act(async () => {
+      navAssessments.click();
+    });
+    const selectedDateAnchorBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-reminder-anchor="selected_date"]',
+    )!;
+    await act(async () => {
+      selectedDateAnchorBtn.click();
+    });
+    const shiftedCard = container.querySelector(
+      '[data-sc5-reminder-id="assessment-prova-calc-fri"]',
+    )!;
+    expect(shiftedCard.textContent).toContain("Hoje");
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("preserves in-memory edits across browser Back/Forward navigation and resets cleanly on Restaurar cenário inicial", async () => {
+    mockViewportWidth(1440);
+    await act(async () => {
+      root.render(<SchedulerPreviewApp defaultFixtureLoaded />);
+    });
+
+    // Move study block in Planejar
+    const confirmBtn = findButtonByText(container, "Mover bloco de estudo")!;
+    await act(async () => {
+      confirmBtn.click();
+    });
+    expect(container.textContent).toContain("Sem conflitos na semana");
+
+    // Switch to Atividades and complete Lista 05
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>('[data-sc5-nav-section="assignments"]')!
+        .click();
+    });
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>(
+          '[data-sc5-toggle-assignment="asgn-lista-05-ed"]',
+        )!
+        .click();
+    });
+    expect(
+      container
+        .querySelector('[data-sc5-assignment-id="asgn-lista-05-ed"]')
+        ?.getAttribute("data-sc5-assignment-status"),
+    ).toBe("completed");
+
+    // Simulate browser Back to Planejar via popstate -> in-memory move and activity edit remain intact
+    await act(async () => {
+      window.dispatchEvent(
+        new PopStateEvent("popstate", { state: { sc5Section: "plan" } }),
+      );
+    });
+    expect(
+      container.querySelector(".sc5-root")?.getAttribute("data-sc5-active-section"),
+    ).toBe("plan");
+    expect(container.textContent).toContain("Sem conflitos na semana");
+
+    // Simulate Forward back to Atividades -> completed status is still intact
+    await act(async () => {
+      window.dispatchEvent(
+        new PopStateEvent("popstate", { state: { sc5Section: "assignments" } }),
+      );
+    });
+    expect(
+      container
+        .querySelector('[data-sc5-assignment-id="asgn-lista-05-ed"]')
+        ?.getAttribute("data-sc5-assignment-status"),
+    ).toBe("completed");
+
+    // Click Restaurar cenário inicial -> Lista 05 returns to pending and conflict returns in Planejar
+    const resetBtn = findButtonByText(container, "Restaurar cenário inicial")!;
+    expect(resetBtn).not.toBeNull();
+    await act(async () => {
+      resetBtn.click();
+    });
+    expect(
+      container
+        .querySelector('[data-sc5-assignment-id="asgn-lista-05-ed"]')
+        ?.getAttribute("data-sc5-assignment-status"),
+    ).toBe("pending");
+
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>('[data-sc5-nav-section="plan"]')!
+        .click();
+    });
+    expect(
+      container.querySelector('[data-sc5-week-status="conflict"]'),
+    ).not.toBeNull();
+
+    // Clean hash left by pushState
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("renders working 3-section compact navigation bar below 1280px without disturbing legacy back link", async () => {
+    mockViewportWidth(390);
+    await act(async () => {
+      root.render(<SchedulerPreviewApp defaultFixtureLoaded />);
+    });
+
+    const compactBar = container.querySelector("[data-sc5-compact-bar]")!;
+    expect(compactBar.querySelector('a[href="/"]')).not.toBeNull();
+    expect(
+      compactBar.querySelectorAll("[data-sc5-compact-nav-section]"),
+    ).toHaveLength(3);
+
+    // Navigate to Atividades and Avaliações from compact bar
+    await act(async () => {
+      compactBar
+        .querySelector<HTMLButtonElement>(
+          '[data-sc5-compact-nav-section="assignments"]',
+        )!
+        .click();
+    });
+    expect(
+      container.querySelector('[data-sc5-daily-assignments="loaded"]'),
+    ).not.toBeNull();
+
+    await act(async () => {
+      compactBar
+        .querySelector<HTMLButtonElement>(
+          '[data-sc5-compact-nav-section="assessments"]',
+        )!
+        .click();
+    });
+    expect(
+      container.querySelector('[data-sc5-daily-assessments="loaded"]'),
+    ).not.toBeNull();
+
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("exposes Restaurar cenário inicial directly from Atividades after assignment-only edits on both desktop and compact viewports", async () => {
+    // Desktop (>=1280px): edit an assignment without touching any timetable conflict, then reset from sidebar
+    mockViewportWidth(1440);
+    await act(async () => {
+      root.render(
+        <SchedulerPreviewApp defaultFixtureLoaded defaultSection="assignments" />,
+      );
+    });
+
+    const lista05Row = () =>
+      container.querySelector('[data-sc5-assignment-id="asgn-lista-05-ed"]');
+    expect(lista05Row()?.getAttribute("data-sc5-assignment-status")).toBe("pending");
+
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>(
+          '[data-sc5-toggle-assignment="asgn-lista-05-ed"]',
+        )!
+        .click();
+    });
+    expect(lista05Row()?.getAttribute("data-sc5-assignment-status")).toBe("completed");
+
+    // Visible sidebar reset button says "Restaurar cenário inicial" (not conflict-only wording)
+    const desktopResetBtn = findButtonByText(container, "Restaurar cenário inicial");
+    expect(desktopResetBtn).not.toBeNull();
+    await act(async () => {
+      desktopResetBtn!.click();
+    });
+    expect(lista05Row()?.getAttribute("data-sc5-assignment-status")).toBe("pending");
+
+    // Compact (<1280px): assignment-only edit also resets via compact bar accessible label
+    await act(async () => {
+      root.unmount();
+    });
+    root = createRoot(container);
+    mockViewportWidth(390);
+    await act(async () => {
+      root.render(
+        <SchedulerPreviewApp defaultFixtureLoaded defaultSection="assignments" />,
+      );
+    });
+
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>(
+          '[data-sc5-toggle-assignment="asgn-lista-05-ed"]',
+        )!
+        .click();
+    });
+    expect(lista05Row()?.getAttribute("data-sc5-assignment-status")).toBe("completed");
+
+    const compactResetBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-compact-bar] button[aria-label="Restaurar cenário inicial"]',
+    );
+    expect(compactResetBtn).not.toBeNull();
+    await act(async () => {
+      compactResetBtn!.click();
+    });
+    expect(lista05Row()?.getAttribute("data-sc5-assignment-status")).toBe("pending");
+
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("restores focus to the exact Excluir button on Escape/Cancelar and focuses logical neighbor or section fallback on confirmed deletion in Atividades and Avaliações", async () => {
+    const pressEscape = async (target: HTMLElement) => {
+      await act(async () => {
+        target.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "Escape",
+            code: "Escape",
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      });
+    };
+
+    // 1. Atividades at compact 390px: Escape & Cancelar return to exact Excluir button; Confirm focuses next row; filtered-empty focuses Limpar filtros
+    mockViewportWidth(390);
+    await act(async () => {
+      root.render(
+        <SchedulerPreviewApp defaultFixtureLoaded defaultSection="assignments" />,
+      );
+    });
+
+    const firstDeleteBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-delete-assignment="asgn-lista-04-calc"]',
+    )!;
+    expect(firstDeleteBtn).not.toBeNull();
+    await act(async () => {
+      firstDeleteBtn.focus();
+      firstDeleteBtn.click();
+    });
+
+    const alertDialogEsc = document.body.querySelector<HTMLElement>(
+      '[role="alertdialog"]',
+    )!;
+    expect(alertDialogEsc).not.toBeNull();
+    // Safe initial focus lands inside dialog on Cancelar
+    await vi.waitFor(() => {
+      expect(alertDialogEsc.contains(document.activeElement)).toBe(true);
+      expect(document.activeElement?.textContent).toContain("Cancelar");
+    });
+
+    // Escape closes dialog and restores exact invoking Excluir button (not BODY)
+    await pressEscape(alertDialogEsc);
+    expect(document.body.querySelector('[role="alertdialog"]')).toBeNull();
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(firstDeleteBtn);
+    });
+
+    // Cancelar click also restores exact invoking Excluir button
+    await act(async () => {
+      firstDeleteBtn.click();
+    });
+    const alertDialogCancel = document.body.querySelector<HTMLElement>(
+      '[role="alertdialog"]',
+    )!;
+    const cancelBtn = findButtonByText(alertDialogCancel, "Cancelar")!;
+    await act(async () => {
+      cancelBtn.click();
+    });
+    expect(document.body.querySelector('[role="alertdialog"]')).toBeNull();
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(firstDeleteBtn);
+    });
+
+    // Confirmed deletion removes invoking row and moves focus to logical next neighbor (not BODY)
+    await act(async () => {
+      firstDeleteBtn.click();
+    });
+    const alertDialogConfirm = document.body.querySelector<HTMLElement>(
+      '[role="alertdialog"]',
+    )!;
+    const confirmBtn = findButtonByText(
+      alertDialogConfirm,
+      "Confirmar exclusão",
+    )!;
+    await act(async () => {
+      confirmBtn.click();
+    });
+    expect(document.body.querySelector('[role="alertdialog"]')).toBeNull();
+    const nextNeighborBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-delete-assignment="asgn-roteiro-lab-bd"]',
+    )!;
+    expect(nextNeighborBtn).not.toBeNull();
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(nextNeighborBtn);
+    });
+
+    // Deleting the sole row under an active filter ("Concluídas") falls back cleanly to "Limpar filtros"
+    const completedTab = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-assignment-filter="completed"]',
+    )!;
+    await act(async () => {
+      completedTab.click();
+    });
+    const soleDeleteBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-delete-assignment="asgn-resumo-grafos-md"]',
+    )!;
+    await act(async () => {
+      soleDeleteBtn.click();
+    });
+    const filteredConfirmBtn = findButtonByText(
+      document.body.querySelector<HTMLElement>('[role="alertdialog"]')!,
+      "Confirmar exclusão",
+    )!;
+    await act(async () => {
+      filteredConfirmBtn.click();
+    });
+    const clearFiltersBtn = container.querySelector<HTMLButtonElement>(
+      "[data-sc5-clear-assignment-filters]",
+    )!;
+    expect(clearFiltersBtn).not.toBeNull();
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(clearFiltersBtn);
+    });
+
+    // Related create modal Escape recovery returns focus to Nova atividade
+    const addAsgnBtn = container.querySelector<HTMLButtonElement>(
+      "[data-sc5-add-assignment]",
+    )!;
+    await act(async () => {
+      addAsgnBtn.focus();
+      addAsgnBtn.click();
+    });
+    const createDialog = document.body.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(createDialog).not.toBeNull();
+    await pressEscape(createDialog);
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(addAsgnBtn);
+    });
+
+    // 2. Avaliações at 1440px: shared DailyWorkConfirmDialog restores exact trigger on Escape/Cancel and neighbor/add fallback on confirm
+    await act(async () => {
+      root.unmount();
+    });
+    root = createRoot(container);
+    mockViewportWidth(1440);
+    await act(async () => {
+      root.render(
+        <SchedulerPreviewApp defaultFixtureLoaded defaultSection="assessments" />,
+      );
+    });
+
+    const firstAsmtDeleteBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-delete-assessment="assessment-p1-ed"]',
+    )!;
+    expect(firstAsmtDeleteBtn).not.toBeNull();
+    await act(async () => {
+      firstAsmtDeleteBtn.focus();
+      firstAsmtDeleteBtn.click();
+    });
+    const asmtDialogEsc = document.body.querySelector<HTMLElement>(
+      '[role="alertdialog"]',
+    )!;
+    await pressEscape(asmtDialogEsc);
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(firstAsmtDeleteBtn);
+    });
+
+    // Confirm delete first assessment -> moves focus to next remaining row (Prova de cálculo)
+    await act(async () => {
+      firstAsmtDeleteBtn.click();
+    });
+    const asmtConfirmBtn = findButtonByText(
+      document.body.querySelector<HTMLElement>('[role="alertdialog"]')!,
+      "Confirmar exclusão",
+    )!;
+    await act(async () => {
+      asmtConfirmBtn.click();
+    });
+    const nextAsmtDeleteBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-delete-assessment="assessment-prova-calc-fri"]',
+    )!;
+    expect(nextAsmtDeleteBtn).not.toBeNull();
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(nextAsmtDeleteBtn);
+    });
+
+    // Deleting the remaining assessments falls back to Nova avaliação (never BODY)
+    for (const remainingId of [
+      "assessment-prova-calc-fri",
+      "assessment-defesa-lab-bd",
+    ]) {
+      const btn = container.querySelector<HTMLButtonElement>(
+        `[data-sc5-delete-assessment="${remainingId}"]`,
+      )!;
+      await act(async () => {
+        btn.click();
+      });
+      const confirm = findButtonByText(
+        document.body.querySelector<HTMLElement>('[role="alertdialog"]')!,
+        "Confirmar exclusão",
+      )!;
+      await act(async () => {
+        confirm.click();
+      });
+    }
+    const addAsmtBtn = container.querySelector<HTMLButtonElement>(
+      "[data-sc5-add-assessment]",
+    )!;
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(addAsmtBtn);
+    });
+
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("keeps all compact controls inside a semantic banner header and avoids duplicate landmarks across Planejar, Atividades, and Avaliações", async () => {
+    for (const width of [390, 1279, 1280, 1440]) {
+      mockViewportWidth(width);
+      for (const section of ["plan", "assignments", "assessments"] as const) {
+        await act(async () => {
+          root.render(
+            <SchedulerPreviewApp
+              defaultFixtureLoaded
+              defaultSection={section}
+            />,
+          );
+        });
+
+        // Exactly one <main> landmark across every section and width
+        const mains = container.querySelectorAll("main");
+        expect(mains).toHaveLength(1);
+        const main = mains[0]!;
+        expect(main.id).toBe("sc5-main-schedule");
+
+        // Compact bar is a top-level semantic <header> (banner) hidden at xl+, containing back link, theme controls, and labelled nav
+        const compactBar = container.querySelector<HTMLElement>(
+          "[data-sc5-compact-bar]",
+        )!;
+        expect(compactBar.tagName).toBe("HEADER");
+        expect(compactBar.className).toContain("xl:hidden");
+        expect(main.contains(compactBar)).toBe(false);
+        expect(compactBar.querySelector('a[href="/"]')).not.toBeNull();
+        expect(
+          compactBar.querySelector('[data-sc5-theme-control="compact"]'),
+        ).not.toBeNull();
+        const compactNav = compactBar.querySelector('nav[aria-label="ÁREA DE ESTUDO"]');
+        expect(compactNav).not.toBeNull();
+
+        // Section <header> sits inside <main> so only compactBar is a top-level banner (zero duplicate banner landmarks)
+        const allHeaders = Array.from(container.querySelectorAll("header"));
+        const topLevelHeaders = allHeaders.filter((el) => !el.closest("main"));
+        expect(topLevelHeaders).toEqual([compactBar]);
+        expect(main.querySelectorAll("header")).toHaveLength(1);
+
+        // Desktop sidebar is strictly hidden below xl (1280px), guaranteeing zero duplicate visible nav/landmarks at 1279 vs 1280
+        const desktopSidebar = container.querySelector<HTMLElement>(
+          'aside[aria-label="Navegação e controles da prévia"]',
+        )!;
+        expect(desktopSidebar.className).toContain("hidden");
+        expect(desktopSidebar.className).toContain("xl:flex");
+        expect(
+          desktopSidebar.querySelector('nav[aria-label="ÁREA DE ESTUDO"]'),
+        ).not.toBeNull();
+
+        // Every visible interactive button/link/select in the preview root belongs to a semantic landmark (except the sr-only skip link)
+        const controls = Array.from(
+          container.querySelectorAll<HTMLElement>("button, a[href], select"),
+        );
+        for (const control of controls) {
+          if (control.getAttribute("href") === "#sc5-main-schedule") {
+            continue;
+          }
+          expect(control.closest("header, nav, main, aside")).not.toBeNull();
+        }
+
+        await act(async () => {
+          root.unmount();
+        });
+        root = createRoot(container);
+      }
+    }
+
+    window.history.replaceState(null, "", "/");
+  });
 });

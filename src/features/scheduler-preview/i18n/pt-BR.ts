@@ -10,6 +10,10 @@ export interface SchedulerCopy {
     readonly breadcrumbDay: string;
     readonly sectionLabel: string;
     readonly navPlan: string;
+    readonly navAssignments: string;
+    readonly navAssessments: string;
+    readonly breadcrumbAssignments: string;
+    readonly breadcrumbAssessments: string;
     readonly backToLegacy: string;
   };
   readonly storage: {
@@ -29,6 +33,7 @@ export interface SchedulerCopy {
     readonly themeOled: string;
     readonly loadFixture: string;
     readonly resetFixture: string;
+    readonly resetDailyWorkFixture: string;
     readonly clearFixture: string;
     readonly closeInspector: string;
     readonly skipToSchedule: string;
@@ -132,6 +137,10 @@ export const PT_BR_COPY: SchedulerCopy = {
     breadcrumbDay: "PLANEJAR / SEMANA EM FOCO",
     sectionLabel: "ÁREA DE ESTUDO",
     navPlan: "Planejar",
+    navAssignments: "Atividades",
+    navAssessments: "Avaliações",
+    breadcrumbAssignments: "TRABALHO DIÁRIO / ATIVIDADES",
+    breadcrumbAssessments: "TRABALHO DIÁRIO / AVALIAÇÕES E LEMBRETES",
     backToLegacy: "Voltar ao StudyCore atual",
   },
   storage: {
@@ -151,6 +160,7 @@ export const PT_BR_COPY: SchedulerCopy = {
     themeOled: "OLED",
     loadFixture: "Carregar semana fictícia",
     resetFixture: "Restaurar conflito inicial",
+    resetDailyWorkFixture: "Restaurar cenário inicial",
     clearFixture: "Limpar prévia",
     closeInspector: "Fechar detalhes",
     skipToSchedule: "Ir para a grade de horários",
