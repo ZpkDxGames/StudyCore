@@ -1,10 +1,12 @@
 "use client";
 
 import {
+  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Database,
   Moon,
   RotateCcw,
@@ -30,6 +32,7 @@ import {
   detectConflictsForDay,
   expandScheduleForDate,
   findConflictsForOccurrence,
+  getDayTotalScheduledMinutes,
   proposeSafeRescheduleSlot,
 } from "./engine/conflicts";
 import { FIXTURE_SEMESTER_START_MONDAY } from "./engine/fixture";
@@ -38,6 +41,9 @@ import {
   schedulerPreviewReducer,
 } from "./engine/reducer";
 import {
+  formatAccessibleDayLabel,
+  formatDurationCompact,
+  formatInspectorDateChip,
   formatTimeRange24h,
   formatWeekRangeHeading,
   getMondayOfWeek,
@@ -130,6 +136,39 @@ export function SchedulerPreviewApp({
     [weekMonday],
   );
   const yearLabel = parseCivilDateParts(weekMonday).year;
+  const selectedDayLabel = useMemo(
+    () => formatAccessibleDayLabel(state.selectedDate, copy),
+    [state.selectedDate, copy],
+  );
+
+  const weekSummary = useMemo(() => {
+    let totalMinutes = 0;
+    let totalConflicts = 0;
+    let firstConflict: {
+      readonly date: CivilDate;
+      readonly occurrenceId: string;
+      readonly overlapStartMinutes: number;
+      readonly overlapEndMinutes: number;
+    } | null = null;
+
+    for (const date of weekDates) {
+      const daySchedule = expandScheduleForDate(state.items, date);
+      totalMinutes += getDayTotalScheduledMinutes(daySchedule.timed);
+      const conflicts = detectConflictsForDay(daySchedule.timed);
+      totalConflicts += conflicts.length;
+      if (!firstConflict && conflicts[0]) {
+        const conflict = conflicts[0];
+        firstConflict = {
+          date,
+          occurrenceId: conflict.fixedOccurrenceId ?? conflict.firstOccurrenceId,
+          overlapStartMinutes: conflict.overlapStartMinutes,
+          overlapEndMinutes: conflict.overlapEndMinutes,
+        };
+      }
+    }
+
+    return { totalMinutes, totalConflicts, firstConflict };
+  }, [weekDates, state.items]);
 
   const selectedDaySchedule = useMemo(
     () => expandScheduleForDate(state.items, state.selectedDate),
@@ -205,6 +244,31 @@ export function SchedulerPreviewApp({
       }
     },
     [isDesktop],
+  );
+
+  const handleJumpToWeekConflict = useCallback(
+    (triggerEl: HTMLButtonElement | null) => {
+      const target = weekSummary.firstConflict;
+      if (!target) {
+        return;
+      }
+      dispatch({
+        type: "SELECT_OCCURRENCE",
+        occurrenceId: target.occurrenceId,
+        date: target.date,
+      });
+      if (!isDesktop) {
+        setSheetTriggerEl(triggerEl);
+        setMobileSheetOpen(true);
+      } else if (typeof window !== "undefined") {
+        window.requestAnimationFrame(() => {
+          if (confirmButtonRef.current?.isConnected) {
+            confirmButtonRef.current.focus();
+          }
+        });
+      }
+    },
+    [weekSummary.firstConflict, isDesktop],
   );
 
   const handleConfirmReschedule = useCallback((proposal: SlotProposal) => {
@@ -387,99 +451,195 @@ export function SchedulerPreviewApp({
             </div>
           ) : null}
 
-          {/* Header: breadcrumb, strong week heading, grouped date/view controls */}
-          <header className="flex flex-col gap-3 px-0.5 pt-0.5 sm:flex-row sm:items-end sm:justify-between">
-            <div className="min-w-0">
-              <p className="text-[10px] font-semibold tracking-[0.1em] text-[var(--sc5-text-muted)]">
-                {showWeekGrid
-                  ? copy.brand.breadcrumbWeek
-                  : copy.brand.breadcrumbDay}
-              </p>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--sc5-text)] sm:text-3xl">
-                {weekHeading}
-              </h1>
-              <p className="mt-0.5 text-xs font-medium text-[var(--sc5-text-muted)]">
-                {yearLabel}
-                {semesterWeekNumber !== null
-                  ? ` · Semana ${semesterWeekNumber} do semestre`
-                  : " · Fora do período letivo"}
-                {!state.fixtureLoaded ? ` · ${copy.brand.previewBadge}` : ""}
-              </p>
-            </div>
+          {/* Header: restrained typography, anchored day/week context, and real controls */}
+          <header className="flex flex-col gap-3 px-0.5 pt-0.5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-[10px] font-semibold tracking-[0.1em] text-[var(--sc5-text-muted)]">
+                    {showWeekGrid
+                      ? copy.brand.breadcrumbWeek
+                      : copy.brand.breadcrumbDay}
+                  </p>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] px-2 py-0.5 text-[10px] font-semibold text-[var(--sc5-text-secondary)]">
+                    <Database className="h-2.5 w-2.5 shrink-0 text-[var(--sc5-accent)]" aria-hidden="true" />
+                    <span>{copy.grid.demoBannerBadge}</span>
+                  </span>
+                </div>
 
-            {/* Grouped date and view controls (only real functional controls) */}
-            <div className="flex flex-wrap items-center gap-2">
-              <div
-                role="group"
-                aria-label="Navegação de semana"
-                className="sc5-control-group inline-flex items-center rounded-full p-1"
-              >
-                <button
-                  type="button"
-                  aria-label={copy.controls.prevWeek}
-                  onClick={() =>
-                    dispatch({ type: "NAVIGATE_WEEK", deltaWeeks: -1 })
-                  }
-                  className="sc5-focus-ring inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--sc5-text-secondary)] transition-colors hover:bg-[var(--sc5-surface-subtle)] hover:text-[var(--sc5-text)] lg:h-9 lg:w-9"
-                >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => dispatch({ type: "JUMP_TO_TODAY" })}
-                  className="sc5-focus-ring inline-flex min-h-11 items-center justify-center rounded-full px-3.5 text-xs font-semibold text-[var(--sc5-text)] transition-colors hover:bg-[var(--sc5-surface-subtle)] lg:min-h-9"
-                >
-                  {copy.controls.today}
-                </button>
-                <button
-                  type="button"
-                  aria-label={copy.controls.nextWeek}
-                  onClick={() =>
-                    dispatch({ type: "NAVIGATE_WEEK", deltaWeeks: 1 })
-                  }
-                  className="sc5-focus-ring inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--sc5-text-secondary)] transition-colors hover:bg-[var(--sc5-surface-subtle)] hover:text-[var(--sc5-text)] lg:h-9 lg:w-9"
-                >
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </button>
+                <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--sc5-text)] sm:text-3xl">
+                  {weekHeading}
+                </h1>
+
+                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-[var(--sc5-text-muted)]">
+                  <span className="font-semibold text-[var(--sc5-text-secondary)]">
+                    {copy.grid.selectedDayPrefix}: {selectedDayLabel}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    {yearLabel}
+                    {semesterWeekNumber !== null
+                      ? ` · Semana ${semesterWeekNumber} do semestre`
+                      : " · Fora do período letivo"}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{copy.grid.timezoneLabel}</span>
+                </p>
               </div>
 
-              {isDesktop ? (
+              {/* Grouped date and view controls (only real functional controls) */}
+              <div className="flex flex-wrap items-center gap-2">
                 <div
                   role="group"
-                  aria-label="Modo de visualização"
+                  aria-label="Navegação de semana"
                   className="sc5-control-group inline-flex items-center rounded-full p-1"
                 >
                   <button
                     type="button"
-                    aria-pressed={state.viewMode === "day"}
+                    aria-label={copy.controls.prevWeek}
                     onClick={() =>
-                      dispatch({ type: "SET_VIEW_MODE", viewMode: "day" })
+                      dispatch({ type: "NAVIGATE_WEEK", deltaWeeks: -1 })
                     }
-                    className={`sc5-focus-ring inline-flex min-h-9 items-center justify-center rounded-full px-3.5 text-xs font-semibold transition-colors ${
-                      state.viewMode === "day"
-                        ? "bg-[var(--sc5-accent-soft)] text-[var(--sc5-accent-soft-ink)]"
-                        : "text-[var(--sc5-text-muted)] hover:text-[var(--sc5-text)]"
-                    }`}
+                    className="sc5-focus-ring sc5-press inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--sc5-text-secondary)] transition-colors hover:bg-[var(--sc5-surface-subtle)] hover:text-[var(--sc5-text)] lg:h-9 lg:w-9"
                   >
-                    {copy.controls.viewDay}
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
-                    aria-pressed={state.viewMode === "week"}
-                    onClick={() =>
-                      dispatch({ type: "SET_VIEW_MODE", viewMode: "week" })
-                    }
-                    className={`sc5-focus-ring inline-flex min-h-9 items-center justify-center rounded-full px-3.5 text-xs font-semibold transition-colors ${
-                      state.viewMode === "week"
-                        ? "bg-[var(--sc5-accent-soft)] text-[var(--sc5-accent-soft-ink)]"
-                        : "text-[var(--sc5-text-muted)] hover:text-[var(--sc5-text)]"
-                    }`}
+                    onClick={() => dispatch({ type: "JUMP_TO_TODAY" })}
+                    className="sc5-focus-ring sc5-press inline-flex min-h-11 items-center justify-center rounded-full px-3.5 text-xs font-semibold text-[var(--sc5-text)] transition-colors hover:bg-[var(--sc5-surface-subtle)] lg:min-h-9"
                   >
-                    {copy.controls.viewWeek}
+                    {copy.controls.today}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={copy.controls.nextWeek}
+                    onClick={() =>
+                      dispatch({ type: "NAVIGATE_WEEK", deltaWeeks: 1 })
+                    }
+                    className="sc5-focus-ring sc5-press inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--sc5-text-secondary)] transition-colors hover:bg-[var(--sc5-surface-subtle)] hover:text-[var(--sc5-text)] lg:h-9 lg:w-9"
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
-              ) : null}
+
+                {isDesktop ? (
+                  <div
+                    role="group"
+                    aria-label="Modo de visualização"
+                    className="sc5-control-group inline-flex items-center rounded-full p-1"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={state.viewMode === "day"}
+                      onClick={() =>
+                        dispatch({ type: "SET_VIEW_MODE", viewMode: "day" })
+                      }
+                      className={`sc5-focus-ring sc5-press inline-flex min-h-9 items-center justify-center rounded-full px-3.5 text-xs font-semibold transition-colors ${
+                        state.viewMode === "day"
+                          ? "bg-[var(--sc5-accent-soft)] text-[var(--sc5-accent-soft-ink)]"
+                          : "text-[var(--sc5-text-muted)] hover:text-[var(--sc5-text)]"
+                      }`}
+                    >
+                      {copy.controls.viewDay}
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={state.viewMode === "week"}
+                      onClick={() =>
+                        dispatch({ type: "SET_VIEW_MODE", viewMode: "week" })
+                      }
+                      className={`sc5-focus-ring sc5-press inline-flex min-h-9 items-center justify-center rounded-full px-3.5 text-xs font-semibold transition-colors ${
+                        state.viewMode === "week"
+                          ? "bg-[var(--sc5-accent-soft)] text-[var(--sc5-accent-soft-ink)]"
+                          : "text-[var(--sc5-text-muted)] hover:text-[var(--sc5-text)]"
+                      }`}
+                    >
+                      {copy.controls.viewWeek}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
             </div>
+
+            {/* Operational status & next real action strip (derived strictly from active items) */}
+            {!state.fixtureLoaded ? (
+              <div className="flex flex-col gap-2.5 rounded-2xl border border-[var(--sc5-border)] bg-[var(--sc5-surface)] px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs font-medium text-[var(--sc5-text-secondary)]">
+                  {copy.storage.fictionalCaption}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => dispatch({ type: "LOAD_FICTIONAL_FIXTURE" })}
+                  className="sc5-focus-ring sc5-press inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--sc5-accent)] px-4 py-2 text-xs font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)] lg:min-h-9"
+                >
+                  <Database className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{copy.controls.loadFixture}</span>
+                </button>
+              </div>
+            ) : weekSummary.totalConflicts > 0 && weekSummary.firstConflict ? (
+              <div
+                data-sc5-week-status="conflict"
+                className="flex flex-col gap-2.5 rounded-2xl border border-[var(--sc5-conflict-border)] bg-[var(--sc5-conflict-surface)] px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--sc5-conflict-heading)]">
+                    <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      {weekSummary.totalConflicts === 1
+                        ? copy.grid.conflictSingular
+                        : `${weekSummary.totalConflicts} ${copy.grid.conflictPlural}`}
+                    </span>
+                  </span>
+                  <span aria-hidden="true" className="text-[var(--sc5-conflict-ink)] opacity-60">
+                    ·
+                  </span>
+                  <span className="font-medium tabular-nums text-[var(--sc5-conflict-ink)]">
+                    {formatInspectorDateChip(weekSummary.firstConflict.date, copy)} ·{" "}
+                    {formatTimeRange24h(
+                      weekSummary.firstConflict.overlapStartMinutes,
+                      weekSummary.firstConflict.overlapEndMinutes,
+                    )}
+                  </span>
+                  <span aria-hidden="true" className="hidden text-[var(--sc5-conflict-ink)] opacity-60 sm:inline">
+                    ·
+                  </span>
+                  <span className="hidden items-center gap-1 font-medium tabular-nums text-[var(--sc5-conflict-ink)] sm:inline-flex">
+                    <Clock className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />
+                    <span>
+                      {formatDurationCompact(weekSummary.totalMinutes)}{" "}
+                      {copy.grid.weekPlannedHoursSuffix}
+                    </span>
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  data-sc5-header-conflict-action
+                  onClick={(event) => handleJumpToWeekConflict(event.currentTarget)}
+                  className="sc5-focus-ring sc5-press inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--sc5-accent)] px-4 py-2 text-xs font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)] lg:min-h-9"
+                >
+                  <span>{copy.grid.jumpToConflictAction}</span>
+                </button>
+              </div>
+            ) : (
+              <div
+                data-sc5-week-status="clear"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--sc5-border)] bg-[var(--sc5-surface)] px-4 py-2.5 text-xs"
+              >
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--sc5-resolved-heading)]">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{copy.grid.weekZeroConflictsStatus}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 font-medium tabular-nums text-[var(--sc5-text-secondary)]">
+                  <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--sc5-text-muted)]" aria-hidden="true" />
+                  <span>
+                    {formatDurationCompact(weekSummary.totalMinutes)}{" "}
+                    {copy.grid.weekPlannedHoursSuffix}
+                  </span>
+                </span>
+              </div>
+            )}
           </header>
 
           {/* Persistent confirmation & undo strip after a reschedule */}
@@ -487,7 +647,7 @@ export function SchedulerPreviewApp({
             <div
               role="region"
               aria-label="Confirmação de reagendamento"
-              className="flex flex-col gap-2.5 rounded-2xl border border-[var(--sc5-resolved-border)] bg-[var(--sc5-resolved-surface)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+              className="sc5-banner-motion flex flex-col gap-2.5 rounded-2xl border border-[var(--sc5-resolved-border)] bg-[var(--sc5-resolved-surface)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex items-start gap-2.5">
                 <CheckCircle2
@@ -509,7 +669,7 @@ export function SchedulerPreviewApp({
                 ref={bannerUndoButtonRef}
                 type="button"
                 onClick={handleUndoReschedule}
-                className="sc5-focus-ring inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--sc5-resolved-border)] bg-[var(--sc5-surface)] px-4 py-2 text-xs font-semibold text-[var(--sc5-text)] transition-colors hover:bg-[var(--sc5-surface-subtle)]"
+                className="sc5-focus-ring sc5-press inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--sc5-resolved-border)] bg-[var(--sc5-surface)] px-4 py-2 text-xs font-semibold text-[var(--sc5-text)] transition-colors hover:bg-[var(--sc5-surface-subtle)]"
               >
                 <Undo2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{copy.inspector.undoMoveAction}</span>
@@ -533,6 +693,7 @@ export function SchedulerPreviewApp({
                 selectedDate={state.selectedDate}
                 selectedOccurrenceId={state.selectedOccurrenceId}
                 highlightedItemId={state.highlightedItemId}
+                highlightKind={state.highlightKind}
                 highlightSequence={state.highlightSequence}
                 navDirection={state.navDirection}
                 navSequence={state.navSequence}
@@ -551,6 +712,7 @@ export function SchedulerPreviewApp({
                 selectedDate={state.selectedDate}
                 selectedOccurrenceId={state.selectedOccurrenceId}
                 highlightedItemId={state.highlightedItemId}
+                highlightKind={state.highlightKind}
                 highlightSequence={state.highlightSequence}
                 navDirection={state.navDirection}
                 navSequence={state.navSequence}

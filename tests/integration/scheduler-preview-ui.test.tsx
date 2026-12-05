@@ -196,4 +196,102 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
     await vi.waitFor(() => expect(document.activeElement).toBe(target));
   });
 
+  it("surfaces fictional demo labeling, computed overlap band, Before -> After summary, and Resolver conflito jump on desktop", async () => {
+    mockMatchMedia(true);
+
+    await act(async () => {
+      root.render(<SchedulerPreviewApp defaultFixtureLoaded />);
+    });
+
+    // Clear demo labeling and anchored day context in header
+    expect(container.textContent).toContain("Demonstração fictícia · em memória");
+    expect(container.textContent).toContain("Em foco: Quarta-feira, 9 de dezembro");
+
+    // Header conflict status + computed overlap intersection band + Before -> After card
+    expect(container.querySelector('[data-sc5-week-status="conflict"]')?.textContent).toContain("1 conflito");
+    expect(container.querySelector('[data-sc5-day-column="2026-12-09"] [data-sc5-overlap-band]')).not.toBeNull();
+    const beforeAfter = container.querySelector("[data-sc5-before-after]");
+    expect(beforeAfter?.textContent).toContain("13:30–15:00");
+    expect(beforeAfter?.textContent).toContain("16:00–17:30");
+    expect(beforeAfter?.textContent).toContain("Fixa · semanal");
+    expect(beforeAfter?.textContent).toContain("Movível");
+
+    // Navigate away to Sunday Dec 13, then jump straight back via header "Resolver conflito"
+    const sundayHeader = container.querySelector<HTMLButtonElement>('[data-sc5-week-header="2026-12-13"]');
+    expect(sundayHeader).not.toBeNull();
+    await act(async () => {
+      sundayHeader!.click();
+    });
+    expect(container.textContent).toContain("Em foco: Domingo, 13 de dezembro");
+
+    const jumpBtn = container.querySelector<HTMLButtonElement>("[data-sc5-header-conflict-action]");
+    expect(jumpBtn).not.toBeNull();
+    await act(async () => {
+      jumpBtn!.click();
+    });
+    expect(container.textContent).toContain("Em foco: Quarta-feira, 9 de dezembro");
+    expect(container.querySelector("[data-sc5-before-after]")).not.toBeNull();
+
+    // Resolving transitions header status to clear and removes overlap band; undo restores both
+    const confirmBtn = findButtonByText(container, "Mover bloco de estudo");
+    expect(confirmBtn).not.toBeNull();
+    await act(async () => {
+      confirmBtn!.click();
+    });
+    expect(container.querySelector('[data-sc5-week-status="clear"]')?.textContent).toContain(
+      "Sem conflitos na semana",
+    );
+    expect(container.querySelector('[data-sc5-day-column="2026-12-09"] [data-sc5-overlap-band]')).toBeNull();
+
+    const undoBtn = findButtonByText(container, "Desfazer movimentação");
+    expect(undoBtn).not.toBeNull();
+    await act(async () => {
+      undoBtn!.click();
+    });
+    expect(container.querySelector('[data-sc5-week-status="conflict"]')).not.toBeNull();
+    expect(container.querySelector('[data-sc5-day-column="2026-12-09"] [data-sc5-overlap-band]')).not.toBeNull();
+  });
+
+  it("jumps to conflict and opens the mobile inspector sheet from the header action on phone viewports", async () => {
+    mockMatchMedia(false);
+
+    await act(async () => {
+      root.render(<SchedulerPreviewApp defaultFixtureLoaded />);
+    });
+
+    // Switch to Sunday Dec 13 on the compact strip
+    const sundayTab = container.querySelector<HTMLButtonElement>('[data-sc5-strip-day="2026-12-13"]');
+    expect(sundayTab).not.toBeNull();
+    await act(async () => {
+      sundayTab!.click();
+    });
+    expect(container.textContent).toContain("13 de dezembro");
+
+    // Click header "Resolver conflito" -> switches back to Wed Dec 9 and opens dialog with Before -> After card
+    const jumpBtn = container.querySelector<HTMLButtonElement>("[data-sc5-header-conflict-action]");
+    expect(jumpBtn).not.toBeNull();
+    await act(async () => {
+      jumpBtn!.click();
+    });
+
+    const dialog = document.body.querySelector('[role="dialog"]');
+    expect(dialog).not.toBeNull();
+    expect(dialog?.querySelector("[data-sc5-before-after]")?.textContent).toContain("16:00–17:30");
+
+    // Resolve inside sheet and close -> focus returns cleanly to active agenda event
+    const moveBtn = findButtonByText(dialog!, "Mover bloco de estudo");
+    expect(moveBtn).not.toBeNull();
+    await act(async () => {
+      moveBtn!.click();
+    });
+    const closeBtn = dialog!.querySelector<HTMLButtonElement>('[aria-label="Fechar detalhes"]');
+    expect(closeBtn).not.toBeNull();
+    await act(async () => {
+      closeBtn!.click();
+    });
+    const target = container.querySelector('[data-sc5-agenda-event="class-lab-dados"][aria-pressed="true"]');
+    expect(target).not.toBeNull();
+    await vi.waitFor(() => expect(document.activeElement).toBe(target));
+  });
+
 });

@@ -113,6 +113,27 @@ function triggerJsonDownload(filename: string, content: string): void {
   URL.revokeObjectURL(url);
 }
 
+function isVisibleConnectedTarget(
+  element: HTMLElement | null,
+): element is HTMLElement {
+  if (!element || !element.isConnected || element.hasAttribute("hidden")) {
+    return false;
+  }
+  if (element instanceof HTMLButtonElement && element.disabled) {
+    return false;
+  }
+  if (
+    typeof window !== "undefined" &&
+    typeof window.getComputedStyle === "function"
+  ) {
+    const style = window.getComputedStyle(element);
+    if (style.display === "none" || style.visibility === "hidden") {
+      return false;
+    }
+  }
+  return true;
+}
+
 export interface IdbSchedulerPreviewAppProps {
   /** Optional overrides for isolated Vitest/jsdom verification. */
   readonly guardOverride?: PreviewGuardResult;
@@ -1063,7 +1084,27 @@ export function IdbSchedulerPreviewApp({
             : copy.inspector.optInHeading)
         }
         description={copy.inspector.sheetDescription}
-        restoreFocusTo={sheetTriggerEl}
+        getReturnFocusTarget={() => {
+          if (isVisibleConnectedTarget(sheetTriggerEl)) {
+            return sheetTriggerEl;
+          }
+          const schedule = scheduleMainRef.current;
+          const conflictTrigger =
+            schedule?.querySelector<HTMLButtonElement>(
+              "[data-sc5-conflict-trigger]",
+            ) ?? null;
+          if (isVisibleConnectedTarget(conflictTrigger)) {
+            return conflictTrigger;
+          }
+          const selectedEvent =
+            schedule?.querySelector<HTMLButtonElement>(
+              '[data-sc5-agenda-event][aria-pressed="true"]',
+            ) ?? null;
+          if (isVisibleConnectedTarget(selectedEvent)) {
+            return selectedEvent;
+          }
+          return isVisibleConnectedTarget(schedule) ? schedule : null;
+        }}
         onOpenChange={setMobileSheetOpen}
       >
         <ConflictInspectorContent

@@ -51,6 +51,11 @@ export interface SchedulerCopy {
     readonly reviewConflictAction: string;
     readonly nextFreeWindowLabel: string;
     readonly moveBlockShort: string;
+    readonly jumpToConflictAction: string;
+    readonly weekZeroConflictsStatus: string;
+    readonly weekPlannedHoursSuffix: string;
+    readonly selectedDayPrefix: string;
+    readonly demoBannerBadge: string;
   };
   readonly inspector: {
     readonly detailsPrefix: string;
@@ -83,6 +88,11 @@ export interface SchedulerCopy {
     readonly timelineHeading: string;
     readonly moveOnlySessionQuestion: string;
     readonly weeklyClassUnchanged: string;
+    readonly beforeAfterHeading: string;
+    readonly beforeLabel: string;
+    readonly afterLabel: string;
+    readonly fixedAnchorBadge: string;
+    readonly movableBlockBadge: string;
   };
   readonly kinds: Record<ScheduleItemKind, string>;
   readonly weekdaysShort: Record<IsoWeekday, string>;
@@ -162,6 +172,11 @@ export const PT_BR_COPY: SchedulerCopy = {
     reviewConflictAction: "Revisar conflito",
     nextFreeWindowLabel: "Próxima janela livre",
     moveBlockShort: "Mover bloco",
+    jumpToConflictAction: "Resolver conflito",
+    weekZeroConflictsStatus: "Sem conflitos na semana",
+    weekPlannedHoursSuffix: "planejadas",
+    selectedDayPrefix: "Em foco",
+    demoBannerBadge: "Demonstração fictícia · em memória",
   },
   inspector: {
     detailsPrefix: "DETALHES",
@@ -207,6 +222,11 @@ export const PT_BR_COPY: SchedulerCopy = {
     timelineHeading: "HORÁRIOS SOBREPOSTOS",
     moveOnlySessionQuestion: "Mover só esta sessão?",
     weeklyClassUnchanged: "A aula semanal não muda.",
+    beforeAfterHeading: "RESUMO DA MUDANÇA",
+    beforeLabel: "Antes",
+    afterLabel: "Depois",
+    fixedAnchorBadge: "Fixa · semanal",
+    movableBlockBadge: "Movível",
   },
   kinds: {
     class: "Aula",

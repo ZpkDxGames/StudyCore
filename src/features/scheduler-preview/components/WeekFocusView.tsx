@@ -2,10 +2,12 @@
 
 import {
   AlertTriangle,
+  BookOpen,
   CalendarDays,
   CheckCircle2,
   ChevronRight,
   Database,
+  FileCheck2,
   Repeat,
 } from "lucide-react";
 import type { KeyboardEvent } from "react";
@@ -42,6 +44,7 @@ export interface WeekFocusViewProps {
   readonly selectedDate: CivilDate;
   readonly selectedOccurrenceId: string | null;
   readonly highlightedItemId: string | null;
+  readonly highlightKind?: "moved" | "undone" | null;
   readonly highlightSequence: number;
   readonly navDirection: NavigationDirection;
   readonly navSequence: number;
@@ -84,6 +87,7 @@ export function WeekFocusView({
   selectedDate,
   selectedOccurrenceId,
   highlightedItemId,
+  highlightKind = null,
   highlightSequence,
   navDirection,
   navSequence,
@@ -398,6 +402,14 @@ export function WeekFocusView({
                 const isSelected = selectedOccurrenceId === occ.occurrenceId;
                 const isHighlighted =
                   highlightedItemId === occ.itemId && highlightSequence > 0;
+                const pulseClass = isHighlighted
+                  ? highlightKind === "undone"
+                    ? "sc5-highlight-pulse-undo"
+                    : "sc5-highlight-pulse"
+                  : "";
+                const durationLabel = formatDurationCompact(
+                  occ.endMinutes - occ.startMinutes,
+                );
                 const stripeColor = getStripeColorVar(
                   occ.tone,
                   hasConflict,
@@ -413,11 +425,11 @@ export function WeekFocusView({
                       onClick={(event) =>
                         onInspectOccurrence(occ, event.currentTarget)
                       }
-                      className={`sc5-focus-ring flex min-h-14 w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition-colors ${
+                      className={`sc5-focus-ring sc5-press flex min-h-14 w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition-colors ${
                         isSelected
                           ? "bg-[var(--sc5-day-active-bg)] ring-1 ring-[var(--sc5-accent-soft-border)]"
                           : "hover:bg-[var(--sc5-surface-subtle)]"
-                      } ${isHighlighted ? "sc5-highlight-pulse" : ""}`}
+                      } ${pulseClass}`}
                     >
                       <div className="w-12 shrink-0 text-right tabular-nums">
                         <p className="text-sm font-semibold leading-tight text-[var(--sc5-text)]">
@@ -435,11 +447,25 @@ export function WeekFocusView({
                       />
 
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-[var(--sc5-text)]">
-                          {occ.title}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <p className="truncate text-sm font-semibold text-[var(--sc5-text)]">
+                            {occ.title}
+                          </p>
+                          <span className="inline-flex items-center rounded-md border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[var(--sc5-text-muted)]">
+                            {durationLabel}
+                          </span>
+                        </div>
                         <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-[var(--sc5-text-muted)]">
-                          <span>{copy.kinds[occ.kind]}</span>
+                          <span className="inline-flex items-center gap-1">
+                            {occ.kind === "class" ? (
+                              <Repeat className="h-3 w-3" aria-hidden="true" />
+                            ) : occ.kind === "study" ? (
+                              <BookOpen className="h-3 w-3" aria-hidden="true" />
+                            ) : (
+                              <FileCheck2 className="h-3 w-3" aria-hidden="true" />
+                            )}
+                            <span>{copy.kinds[occ.kind]}</span>
+                          </span>
                           {occ.location ? (
                             <>
                               <span aria-hidden="true">·</span>
@@ -449,10 +475,12 @@ export function WeekFocusView({
                           {occ.isRecurring ? (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="inline-flex items-center gap-0.5">
-                                <Repeat className="h-3 w-3" aria-hidden="true" />
-                                semanal
-                              </span>
+                              <span>semanal</span>
+                            </>
+                          ) : occ.movable ? (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>movível</span>
                             </>
                           ) : null}
                         </p>

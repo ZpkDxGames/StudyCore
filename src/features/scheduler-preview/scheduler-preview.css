@@ -265,11 +265,32 @@
   color: var(--sc5-ev-conflict-meta);
 }
 
+.sc5-grid-half-line {
+  border-top: 1px dashed var(--sc5-grid-line);
+  opacity: 0.65;
+}
+
+.sc5-overlap-band {
+  background-color: var(--sc5-conflict-badge-bg);
+  border-top: 1px dashed var(--sc5-conflict-marker);
+  border-bottom: 1px dashed var(--sc5-conflict-marker);
+  opacity: 0.36;
+}
+
+.sc5-press {
+  transition:
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    color 140ms ease-out,
+    box-shadow 140ms ease-out,
+    transform 120ms var(--sc5-ease-out);
+}
+
 /* Purposeful, short, interruptible motion */
 @keyframes sc5-nav-forward {
   from {
-    opacity: 0.72;
-    transform: translateX(12px);
+    opacity: 0.76;
+    transform: translateX(10px);
   }
   to {
     opacity: 1;
@@ -279,8 +300,8 @@
 
 @keyframes sc5-nav-backward {
   from {
-    opacity: 0.72;
-    transform: translateX(-12px);
+    opacity: 0.76;
+    transform: translateX(-10px);
   }
   to {
     opacity: 1;
@@ -290,12 +311,32 @@
 
 @keyframes sc5-inspector-enter {
   from {
-    opacity: 0.72;
-    transform: translateY(6px);
+    opacity: 0.76;
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes sc5-banner-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sc5-overlap-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.36;
   }
 }
 
@@ -341,22 +382,37 @@
 
 @keyframes sc5-status-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgb(61 69 232 / 0.38);
+    box-shadow: 0 0 0 0 rgb(61 69 232 / 0.42);
   }
   100% {
     box-shadow: 0 0 0 8px rgb(61 69 232 / 0);
   }
 }
 
+@keyframes sc5-status-pulse-undo {
+  0% {
+    box-shadow: 0 0 0 0 rgb(201 71 34 / 0.42);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgb(201 71 34 / 0);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .sc5-nav-forward {
-    animation: sc5-nav-forward 190ms var(--sc5-ease-out) both;
+    animation: sc5-nav-forward 180ms var(--sc5-ease-out) both;
   }
   .sc5-nav-backward {
-    animation: sc5-nav-backward 190ms var(--sc5-ease-out) both;
+    animation: sc5-nav-backward 180ms var(--sc5-ease-out) both;
   }
   .sc5-inspector-motion {
-    animation: sc5-inspector-enter 175ms var(--sc5-ease-out) both;
+    animation: sc5-inspector-enter 165ms var(--sc5-ease-out) both;
+  }
+  .sc5-banner-motion {
+    animation: sc5-banner-enter 180ms var(--sc5-ease-out) both;
+  }
+  .sc5-overlap-band {
+    animation: sc5-overlap-in 180ms ease-out both;
   }
   .sc5-sheet-overlay[data-state="open"] {
     animation: sc5-backdrop-in 160ms ease-out both;
@@ -373,6 +429,18 @@
   .sc5-highlight-pulse {
     animation: sc5-status-pulse 460ms var(--sc5-ease-out) 1;
   }
+  .sc5-highlight-pulse-undo {
+    animation: sc5-status-pulse-undo 460ms var(--sc5-ease-out) 1;
+  }
+  .sc5-press:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .sc5-event-block:hover:not([data-selected="true"]) {
+    box-shadow: 0 3px 10px -4px rgb(15 23 42 / 0.18);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -380,10 +448,15 @@
   .sc5-nav-forward,
   .sc5-nav-backward,
   .sc5-inspector-motion,
+  .sc5-banner-motion,
+  .sc5-overlap-band,
   .sc5-sheet-overlay,
   .sc5-sheet-content,
-  .sc5-highlight-pulse {
+  .sc5-highlight-pulse,
+  .sc5-highlight-pulse-undo,
+  .sc5-press {
     animation: none !important;
     transition-duration: 0.01ms !important;
+    transform: none !important;
   }
 }
