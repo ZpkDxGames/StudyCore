@@ -4,20 +4,20 @@ import {
   ArrowLeft,
   Calendar,
   Database,
-  Moon,
   RotateCcw,
-  Sun,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
 import type { SchedulerCopy } from "../i18n/pt-BR";
 import type { SchedulerTheme } from "../types";
+import { SchedulerThemeControl } from "./SchedulerThemeControl";
 
 export interface SchedulerSidebarProps {
   readonly copy: SchedulerCopy;
   readonly theme: SchedulerTheme;
   readonly fixtureLoaded: boolean;
   readonly hasUndoableMove: boolean;
+  readonly desktopBreakpoint?: "lg" | "xl";
   readonly onThemeChange: (theme: SchedulerTheme) => void;
   readonly onLoadFixture: () => void;
   readonly onResetFixture: () => void;
@@ -28,7 +28,7 @@ export interface SchedulerSidebarProps {
 function StudyCoreGridLogo() {
   return (
     <span
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--sc5-accent)] text-[var(--sc5-accent-ink)]"
+      className="sc5-btn-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--sc5-accent)] text-[var(--sc5-accent-ink)]"
       aria-hidden="true"
     >
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
@@ -69,16 +69,22 @@ export function SchedulerSidebar({
   theme,
   fixtureLoaded,
   hasUndoableMove,
+  desktopBreakpoint = "lg",
   onThemeChange,
   onLoadFixture,
   onResetFixture,
   onClearFixture,
   onFocusSchedule,
 }: SchedulerSidebarProps) {
+  const responsiveClass =
+    desktopBreakpoint === "xl"
+      ? "hidden w-[216px] shrink-0 flex-col justify-between rounded-2xl p-4 xl:flex min-[1400px]:w-[232px]"
+      : "hidden w-[216px] shrink-0 flex-col justify-between rounded-2xl p-4 lg:flex xl:w-[232px]";
+
   return (
     <aside
       aria-label="Navegação e controles da prévia"
-      className="sc5-panel hidden w-[212px] shrink-0 flex-col justify-between rounded-2xl p-4 lg:flex xl:w-[228px]"
+      className={`sc5-chrome ${responsiveClass}`}
     >
       <div className="space-y-6">
         {/* Brand header */}
@@ -103,7 +109,7 @@ export function SchedulerSidebar({
             type="button"
             aria-current="page"
             onClick={onFocusSchedule}
-            className="sc5-focus-ring flex min-h-11 w-full items-center gap-2.5 rounded-xl border border-[var(--sc5-accent-soft-border)] bg-[var(--sc5-accent-soft)] px-3 py-2 text-left text-sm font-semibold text-[var(--sc5-accent-soft-ink)] transition-colors"
+            className="sc5-focus-ring sc5-press sc5-raised-pill flex min-h-11 w-full items-center gap-2.5 rounded-xl border border-[var(--sc5-accent-soft-border)] bg-[var(--sc5-accent-soft)] px-3 py-2 text-left text-sm font-semibold text-[var(--sc5-accent-soft-ink)] transition-colors"
           >
             <span
               className="h-4 w-1 shrink-0 rounded-full bg-[var(--sc5-accent)]"
@@ -115,50 +121,24 @@ export function SchedulerSidebar({
 
           <Link
             href="/"
-            className="sc5-focus-ring flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[var(--sc5-text-secondary)] transition-colors hover:bg-[var(--sc5-surface-subtle)] hover:text-[var(--sc5-text)]"
+            className="sc5-focus-ring sc5-press flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[var(--sc5-text-secondary)] transition-colors hover:bg-[var(--sc5-surface-subtle)] hover:text-[var(--sc5-text)]"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="truncate">{copy.brand.backToLegacy}</span>
           </Link>
         </nav>
 
-        {/* Real theme switcher scoped in memory */}
+        {/* Real three-choice ephemeral theme switcher */}
         <div className="space-y-2 border-t border-[var(--sc5-border)] pt-4">
           <p className="px-2 text-[10px] font-semibold tracking-[0.1em] uppercase text-[var(--sc5-text-muted)]">
             {copy.controls.themeLabel}
           </p>
-          <div
-            role="group"
-            aria-label={copy.controls.themeLabel}
-            className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--sc5-surface-subtle)] p-1"
-          >
-            <button
-              type="button"
-              aria-pressed={theme === "light"}
-              onClick={() => onThemeChange("light")}
-              className={`sc5-focus-ring flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition-colors ${
-                theme === "light"
-                  ? "bg-[var(--sc5-surface)] text-[var(--sc5-text)] shadow-xs"
-                  : "text-[var(--sc5-text-muted)] hover:text-[var(--sc5-text)]"
-              }`}
-            >
-              <Sun className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{copy.controls.themeLight}</span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={theme === "dark"}
-              onClick={() => onThemeChange("dark")}
-              className={`sc5-focus-ring flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition-colors ${
-                theme === "dark"
-                  ? "bg-[var(--sc5-surface)] text-[var(--sc5-text)] shadow-xs"
-                  : "text-[var(--sc5-text-muted)] hover:text-[var(--sc5-text)]"
-              }`}
-            >
-              <Moon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{copy.controls.themeDark}</span>
-            </button>
-          </div>
+          <SchedulerThemeControl
+            copy={copy}
+            theme={theme}
+            variant="sidebar"
+            onThemeChange={onThemeChange}
+          />
         </div>
 
         {/* Real opt-in fictional data controls */}
@@ -170,7 +150,7 @@ export function SchedulerSidebar({
             <button
               type="button"
               onClick={onLoadFixture}
-              className="sc5-focus-ring flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--sc5-accent)] px-3 py-2 text-xs font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)]"
+              className="sc5-focus-ring sc5-press sc5-btn-primary flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--sc5-accent)] px-3 py-2 text-xs font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)]"
             >
               <Database className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{copy.controls.loadFixture}</span>
@@ -181,7 +161,7 @@ export function SchedulerSidebar({
                 <button
                   type="button"
                   onClick={onResetFixture}
-                  className="sc5-focus-ring flex min-h-11 w-full items-center gap-2 rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] px-3 py-2 text-left text-xs font-semibold text-[var(--sc5-text-secondary)] transition-colors hover:bg-[var(--sc5-surface-hover)] hover:text-[var(--sc5-text)]"
+                  className="sc5-focus-ring sc5-press flex min-h-11 w-full items-center gap-2 rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] px-3 py-2 text-left text-xs font-semibold text-[var(--sc5-text-secondary)] transition-colors hover:bg-[var(--sc5-surface-hover)] hover:text-[var(--sc5-text)]"
                 >
                   <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{copy.controls.resetFixture}</span>

@@ -26,6 +26,7 @@ export interface SchedulerCopy {
     readonly themeLabel: string;
     readonly themeLight: string;
     readonly themeDark: string;
+    readonly themeOled: string;
     readonly loadFixture: string;
     readonly resetFixture: string;
     readonly clearFixture: string;
@@ -147,6 +148,7 @@ export const PT_BR_COPY: SchedulerCopy = {
     themeLabel: "Tema da prévia",
     themeLight: "Claro",
     themeDark: "Escuro",
+    themeOled: "OLED",
     loadFixture: "Carregar semana fictícia",
     resetFixture: "Restaurar conflito inicial",
     clearFixture: "Limpar prévia",

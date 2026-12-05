@@ -42,6 +42,7 @@ export interface ConflictInspectorContentProps {
   readonly proposal: SlotProposal | null;
   readonly lastReschedule: UndoRescheduleRecord | null;
   readonly showCloseButton: boolean;
+  readonly stickyActionFooter?: boolean;
   readonly confirmButtonRef?: RefObject<HTMLButtonElement | null>;
   readonly undoButtonRef?: RefObject<HTMLButtonElement | null>;
   readonly onLoadFixture: () => void;
@@ -179,6 +180,7 @@ export function ConflictInspectorContent({
   proposal,
   lastReschedule,
   showCloseButton,
+  stickyActionFooter = false,
   confirmButtonRef,
   undoButtonRef,
   onLoadFixture,
@@ -187,11 +189,12 @@ export function ConflictInspectorContent({
   onClose,
 }: ConflictInspectorContentProps) {
   const dateChip = formatInspectorDateChip(selectedDate, copy);
+  const nonStickyBottomPad = stickyActionFooter ? "pb-6" : "";
 
   // 1. Opt-in fictional preview prompt when unloaded
   if (!fixtureLoaded) {
     return (
-      <div className="space-y-4">
+      <div className={`space-y-4 ${nonStickyBottomPad}`}>
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--sc5-text-muted)]">
@@ -232,7 +235,7 @@ export function ConflictInspectorContent({
         <button
           type="button"
           onClick={onLoadFixture}
-          className="sc5-focus-ring sc5-press flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--sc5-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)]"
+          className="sc5-focus-ring sc5-press sc5-btn-primary flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--sc5-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)]"
         >
           <Database className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{copy.controls.loadFixture}</span>
@@ -244,7 +247,7 @@ export function ConflictInspectorContent({
   // 2. Empty day state
   if (dayTimedCount === 0 && !selectedOccurrence) {
     return (
-      <div className="space-y-4">
+      <div className={`space-y-4 ${nonStickyBottomPad}`}>
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.08em] text-[var(--sc5-text-muted)]">
@@ -285,7 +288,7 @@ export function ConflictInspectorContent({
   // 3. No event selected on a populated day
   if (!selectedOccurrence) {
     return (
-      <div className="space-y-4">
+      <div className={`space-y-4 ${nonStickyBottomPad}`}>
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.08em] text-[var(--sc5-text-muted)]">
@@ -338,10 +341,22 @@ export function ConflictInspectorContent({
           : null
       : null;
 
+  const hasConflictProposal = Boolean(
+    occurrenceConflict && conflictCounterpart && proposal,
+  );
+  const hasStickyConflictFooter = stickyActionFooter && hasConflictProposal;
+  const hasStickyResolvedFooter =
+    stickyActionFooter &&
+    !(occurrenceConflict && conflictCounterpart) &&
+    isRecentRescheduleDay &&
+    lastReschedule !== null;
+  const needsBottomPad =
+    stickyActionFooter && !hasStickyConflictFooter && !hasStickyResolvedFooter;
+
   return (
     <div
-      key={selectedOccurrence.occurrenceId}
-      className="sc5-inspector-motion space-y-4"
+      data-sc5-inspector-body
+      className={`space-y-4 ${needsBottomPad ? "pb-6" : ""}`}
     >
       {/* Event header */}
       <div className="flex items-start justify-between gap-3">
@@ -452,7 +467,7 @@ export function ConflictInspectorContent({
                 </p>
 
                 <div className="mt-2.5 space-y-2.5">
-                  <div className="rounded-lg border border-[var(--sc5-border)] bg-[var(--sc5-surface)] p-2.5">
+                  <div className="sc5-raised-pill rounded-lg border border-[var(--sc5-border)] bg-[var(--sc5-surface)] p-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-xs font-semibold text-[var(--sc5-text)]">
                         {proposal.targetTitle}
@@ -494,7 +509,7 @@ export function ConflictInspectorContent({
                   </div>
 
                   {fixedOccurrence ? (
-                    <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--sc5-border)] bg-[var(--sc5-surface)] px-2.5 py-2 text-xs">
+                    <div className="sc5-raised-pill flex items-center justify-between gap-2 rounded-lg border border-[var(--sc5-border)] bg-[var(--sc5-surface)] px-2.5 py-2 text-xs">
                       <div className="min-w-0">
                         <p className="truncate font-semibold text-[var(--sc5-text)]">
                           {fixedOccurrence.title}
@@ -524,18 +539,26 @@ export function ConflictInspectorContent({
                 </p>
               </div>
 
-              <button
-                ref={confirmButtonRef}
-                type="button"
-                onClick={() => onConfirmReschedule(proposal)}
-                className="sc5-focus-ring sc5-press flex min-h-11 w-full items-center justify-center rounded-full bg-[var(--sc5-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)]"
-              >
-                {copy.inspector.confirmMoveAction}
-              </button>
+              {!hasStickyConflictFooter ? (
+                <>
+                  <button
+                    ref={confirmButtonRef}
+                    type="button"
+                    onClick={() => onConfirmReschedule(proposal)}
+                    className="sc5-focus-ring sc5-press sc5-btn-primary flex min-h-11 w-full items-center justify-center rounded-full bg-[var(--sc5-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)]"
+                  >
+                    {copy.inspector.confirmMoveAction}
+                  </button>
 
-              <p className="text-xs leading-relaxed text-[var(--sc5-text-muted)]">
-                {copy.inspector.classStaysNotice}
-              </p>
+                  <p className="text-xs leading-relaxed text-[var(--sc5-text-muted)]">
+                    {copy.inspector.classStaysNotice}
+                  </p>
+                </>
+              ) : (
+                <p className="pb-1 text-xs leading-relaxed text-[var(--sc5-text-muted)]">
+                  {copy.inspector.classStaysNotice}
+                </p>
+              )}
             </div>
           ) : (
             <p className="rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] p-3 text-xs leading-relaxed text-[var(--sc5-text-secondary)]">
@@ -586,15 +609,17 @@ export function ConflictInspectorContent({
               )}
             </span>
           </div>
-          <button
-            ref={undoButtonRef}
-            type="button"
-            onClick={onUndoReschedule}
-            className="sc5-focus-ring sc5-press flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--sc5-resolved-border)] bg-[var(--sc5-surface)] px-4 py-2 text-sm font-semibold text-[var(--sc5-text)] transition-colors hover:bg-[var(--sc5-surface-subtle)]"
-          >
-            <Undo2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{copy.inspector.undoMoveAction}</span>
-          </button>
+          {!hasStickyResolvedFooter ? (
+            <button
+              ref={undoButtonRef}
+              type="button"
+              onClick={onUndoReschedule}
+              className="sc5-focus-ring sc5-press sc5-raised-pill flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--sc5-resolved-border)] bg-[var(--sc5-surface)] px-4 py-2 text-sm font-semibold text-[var(--sc5-text)] transition-colors hover:bg-[var(--sc5-surface-subtle)]"
+            >
+              <Undo2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{copy.inspector.undoMoveAction}</span>
+            </button>
+          ) : null}
         </section>
       ) : (
         /* Zero-conflict state */
@@ -614,6 +639,85 @@ export function ConflictInspectorContent({
           </p>
         </section>
       )}
+
+      {/* Solid sticky action footer inside compact sheet so Move/Undo + Before/After times stay visible without scrolling */}
+      {hasStickyConflictFooter && proposal ? (
+        <div
+          data-sc5-sheet-action-footer="move"
+          className="sc5-sheet-sticky-footer -mx-4 space-y-2 px-4 pt-3 sm:-mx-6 sm:px-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] tabular-nums">
+            <span className="truncate font-semibold text-[var(--sc5-text)]">
+              {proposal.targetTitle}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="text-[var(--sc5-text-muted)] line-through">
+                {formatTimeRange24h(
+                  proposal.currentStartMinutes,
+                  proposal.currentEndMinutes,
+                )}
+              </span>
+              <ArrowRight
+                className="h-3 w-3 shrink-0 text-[var(--sc5-accent)]"
+                aria-hidden="true"
+              />
+              <span className="rounded-md bg-[var(--sc5-accent-soft)] px-1.5 py-0.5 font-semibold text-[var(--sc5-accent-soft-ink)]">
+                {formatTimeRange24h(
+                  proposal.proposedStartMinutes,
+                  proposal.proposedEndMinutes,
+                )}
+              </span>
+            </span>
+          </div>
+          <button
+            ref={confirmButtonRef}
+            type="button"
+            onClick={() => onConfirmReschedule(proposal)}
+            className="sc5-focus-ring sc5-press sc5-btn-primary flex min-h-11 w-full items-center justify-center rounded-full bg-[var(--sc5-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)]"
+          >
+            {copy.inspector.confirmMoveAction}
+          </button>
+        </div>
+      ) : hasStickyResolvedFooter && lastReschedule ? (
+        <div
+          data-sc5-sheet-action-footer="undo"
+          className="sc5-sheet-sticky-footer -mx-4 space-y-2 px-4 pt-3 sm:-mx-6 sm:px-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] tabular-nums">
+            <span className="inline-flex items-center gap-1 font-semibold text-[var(--sc5-resolved-heading)]">
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{copy.inspector.conflictResolvedHeading}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="text-[var(--sc5-text-muted)] line-through">
+                {formatTimeRange24h(
+                  lastReschedule.previousStartMinutes,
+                  lastReschedule.previousEndMinutes,
+                )}
+              </span>
+              <ArrowRight
+                className="h-3 w-3 shrink-0 text-[var(--sc5-resolved-heading)]"
+                aria-hidden="true"
+              />
+              <span className="font-semibold text-[var(--sc5-text)]">
+                {formatTimeRange24h(
+                  lastReschedule.newStartMinutes,
+                  lastReschedule.newEndMinutes,
+                )}
+              </span>
+            </span>
+          </div>
+          <button
+            ref={undoButtonRef}
+            type="button"
+            onClick={onUndoReschedule}
+            className="sc5-focus-ring sc5-press sc5-raised-pill flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--sc5-resolved-border)] bg-[var(--sc5-surface)] px-4 py-2 text-sm font-semibold text-[var(--sc5-text)] transition-colors hover:bg-[var(--sc5-surface-subtle)]"
+          >
+            <Undo2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{copy.inspector.undoMoveAction}</span>
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

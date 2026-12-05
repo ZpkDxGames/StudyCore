@@ -125,7 +125,7 @@ export interface UndoRescheduleRecord {
   readonly revision: number;
 }
 
-export type SchedulerTheme = "light" | "dark";
+export type SchedulerTheme = "light" | "dark" | "oled";
 export type SchedulerViewMode = "week" | "day";
 export type NavigationDirection = "none" | "forward" | "backward";
 

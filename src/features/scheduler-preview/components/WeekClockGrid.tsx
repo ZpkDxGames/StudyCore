@@ -7,7 +7,7 @@ import {
   FileCheck2,
   Repeat,
 } from "lucide-react";
-import type { KeyboardEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import {
   detectConflictsForDay,
   expandScheduleForDate,
@@ -52,7 +52,7 @@ function OccurrenceKindIcon({
   if (occurrence.kind === "class") {
     return (
       <Repeat
-        className="h-2.5 w-2.5 shrink-0 opacity-80"
+        className="h-2.5 w-2.5 shrink-0 opacity-85"
         aria-hidden="true"
       />
     );
@@ -60,14 +60,14 @@ function OccurrenceKindIcon({
   if (occurrence.kind === "study") {
     return (
       <BookOpen
-        className="h-2.5 w-2.5 shrink-0 opacity-80"
+        className="h-2.5 w-2.5 shrink-0 opacity-85"
         aria-hidden="true"
       />
     );
   }
   return (
     <FileCheck2
-      className="h-2.5 w-2.5 shrink-0 opacity-80"
+      className="h-2.5 w-2.5 shrink-0 opacity-85"
       aria-hidden="true"
     />
   );
@@ -104,7 +104,6 @@ export function WeekClockGrid({
   highlightKind = null,
   highlightSequence,
   navDirection,
-  navSequence,
   onSelectDate,
   onSelectOccurrence,
   onLoadFixture,
@@ -125,17 +124,58 @@ export function WeekClockGrid({
     };
   });
 
+  const weekMonday = weekDates[0] ?? "";
+  const gridBodyRef = useRef<HTMLDivElement | null>(null);
+  const prevWeekMondayRef = useRef<string>(weekMonday);
+  const activeAnimRef = useRef<Animation | null>(null);
+
+  // Trigger a short, interruptible directional nudge ONLY when the visible week changes,
+  // never unmounting the grid DOM or disturbing day-header focus on same-week day clicks.
+  useEffect(() => {
+    const prevWeekMonday = prevWeekMondayRef.current;
+    prevWeekMondayRef.current = weekMonday;
+
+    if (!prevWeekMonday || prevWeekMonday === weekMonday) {
+      return;
+    }
+
+    const el = gridBodyRef.current;
+    if (!el || typeof el.animate !== "function") {
+      return;
+    }
+
+    if (
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const direction =
+      navDirection === "backward" || weekMonday < prevWeekMonday ? -1 : 1;
+
+    activeAnimRef.current?.cancel();
+    activeAnimRef.current = el.animate(
+      [
+        { opacity: 0.92, transform: `translateX(${direction * 10}px)` },
+        { opacity: 1, transform: "translateX(0px)" },
+      ],
+      {
+        duration: 210,
+        easing: "cubic-bezier(0.2, 0.75, 0.25, 1)",
+      },
+    );
+
+    return () => {
+      activeAnimRef.current?.cancel();
+    };
+  }, [weekMonday, navDirection]);
+
   const weekHasFixtureToday =
     fixtureLoaded && days.some((day) => day.date === FIXTURE_TODAY);
   const nowTopPx =
     ((FIXTURE_NOW_MINUTES - GRID_START_MINUTES) / 60) * HOUR_HEIGHT_PX;
-
-  const navMotionClass =
-    navDirection === "forward"
-      ? "sc5-nav-forward"
-      : navDirection === "backward"
-        ? "sc5-nav-backward"
-        : "";
 
   const handleDayHeaderKeyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
@@ -180,11 +220,8 @@ export function WeekClockGrid({
         </span>
       </div>
 
-      {/* Animated week body */}
-      <div
-        key={`${weekDates[0] ?? "week"}-${navSequence}`}
-        className={navMotionClass}
-      >
+      {/* Stable week body (never unmounted across day or week navigation) */}
+      <div ref={gridBodyRef} data-sc5-week-grid-body>
         {/* Day column header row */}
         <div className="grid grid-cols-[58px_repeat(7,minmax(0,1fr))] border-b border-[var(--sc5-border)]">
           <div
@@ -199,16 +236,11 @@ export function WeekClockGrid({
               day.totalMinutes > 0
                 ? formatDurationCompact(day.totalMinutes)
                 : copy.grid.freeDayLabel;
-            const label = `${formatAccessibleDayLabel(day.date, copy)} · ${loadLabel}${
-              conflictCount > 0
-                ? ` · ${conflictCount === 1 ? copy.grid.conflictSingular : `${conflictCount} ${copy.grid.conflictPlural}`}`
-                : ""
-            }`;
 
             return (
               <div
-                key={day.date}
-                className={`border-r border-[var(--sc5-grid-line)] last:border-r-0 ${
+                key={day.weekday}
+                className={`border-r border-[var(--sc5-grid-line)] transition-colors duration-150 last:border-r-0 ${
                   isSelected ? "bg-[var(--sc5-day-active-bg)]" : ""
                 }`}
               >
@@ -216,10 +248,9 @@ export function WeekClockGrid({
                   type="button"
                   data-sc5-week-header={day.date}
                   aria-pressed={isSelected}
-                  aria-label={label}
                   onClick={() => onSelectDate(day.date)}
                   onKeyDown={(e) => handleDayHeaderKeyDown(e, idx)}
-                  className="sc5-focus-ring flex min-h-16 w-full flex-col items-center justify-center gap-0.5 px-1 py-2 text-center transition-colors hover:bg-[var(--sc5-surface-subtle)]"
+                  className="sc5-focus-ring sc5-press flex min-h-16 w-full flex-col items-center justify-center gap-0.5 px-1 py-2 text-center hover:bg-[var(--sc5-surface-subtle)]"
                 >
                   <span
                     className={`text-[10px] font-semibold tracking-[0.08em] ${
@@ -229,18 +260,18 @@ export function WeekClockGrid({
                     }`}
                   >
                     {copy.weekdaysShort[day.weekday]}
-                  </span>
+                  </span>{" "}
                   <span
-                    className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums ${
+                    className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums transition-colors duration-150 ${
                       isSelected
-                        ? "bg-[var(--sc5-day-pill-bg)] text-[var(--sc5-day-pill-ink)]"
+                        ? "sc5-raised-pill bg-[var(--sc5-day-pill-bg)] text-[var(--sc5-day-pill-ink)]"
                         : isToday
                           ? "border border-[var(--sc5-accent-soft-border)] text-[var(--sc5-text)]"
                           : "text-[var(--sc5-text)]"
                     }`}
                   >
                     {day.dayNumber}
-                  </span>
+                  </span>{" "}
                   {conflictCount > 0 ? (
                     <span className="inline-flex items-center gap-0.5 rounded-full bg-[var(--sc5-conflict-badge-bg)] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[var(--sc5-conflict-badge-ink)]">
                       <AlertTriangle
@@ -248,12 +279,21 @@ export function WeekClockGrid({
                         aria-hidden="true"
                       />
                       <span>{conflictCount}</span>
+                      <span className="sr-only">
+                        {conflictCount === 1
+                          ? " conflito"
+                          : ` ${copy.grid.conflictPlural}`}
+                      </span>
                     </span>
                   ) : fixtureLoaded ? (
                     <span className="text-[10px] font-medium tabular-nums text-[var(--sc5-text-muted)]">
                       {loadLabel}
                     </span>
                   ) : null}
+                  <span className="sr-only">
+                    {" — "}
+                    {formatAccessibleDayLabel(day.date, copy)}
+                  </span>
                 </button>
               </div>
             );
@@ -269,15 +309,15 @@ export function WeekClockGrid({
             const isSelected = day.date === selectedDate;
             return (
               <div
-                key={`allday-${day.date}`}
-                className={`min-h-[34px] border-r border-[var(--sc5-grid-line)] px-1.5 py-1.5 last:border-r-0 ${
+                key={`allday-${day.weekday}`}
+                className={`min-h-[34px] border-r border-[var(--sc5-grid-line)] px-1.5 py-1.5 transition-colors duration-150 last:border-r-0 ${
                   isSelected ? "bg-[var(--sc5-day-active-bg)]" : ""
                 }`}
               >
                 {day.allDay.map((chip) => (
                   <div
                     key={chip.occurrenceId}
-                    className="truncate rounded-md border border-[var(--sc5-ev-neutral-border)] bg-[var(--sc5-ev-neutral-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--sc5-ev-neutral-ink)]"
+                    className="sc5-raised-pill truncate rounded-md border border-[var(--sc5-ev-neutral-border)] bg-[var(--sc5-ev-neutral-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--sc5-ev-neutral-ink)]"
                     title={`${chip.title} · ${chip.subjectLabel}`}
                   >
                     {chip.title}
@@ -311,7 +351,7 @@ export function WeekClockGrid({
             {weekHasFixtureToday ? (
               <span
                 style={{ top: `${nowTopPx - 9}px` }}
-                className="absolute right-1 z-10 rounded-full bg-[var(--sc5-now-line)] px-1.5 py-0.5 text-[9px] font-bold leading-none tabular-nums text-white"
+                className="sc5-btn-primary absolute right-1 z-10 rounded-full bg-[var(--sc5-now-line)] px-1.5 py-0.5 text-[9px] font-bold leading-none tabular-nums text-[var(--sc5-accent-ink)]"
               >
                 {formatMinutes24h(FIXTURE_NOW_MINUTES)}
               </span>
@@ -325,9 +365,9 @@ export function WeekClockGrid({
 
             return (
               <div
-                key={`col-${day.date}`}
+                key={`col-${day.weekday}`}
                 data-sc5-day-column={day.date}
-                className={`relative border-r border-[var(--sc5-grid-line)] last:border-r-0 ${
+                className={`relative border-r border-[var(--sc5-grid-line)] transition-colors duration-150 last:border-r-0 ${
                   isSelected ? "bg-[var(--sc5-day-active-bg)]" : ""
                 }`}
                 style={{ height: `${GRID_HEIGHT_PX}px` }}
@@ -424,11 +464,46 @@ export function WeekClockGrid({
                   );
                   const compact = entry.columnCount > 1;
                   const showThirdLine = heightPx >= 64;
-                  const ariaLabel = `${occ.title}, ${formatAccessibleDayLabel(occ.date, copy)}, ${rangeLabel} (${durationLabel}), ${copy.kinds[occ.kind]}${
-                    occ.location ? `, ${occ.location}` : ""
-                  }${
-                    entry.hasConflict ? `, ${copy.inspector.conflictHeading}` : ""
-                  }`;
+
+                  const secondLineText = compact
+                    ? formatMinutes24h(occ.startMinutes)
+                    : `${rangeLabel} · ${durationLabel}`;
+                  const thirdLineText = showThirdLine
+                    ? entry.hasConflict
+                      ? copy.inspector.conflictHeading
+                      : occ.location
+                        ? `${copy.kinds[occ.kind]} · ${occ.location}`
+                        : occ.movable
+                          ? `${copy.kinds[occ.kind]} · ${copy.inspector.movableBlockBadge}`
+                          : copy.kinds[occ.kind]
+                    : null;
+
+                  // Keep all visible text tokens verbatim at the start of aria-label
+                  // to satisfy WCAG 2.5.3 (label-content-name-mismatch) while retaining full range & date.
+                  const visibleLabelPrefix = [
+                    occ.title,
+                    secondLineText,
+                    thirdLineText,
+                  ]
+                    .filter((part): part is string => Boolean(part))
+                    .join(" ");
+
+                  const extraContext: string[] = [
+                    formatAccessibleDayLabel(occ.date, copy),
+                  ];
+                  if (compact) {
+                    extraContext.push(`${rangeLabel} (${durationLabel})`);
+                  }
+                  if (!showThirdLine || entry.hasConflict) {
+                    extraContext.push(copy.kinds[occ.kind]);
+                    if (occ.location) {
+                      extraContext.push(occ.location);
+                    }
+                  }
+                  if (!showThirdLine && entry.hasConflict) {
+                    extraContext.push(copy.inspector.conflictHeading);
+                  }
+                  const ariaLabel = `${visibleLabelPrefix} — ${extraContext.join(", ")}`;
 
                   return (
                     <button
@@ -456,7 +531,7 @@ export function WeekClockGrid({
                       className={`sc5-event-block sc5-focus-ring z-10 flex ${pulseClass}`}
                     >
                       <span
-                        className="sc5-event-stripe w-[3.5px] shrink-0 self-stretch"
+                        className="sc5-event-stripe w-[4px] shrink-0 self-stretch"
                         aria-hidden="true"
                       />
                       <span className="flex min-w-0 flex-1 flex-col justify-start px-1.5 py-1">
@@ -472,22 +547,17 @@ export function WeekClockGrid({
                           <span className="truncate text-[11px] font-semibold leading-tight">
                             {occ.title}
                           </span>
-                        </span>
+                        </span>{" "}
                         <span className="sc5-event-meta mt-0.5 truncate text-[10px] font-medium tabular-nums leading-tight">
-                          {compact
-                            ? formatMinutes24h(occ.startMinutes)
-                            : `${rangeLabel} · ${durationLabel}`}
+                          {secondLineText}
                         </span>
-                        {showThirdLine ? (
-                          <span className="sc5-event-meta mt-auto truncate pt-0.5 text-[9.5px] font-medium leading-tight opacity-85">
-                            {entry.hasConflict
-                              ? copy.inspector.conflictHeading
-                              : occ.location
-                                ? `${copy.kinds[occ.kind]} · ${occ.location}`
-                                : occ.movable
-                                  ? `${copy.kinds[occ.kind]} · ${copy.inspector.movableBlockBadge}`
-                                  : copy.kinds[occ.kind]}
-                          </span>
+                        {thirdLineText ? (
+                          <>
+                            {" "}
+                            <span className="sc5-event-meta mt-auto truncate pt-0.5 text-[9.5px] font-medium leading-tight">
+                              {thirdLineText}
+                            </span>
+                          </>
                         ) : null}
                       </span>
                     </button>
@@ -510,7 +580,7 @@ export function WeekClockGrid({
                 <button
                   type="button"
                   onClick={onLoadFixture}
-                  className="sc5-focus-ring sc5-press mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--sc5-accent)] px-5 py-2 text-sm font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)]"
+                  className="sc5-focus-ring sc5-press sc5-btn-primary mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--sc5-accent)] px-5 py-2 text-sm font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)]"
                 >
                   <Database className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{copy.controls.loadFixture}</span>

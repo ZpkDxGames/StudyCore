@@ -10,7 +10,7 @@ import {
   FileCheck2,
   Repeat,
 } from "lucide-react";
-import type { KeyboardEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import {
   detectConflictsForDay,
   expandScheduleForDate,
@@ -90,7 +90,6 @@ export function WeekFocusView({
   highlightKind = null,
   highlightSequence,
   navDirection,
-  navSequence,
   onSelectDate,
   onInspectOccurrence,
   onQuickMoveProposal,
@@ -118,6 +117,54 @@ export function WeekFocusView({
   const activeDay =
     daySummaries.find((d) => d.date === selectedDate) ?? daySummaries[0];
 
+  const activeDate = activeDay?.date ?? "";
+  const dayContentRef = useRef<HTMLDivElement | null>(null);
+  const prevDateRef = useRef<string>(activeDate);
+  const activeAnimRef = useRef<Animation | null>(null);
+
+  // Subtle interruptible transition on inner day content only when active day changes,
+  // preserving the outer panel surface without remounting or flashing the card background.
+  useEffect(() => {
+    const prevDate = prevDateRef.current;
+    prevDateRef.current = activeDate;
+
+    if (!prevDate || prevDate === activeDate) {
+      return;
+    }
+
+    const el = dayContentRef.current;
+    if (!el || typeof el.animate !== "function") {
+      return;
+    }
+
+    if (
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const direction =
+      navDirection === "backward" || activeDate < prevDate ? -1 : 1;
+
+    activeAnimRef.current?.cancel();
+    activeAnimRef.current = el.animate(
+      [
+        { opacity: 0.92, transform: `translateX(${direction * 8}px)` },
+        { opacity: 1, transform: "translateX(0px)" },
+      ],
+      {
+        duration: 200,
+        easing: "cubic-bezier(0.2, 0.75, 0.25, 1)",
+      },
+    );
+
+    return () => {
+      activeAnimRef.current?.cancel();
+    };
+  }, [activeDate, navDirection]);
+
   const activeConflict = activeDay?.conflicts[0] ?? null;
   const activeProposal =
     activeDay && activeConflict
@@ -132,13 +179,6 @@ export function WeekFocusView({
             (activeConflict.fixedOccurrenceId ?? activeConflict.firstOccurrenceId),
         ) ?? null
       : null;
-
-  const navMotionClass =
-    navDirection === "forward"
-      ? "sc5-nav-forward"
-      : navDirection === "backward"
-        ? "sc5-nav-backward"
-        : "";
 
   const handleStripKeyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
@@ -200,27 +240,24 @@ export function WeekFocusView({
               day.totalMinutes > 0
                 ? formatDurationCompact(day.totalMinutes)
                 : copy.grid.freeDayLabel;
-
-            const ariaLabel = `${formatAccessibleDayLabel(day.date, copy)} · ${loadText}${
-              hasConflict
-                ? ` · ${day.conflicts.length === 1 ? copy.grid.conflictSingular : `${day.conflicts.length} ${copy.grid.conflictPlural}`}`
-                : ""
-            }`;
+            const conflictText =
+              day.conflicts.length === 1
+                ? copy.grid.conflictSingular
+                : `${day.conflicts.length} ${copy.grid.conflictPlural}`;
 
             return (
               <button
-                key={day.date}
+                key={day.weekday}
                 type="button"
                 role="tab"
                 data-sc5-strip-day={day.date}
                 aria-selected={isSelected}
-                aria-label={ariaLabel}
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => onSelectDate(day.date)}
                 onKeyDown={(e) => handleStripKeyDown(e, idx)}
-                className={`sc5-focus-ring flex min-h-[58px] min-w-0 flex-col justify-between rounded-xl border px-1 py-1.5 text-left transition-colors sm:min-h-[76px] sm:px-2.5 sm:py-2 ${
+                className={`sc5-focus-ring sc5-press flex min-h-[58px] min-w-0 flex-col justify-between rounded-xl border px-1 py-1.5 text-left sm:min-h-[76px] sm:px-2.5 sm:py-2 ${
                   isSelected
-                    ? "border-[var(--sc5-accent)] bg-[var(--sc5-day-active-bg)]"
+                    ? "sc5-raised-pill border-[var(--sc5-accent)] bg-[var(--sc5-day-active-bg)]"
                     : "border-[var(--sc5-border)] bg-[var(--sc5-surface-raised)] hover:bg-[var(--sc5-surface-subtle)]"
                 }`}
               >
@@ -233,11 +270,11 @@ export function WeekFocusView({
                     }`}
                   >
                     {copy.weekdaysShort[day.weekday]}
-                  </span>
+                  </span>{" "}
                   <span className="hidden text-[11px] font-medium tabular-nums text-[var(--sc5-text-muted)] md:inline">
                     {loadText}
                   </span>
-                </div>
+                </div>{" "}
 
                 <div className="mt-0.5 flex items-center justify-center gap-1 sm:justify-between">
                   <span className="text-sm font-semibold tabular-nums text-[var(--sc5-text)] sm:text-base">
@@ -249,17 +286,13 @@ export function WeekFocusView({
                       aria-hidden="true"
                     />
                   ) : null}
-                </div>
+                </div>{" "}
 
                 <div className="mt-1 hidden text-[10px] font-semibold leading-tight md:block">
                   {hasConflict ? (
                     <span className="inline-flex items-center gap-1 text-[var(--sc5-conflict-heading)]">
                       <AlertTriangle className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-                      <span className="truncate">
-                        {day.conflicts.length === 1
-                          ? copy.grid.conflictSingular
-                          : `${day.conflicts.length} ${copy.grid.conflictPlural}`}
-                      </span>
+                      <span className="truncate">{conflictText}</span>
                     </span>
                   ) : day.expanded.allDay.length > 0 ? (
                     <span className="truncate text-[var(--sc5-text-muted)]">
@@ -272,13 +305,23 @@ export function WeekFocusView({
                   )}
                 </div>
 
+                <span className="sr-only">
+                  {" — "}
+                  {formatAccessibleDayLabel(day.date, copy)}
+                </span>
+                <span className="sr-only md:hidden">
+                  {" · "}
+                  {loadText}
+                  {hasConflict ? ` · ${conflictText}` : ""}
+                </span>
+
                 <div
                   aria-hidden="true"
                   className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-[var(--sc5-grid-line)]"
                 >
                   {fillPercent > 0 ? (
                     <div
-                      className={`h-full rounded-full ${
+                      className={`h-full rounded-full transition-[width] duration-200 ${
                         hasConflict
                           ? "bg-[var(--sc5-conflict-marker)]"
                           : "bg-[var(--sc5-accent)]"
@@ -293,14 +336,14 @@ export function WeekFocusView({
         </div>
       </section>
 
-      {/* Study B: Chosen-day readable schedule */}
+      {/* Study B: Chosen-day readable schedule (outer panel stays stable without remount) */}
       {activeDay ? (
         <section
-          key={`${activeDay.date}-${navSequence}`}
           role="tabpanel"
           aria-label={formatAccessibleDayLabel(activeDay.date, copy)}
-          className={`sc5-panel rounded-2xl p-4 sm:p-5 ${navMotionClass}`}
+          className="sc5-panel rounded-2xl p-4 sm:p-5"
         >
+          <div ref={dayContentRef} data-sc5-focus-day-body>
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--sc5-border)] pb-3.5">
             <div className="min-w-0">
               <p className="text-[10px] font-semibold tracking-[0.09em] uppercase text-[var(--sc5-text-muted)]">
@@ -334,7 +377,7 @@ export function WeekFocusView({
                 onClick={(event) =>
                   onInspectOccurrence(activeConflictTarget, event.currentTarget)
                 }
-                className="sc5-focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--sc5-conflict-border)] bg-[var(--sc5-conflict-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--sc5-conflict-heading)] transition-colors hover:brightness-95"
+                className="sc5-focus-ring sc5-press sc5-raised-pill inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--sc5-conflict-border)] bg-[var(--sc5-conflict-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--sc5-conflict-heading)] hover:brightness-95"
               >
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{copy.grid.reviewConflictAction}</span>
@@ -351,7 +394,7 @@ export function WeekFocusView({
               {activeDay.expanded.allDay.map((chip) => (
                 <span
                   key={chip.occurrenceId}
-                  className="inline-flex items-center rounded-md border border-[var(--sc5-ev-neutral-border)] bg-[var(--sc5-ev-neutral-bg)] px-2.5 py-1 text-xs font-medium text-[var(--sc5-ev-neutral-ink)]"
+                  className="sc5-raised-pill inline-flex items-center rounded-md border border-[var(--sc5-ev-neutral-border)] bg-[var(--sc5-ev-neutral-bg)] px-2.5 py-1 text-xs font-medium text-[var(--sc5-ev-neutral-ink)]"
                 >
                   {chip.title} · {chip.subjectLabel}
                 </span>
@@ -371,7 +414,7 @@ export function WeekFocusView({
               <button
                 type="button"
                 onClick={onLoadFixture}
-                className="sc5-focus-ring mt-3.5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--sc5-accent)] px-4 py-2 text-sm font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)] sm:w-auto"
+                className="sc5-focus-ring sc5-press sc5-btn-primary mt-3.5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--sc5-accent)] px-4 py-2 text-sm font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)] sm:w-auto"
               >
                 <Database className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{copy.controls.loadFixture}</span>
@@ -535,7 +578,7 @@ export function WeekFocusView({
               <button
                 type="button"
                 onClick={() => onQuickMoveProposal(activeProposal)}
-                className="sc5-focus-ring inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-[var(--sc5-border-strong)] bg-[var(--sc5-surface)] px-4 py-2 text-xs font-semibold text-[var(--sc5-text)] transition-colors hover:bg-[var(--sc5-surface-hover)]"
+                className="sc5-focus-ring sc5-press sc5-raised-pill inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-[var(--sc5-border-strong)] bg-[var(--sc5-surface)] px-4 py-2 text-xs font-semibold text-[var(--sc5-text)] hover:bg-[var(--sc5-surface-hover)]"
               >
                 {copy.grid.moveBlockShort}
               </button>
@@ -551,6 +594,7 @@ export function WeekFocusView({
               <span>{copy.inspector.zeroConflictHeading}</span>
             </div>
           ) : null}
+          </div>
         </section>
       ) : null}
 
