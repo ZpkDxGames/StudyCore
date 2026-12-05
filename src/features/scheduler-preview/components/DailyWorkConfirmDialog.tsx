@@ -44,11 +44,14 @@ export interface DailyWorkConfirmDialogProps {
   readonly theme: SchedulerTheme;
   readonly title: string;
   readonly description: string;
-  readonly confirmLabel: string;
+  readonly confirmLabel?: string;
   readonly cancelLabel?: string;
+  readonly hideConfirmButton?: boolean;
+  readonly secondaryActionLabel?: string;
+  readonly onSecondaryAction?: () => void;
   readonly getReturnFocusTarget?: () => HTMLElement | null;
   readonly onOpenChange: (open: boolean) => void;
-  readonly onConfirm: () => void;
+  readonly onConfirm?: () => void;
 }
 
 /**
@@ -61,8 +64,11 @@ export function DailyWorkConfirmDialog({
   theme,
   title,
   description,
-  confirmLabel,
+  confirmLabel = "Confirmar",
   cancelLabel = "Cancelar",
+  hideConfirmButton = false,
+  secondaryActionLabel,
+  onSecondaryAction,
   getReturnFocusTarget,
   onOpenChange,
   onConfirm,
@@ -97,15 +103,29 @@ export function DailyWorkConfirmDialog({
                   {cancelLabel}
                 </button>
               </AlertDialog.Cancel>
-              <AlertDialog.Action asChild>
+              {secondaryActionLabel && onSecondaryAction ? (
                 <button
                   type="button"
-                  onClick={onConfirm}
-                  className="sc5-focus-ring sc5-press inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--sc5-conflict-border)] bg-[var(--sc5-conflict-surface)] px-4 py-2 text-sm font-semibold text-[var(--sc5-conflict-heading)] hover:brightness-95"
+                  onClick={() => {
+                    onSecondaryAction();
+                    onOpenChange(false);
+                  }}
+                  className="sc5-focus-ring sc5-press sc5-btn-primary inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--sc5-accent)] px-4 py-2 text-sm font-semibold text-[var(--sc5-accent-ink)] hover:bg-[var(--sc5-accent-hover)]"
                 >
-                  {confirmLabel}
+                  {secondaryActionLabel}
                 </button>
-              </AlertDialog.Action>
+              ) : null}
+              {!hideConfirmButton && onConfirm ? (
+                <AlertDialog.Action asChild>
+                  <button
+                    type="button"
+                    onClick={onConfirm}
+                    className="sc5-focus-ring sc5-press inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--sc5-conflict-border)] bg-[var(--sc5-conflict-surface)] px-4 py-2 text-sm font-semibold text-[var(--sc5-conflict-heading)] hover:brightness-95"
+                  >
+                    {confirmLabel}
+                  </button>
+                </AlertDialog.Action>
+              ) : null}
             </div>
           </AlertDialog.Content>
         </div>

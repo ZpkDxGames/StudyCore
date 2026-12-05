@@ -2,9 +2,12 @@
 
 import {
   ArrowLeft,
+  BarChart3,
   Bell,
+  BookOpen,
   Calendar,
   CheckSquare,
+  Clock,
   Database,
   RotateCcw,
   Trash2,
@@ -24,6 +27,7 @@ export interface SchedulerSidebarProps {
   readonly activeSection?: DailyWorkSection;
   readonly pendingAssignmentsCount?: number;
   readonly upcomingRemindersCount?: number;
+  readonly activeSubjectsCount?: number;
   readonly desktopBreakpoint?: "lg" | "xl";
   readonly onThemeChange: (theme: SchedulerTheme) => void;
   readonly onLoadFixture: () => void;
@@ -82,6 +86,7 @@ export function SchedulerSidebar({
   activeSection = "plan",
   pendingAssignmentsCount = 0,
   upcomingRemindersCount = 0,
+  activeSubjectsCount = 0,
   desktopBreakpoint = "lg",
   onThemeChange,
   onLoadFixture,
@@ -218,6 +223,85 @@ export function SchedulerSidebar({
                     {upcomingRemindersCount}
                   </span>
                 ) : null}
+              </button>
+
+              <p className="border-t border-[var(--sc5-border)] px-2.5 pt-3 text-[10px] font-semibold tracking-[0.1em] text-[var(--sc5-text-muted)]">
+                {copy.brand.academicToolsLabel}
+              </p>
+
+              <button
+                type="button"
+                data-sc5-nav-section="subjects"
+                aria-current={
+                  activeSection === "subjects" ? "page" : undefined
+                }
+                onClick={() => onSectionChange("subjects")}
+                className={navItemClass(activeSection === "subjects")}
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    className={`h-4 w-1 shrink-0 rounded-full ${
+                      activeSection === "subjects"
+                        ? "bg-[var(--sc5-accent)]"
+                        : "bg-transparent"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{copy.brand.navSubjects}</span>
+                </span>
+                {fixtureLoaded && activeSubjectsCount > 0 ? (
+                  <span
+                    data-sc5-nav-badge="subjects"
+                    className="rounded-full bg-[var(--sc5-surface)] px-2 py-0.5 text-[11px] font-bold tabular-nums text-[var(--sc5-text)]"
+                  >
+                    {activeSubjectsCount}
+                  </span>
+                ) : null}
+              </button>
+
+              <button
+                type="button"
+                data-sc5-nav-section="study"
+                aria-current={activeSection === "study" ? "page" : undefined}
+                onClick={() => onSectionChange("study")}
+                className={navItemClass(activeSection === "study")}
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    className={`h-4 w-1 shrink-0 rounded-full ${
+                      activeSection === "study"
+                        ? "bg-[var(--sc5-accent)]"
+                        : "bg-transparent"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{copy.brand.navStudy}</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                data-sc5-nav-section="performance"
+                aria-current={
+                  activeSection === "performance" ? "page" : undefined
+                }
+                onClick={() => onSectionChange("performance")}
+                className={navItemClass(activeSection === "performance")}
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    className={`h-4 w-1 shrink-0 rounded-full ${
+                      activeSection === "performance"
+                        ? "bg-[var(--sc5-accent)]"
+                        : "bg-transparent"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <BarChart3 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{copy.brand.navPerformance}</span>
+                </span>
               </button>
             </>
           ) : (

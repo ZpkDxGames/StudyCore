@@ -1,4 +1,10 @@
-import type { Assignment, AssignmentStatus } from "@/types";
+import type {
+  Assignment,
+  AssignmentStatus,
+  StudySession,
+  Subject,
+  SubjectStatus,
+} from "@/types";
 import { PT_BR_COPY, type SchedulerCopy } from "../i18n/pt-BR";
 import type {
   CivilDate,
@@ -9,6 +15,12 @@ import type {
   SchedulerViewMode,
   TimedScheduleItem,
 } from "../types";
+import {
+  attachSubjectLinksToBaseSchedule,
+  canDeletePreviewSubject,
+  createFictionalStudySessions,
+  createOptedInGradedPerformanceSample,
+} from "./academic-tools";
 import {
   detectConflictsForDay,
   expandScheduleForDate,
@@ -53,10 +65,13 @@ export function createInitialSchedulerState(
 ): SchedulerPreviewState {
   const fixtureLoaded = options.fixtureLoaded ?? false;
   const fixture = fixtureLoaded ? createFictionalDailyWorkFixture() : null;
-  const baseScheduleItems = fixture ? fixture.baseScheduleItems : [];
+  const baseScheduleItems = fixture
+    ? attachSubjectLinksToBaseSchedule(fixture.baseScheduleItems)
+    : [];
   const subjects = fixture ? fixture.subjects : [];
   const assignments = fixture ? fixture.assignments : [];
   const assessments = fixture ? fixture.assessments : [];
+  const studySessions = fixtureLoaded ? createFictionalStudySessions() : [];
   const assessmentScheduleMeta = fixture ? fixture.assessmentScheduleMeta : {};
   const items = fixtureLoaded
     ? buildEffectiveScheduleItems(
@@ -79,6 +94,8 @@ export function createInitialSchedulerState(
     subjects,
     assignments,
     assessments,
+    studySessions,
+    gradedPerformanceSampleLoaded: false,
     assessmentScheduleMeta,
     items,
     selectedDate,
@@ -107,8 +124,12 @@ export function schedulerPreviewReducer(
   switch (action.type) {
     case "LOAD_FICTIONAL_FIXTURE": {
       const fixture = createFictionalDailyWorkFixture();
-      const items = buildEffectiveScheduleItems(
+      const baseScheduleItems = attachSubjectLinksToBaseSchedule(
         fixture.baseScheduleItems,
+      );
+      const studySessions = createFictionalStudySessions();
+      const items = buildEffectiveScheduleItems(
+        baseScheduleItems,
         fixture.subjects,
         fixture.assignments,
         fixture.assessments,
@@ -118,10 +139,12 @@ export function schedulerPreviewReducer(
       return {
         ...state,
         fixtureLoaded: true,
-        baseScheduleItems: fixture.baseScheduleItems,
+        baseScheduleItems,
         subjects: fixture.subjects,
         assignments: fixture.assignments,
         assessments: fixture.assessments,
+        studySessions,
+        gradedPerformanceSampleLoaded: false,
         assessmentScheduleMeta: fixture.assessmentScheduleMeta,
         items,
         selectedDate,
@@ -143,6 +166,8 @@ export function schedulerPreviewReducer(
         subjects: [],
         assignments: [],
         assessments: [],
+        studySessions: [],
+        gradedPerformanceSampleLoaded: false,
         assessmentScheduleMeta: {},
         items: [],
         selectedDate: FIXTURE_TODAY,
@@ -158,8 +183,12 @@ export function schedulerPreviewReducer(
 
     case "RESET_FIXTURE": {
       const fixture = createFictionalDailyWorkFixture();
-      const items = buildEffectiveScheduleItems(
+      const baseScheduleItems = attachSubjectLinksToBaseSchedule(
         fixture.baseScheduleItems,
+      );
+      const studySessions = createFictionalStudySessions();
+      const items = buildEffectiveScheduleItems(
+        baseScheduleItems,
         fixture.subjects,
         fixture.assignments,
         fixture.assessments,
@@ -168,10 +197,12 @@ export function schedulerPreviewReducer(
       return {
         ...state,
         fixtureLoaded: true,
-        baseScheduleItems: fixture.baseScheduleItems,
+        baseScheduleItems,
         subjects: fixture.subjects,
         assignments: fixture.assignments,
         assessments: fixture.assessments,
+        studySessions,
+        gradedPerformanceSampleLoaded: false,
         assessmentScheduleMeta: fixture.assessmentScheduleMeta,
         items,
         selectedDate: FIXTURE_TODAY,
@@ -446,7 +477,10 @@ export function schedulerPreviewReducer(
     }
 
     case "ADD_ASSIGNMENT": {
-      if (!state.subjects.some((s) => s.id === action.input.subjectId)) {
+      const targetSubject = state.subjects.find(
+        (s) => s.id === action.input.subjectId,
+      );
+      if (!targetSubject || targetSubject.status !== "active") {
         return state;
       }
       const nextAssignments = [
@@ -483,7 +517,12 @@ export function schedulerPreviewReducer(
         return state;
       }
       const nextSubjectId = action.input.subjectId ?? existing.subjectId;
-      if (!state.subjects.some((s) => s.id === nextSubjectId)) {
+      const targetSubject = state.subjects.find((s) => s.id === nextSubjectId);
+      if (
+        !targetSubject ||
+        (targetSubject.status !== "active" &&
+          nextSubjectId !== existing.subjectId)
+      ) {
         return state;
       }
       const updatedTitle =
@@ -577,7 +616,10 @@ export function schedulerPreviewReducer(
     }
 
     case "ADD_ASSESSMENT": {
-      if (!state.subjects.some((s) => s.id === action.input.subjectId)) {
+      const targetSubject = state.subjects.find(
+        (s) => s.id === action.input.subjectId,
+      );
+      if (!targetSubject || targetSubject.status !== "active") {
         return state;
       }
       const nextAssessments = [
@@ -697,6 +739,246 @@ export function schedulerPreviewReducer(
         items: nextItems,
         selectedOccurrenceId: clearedSelected,
         liveAnnouncement: `Avaliação ${existing.title} excluída.`,
+        announcementSequence: state.announcementSequence + 1,
+      };
+    }
+
+    case "ADD_SUBJECT": {
+      const trimmedName = action.input.name.trim();
+      if (!trimmedName) {
+        return state;
+      }
+      const nextSubject: Subject = {
+        id: action.id,
+        name: trimmedName,
+        color: action.input.color,
+        teacher: action.input.teacher?.trim() || undefined,
+        term: action.input.term?.trim() || undefined,
+        status: "active",
+      };
+      const nextSubjects: readonly Subject[] = [...state.subjects, nextSubject];
+      return {
+        ...state,
+        subjects: nextSubjects,
+        liveAnnouncement: `Disciplina ${trimmedName} cadastrada em memória.`,
+        announcementSequence: state.announcementSequence + 1,
+      };
+    }
+
+    case "UPDATE_SUBJECT": {
+      const existing = state.subjects.find((item) => item.id === action.id);
+      if (!existing) {
+        return state;
+      }
+      const updatedName =
+        action.input.name !== undefined
+          ? action.input.name.trim()
+          : existing.name;
+      if (!updatedName) {
+        return state;
+      }
+      const nextSubjects: readonly Subject[] = state.subjects.map(
+        (item): Subject =>
+          item.id === action.id
+            ? {
+                ...item,
+                name: updatedName,
+                color: action.input.color ?? item.color,
+                teacher:
+                  action.input.teacher !== undefined
+                    ? action.input.teacher.trim() || undefined
+                    : item.teacher,
+                term:
+                  action.input.term !== undefined
+                    ? action.input.term.trim() || undefined
+                    : item.term,
+                status: action.input.status ?? item.status,
+              }
+            : item,
+      );
+      const nextItems = buildEffectiveScheduleItems(
+        state.baseScheduleItems,
+        nextSubjects,
+        state.assignments,
+        state.assessments,
+        state.assessmentScheduleMeta,
+      );
+      return {
+        ...state,
+        subjects: nextSubjects,
+        items: nextItems,
+        liveAnnouncement: `Disciplina ${updatedName} atualizada.`,
+        announcementSequence: state.announcementSequence + 1,
+      };
+    }
+
+    case "TOGGLE_SUBJECT_ARCHIVE": {
+      const existing = state.subjects.find((item) => item.id === action.id);
+      if (!existing) {
+        return state;
+      }
+      const nextStatus: SubjectStatus =
+        existing.status === "archived" ? "active" : "archived";
+      const nextSubjects: readonly Subject[] = state.subjects.map(
+        (item): Subject =>
+          item.id === action.id ? { ...item, status: nextStatus } : item,
+      );
+      return {
+        ...state,
+        subjects: nextSubjects,
+        liveAnnouncement:
+          nextStatus === "archived"
+            ? `Disciplina ${existing.name} arquivada. Histórico preservado.`
+            : `Disciplina ${existing.name} reativada.`,
+        announcementSequence: state.announcementSequence + 1,
+      };
+    }
+
+    case "DELETE_SUBJECT": {
+      const existing = state.subjects.find((item) => item.id === action.id);
+      if (!existing) {
+        return state;
+      }
+      const check = canDeletePreviewSubject(action.id, {
+        baseScheduleItems: state.baseScheduleItems,
+        assignments: state.assignments,
+        assessments: state.assessments,
+        studySessions: state.studySessions,
+      });
+      if (!check.allowed) {
+        return {
+          ...state,
+          liveAnnouncement:
+            check.message ??
+            `Não é possível excluir ${existing.name} porque há registros vinculados.`,
+          announcementSequence: state.announcementSequence + 1,
+        };
+      }
+      const nextSubjects = state.subjects.filter(
+        (item) => item.id !== action.id,
+      );
+      return {
+        ...state,
+        subjects: nextSubjects,
+        liveAnnouncement: `Disciplina ${existing.name} excluída.`,
+        announcementSequence: state.announcementSequence + 1,
+      };
+    }
+
+    case "ADD_STUDY_SESSION": {
+      const targetSubject = state.subjects.find(
+        (s) => s.id === action.input.subjectId,
+      );
+      if (
+        !targetSubject ||
+        targetSubject.status !== "active" ||
+        !Number.isInteger(action.input.durationMinutes) ||
+        action.input.durationMinutes <= 0
+      ) {
+        return state;
+      }
+      const nextSession: StudySession = {
+        id: action.id,
+        subjectId: action.input.subjectId,
+        date: action.input.date,
+        durationMinutes: action.input.durationMinutes,
+        notes: action.input.notes?.trim() || undefined,
+      };
+      return {
+        ...state,
+        studySessions: [...state.studySessions, nextSession],
+        liveAnnouncement: `Sessão de ${action.input.durationMinutes} min registrada para ${targetSubject.name}.`,
+        announcementSequence: state.announcementSequence + 1,
+      };
+    }
+
+    case "UPDATE_STUDY_SESSION": {
+      const existing = state.studySessions.find(
+        (item) => item.id === action.id,
+      );
+      if (!existing) {
+        return state;
+      }
+      const nextSubjectId = action.input.subjectId ?? existing.subjectId;
+      const targetSubject = state.subjects.find((s) => s.id === nextSubjectId);
+      if (
+        !targetSubject ||
+        (targetSubject.status !== "active" &&
+          nextSubjectId !== existing.subjectId)
+      ) {
+        return state;
+      }
+      const nextDuration =
+        action.input.durationMinutes ?? existing.durationMinutes;
+      if (!Number.isInteger(nextDuration) || nextDuration <= 0) {
+        return state;
+      }
+      const nextSessions: readonly StudySession[] = state.studySessions.map(
+        (item): StudySession =>
+          item.id === action.id
+            ? {
+                ...item,
+                subjectId: nextSubjectId,
+                date: action.input.date ?? item.date,
+                durationMinutes: nextDuration,
+                notes:
+                  action.input.notes !== undefined
+                    ? action.input.notes.trim() || undefined
+                    : item.notes,
+              }
+            : item,
+      );
+      return {
+        ...state,
+        studySessions: nextSessions,
+        liveAnnouncement: `Sessão de estudo atualizada (${nextDuration} min em ${targetSubject.name}).`,
+        announcementSequence: state.announcementSequence + 1,
+      };
+    }
+
+    case "DELETE_STUDY_SESSION": {
+      const existing = state.studySessions.find(
+        (item) => item.id === action.id,
+      );
+      if (!existing) {
+        return state;
+      }
+      const nextSessions = state.studySessions.filter(
+        (item) => item.id !== action.id,
+      );
+      return {
+        ...state,
+        studySessions: nextSessions,
+        liveAnnouncement: `Sessão de ${existing.durationMinutes} min excluída.`,
+        announcementSequence: state.announcementSequence + 1,
+      };
+    }
+
+    case "LOAD_GRADED_PERFORMANCE_SAMPLE": {
+      if (!state.fixtureLoaded || state.gradedPerformanceSampleLoaded) {
+        return state;
+      }
+      const existingIds = new Set(state.assessments.map((a) => a.id));
+      const subjectIds = new Set(state.subjects.map((s) => s.id));
+      const additions = createOptedInGradedPerformanceSample().filter(
+        (sample) =>
+          !existingIds.has(sample.id) && subjectIds.has(sample.subjectId),
+      );
+      const nextAssessments = [...state.assessments, ...additions];
+      const nextItems = buildEffectiveScheduleItems(
+        state.baseScheduleItems,
+        state.subjects,
+        state.assignments,
+        nextAssessments,
+        state.assessmentScheduleMeta,
+      );
+      return {
+        ...state,
+        assessments: nextAssessments,
+        gradedPerformanceSampleLoaded: true,
+        items: nextItems,
+        liveAnnouncement:
+          "Exemplo fictício com pesos mistos e nota zero carregado em memória para Desempenho.",
         announcementSequence: state.announcementSequence + 1,
       };
     }

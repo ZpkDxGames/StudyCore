@@ -212,6 +212,24 @@ export function buildEffectiveScheduleItems(
     subjects.map((subject) => [subject.id, subject.name]),
   );
 
+  // Propagate authoritative subject renames directly to linked timetable classes and study blocks.
+  const resolvedBaseScheduleItems: TimedScheduleItem[] = baseScheduleItems.map(
+    (item) => {
+      if (typeof item.subjectId !== "string" || item.subjectId.length === 0) {
+        return item;
+      }
+      const linkedName = subjectNameById.get(item.subjectId);
+      if (!linkedName) {
+        return item;
+      }
+      return {
+        ...item,
+        subjectLabel: linkedName,
+        title: item.titleMirrorsSubject ? linkedName : item.title,
+      };
+    },
+  );
+
   // Only pending assignments appear as active deadlines in the schedule all-day lane.
   // Completing or deleting removes them cleanly; reopening or editing dueDate updates the day.
   const assignmentDeadlines: AllDayScheduleItem[] = assignments
@@ -261,7 +279,11 @@ export function buildEffectiveScheduleItems(
     };
   });
 
-  return [...baseScheduleItems, ...assessmentBlocks, ...assignmentDeadlines];
+  return [
+    ...resolvedBaseScheduleItems,
+    ...assessmentBlocks,
+    ...assignmentDeadlines,
+  ];
 }
 
 function diffCivilDays(fromDate: LocalDateString, toDate: LocalDateString): number {

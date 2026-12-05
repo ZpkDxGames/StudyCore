@@ -33,6 +33,25 @@ function findButtonByText(root: ParentNode, text: string): HTMLButtonElement | n
   return buttons.find((btn) => btn.textContent?.includes(text)) ?? null;
 }
 
+function setFieldValue(
+  element: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
+  value: string,
+) {
+  const proto =
+    element instanceof HTMLSelectElement
+      ? HTMLSelectElement.prototype
+      : element instanceof HTMLTextAreaElement
+        ? HTMLTextAreaElement.prototype
+        : HTMLInputElement.prototype;
+  const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
+  setter?.call(element, value);
+  element.dispatchEvent(
+    new Event(element instanceof HTMLSelectElement ? "change" : "input", {
+      bubbles: true,
+    }),
+  );
+}
+
 describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () => {
   let container: HTMLDivElement;
   let root: Root;
@@ -642,25 +661,6 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
     const getItemSpy = vi.spyOn(Storage.prototype, "getItem");
     const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
 
-    const setFieldValue = (
-      element: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
-      value: string,
-    ) => {
-      const proto =
-        element instanceof HTMLSelectElement
-          ? HTMLSelectElement.prototype
-          : element instanceof HTMLTextAreaElement
-            ? HTMLTextAreaElement.prototype
-            : HTMLInputElement.prototype;
-      const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
-      setter?.call(element, value);
-      element.dispatchEvent(
-        new Event(element instanceof HTMLSelectElement ? "change" : "input", {
-          bubbles: true,
-        }),
-      );
-    };
-
     mockViewportWidth(1440);
     await act(async () => {
       root.render(<SchedulerPreviewApp />);
@@ -975,7 +975,7 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
     window.history.replaceState(null, "", "/");
   });
 
-  it("renders working 3-section compact navigation bar below 1280px without disturbing legacy back link", async () => {
+  it("renders working 6-section compact navigation bar below 1280px without disturbing legacy back link", async () => {
     mockViewportWidth(390);
     await act(async () => {
       root.render(<SchedulerPreviewApp defaultFixtureLoaded />);
@@ -985,30 +985,25 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
     expect(compactBar.querySelector('a[href="/"]')).not.toBeNull();
     expect(
       compactBar.querySelectorAll("[data-sc5-compact-nav-section]"),
-    ).toHaveLength(3);
+    ).toHaveLength(6);
 
-    // Navigate to Atividades and Avaliações from compact bar
-    await act(async () => {
-      compactBar
-        .querySelector<HTMLButtonElement>(
-          '[data-sc5-compact-nav-section="assignments"]',
-        )!
-        .click();
-    });
-    expect(
-      container.querySelector('[data-sc5-daily-assignments="loaded"]'),
-    ).not.toBeNull();
-
-    await act(async () => {
-      compactBar
-        .querySelector<HTMLButtonElement>(
-          '[data-sc5-compact-nav-section="assessments"]',
-        )!
-        .click();
-    });
-    expect(
-      container.querySelector('[data-sc5-daily-assessments="loaded"]'),
-    ).not.toBeNull();
+    // Navigate to Atividades, Avaliações, Disciplinas, Estudos, and Desempenho from compact bar
+    for (const [section, selector] of [
+      ["assignments", '[data-sc5-daily-assignments="loaded"]'],
+      ["assessments", '[data-sc5-daily-assessments="loaded"]'],
+      ["subjects", '[data-sc5-academic-subjects="loaded"]'],
+      ["study", '[data-sc5-academic-study="loaded"]'],
+      ["performance", '[data-sc5-academic-performance="loaded"]'],
+    ] as const) {
+      await act(async () => {
+        compactBar
+          .querySelector<HTMLButtonElement>(
+            `[data-sc5-compact-nav-section="${section}"]`,
+          )!
+          .click();
+      });
+      expect(container.querySelector(selector)).not.toBeNull();
+    }
 
     window.history.replaceState(null, "", "/");
   });
@@ -1283,10 +1278,17 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
     window.history.replaceState(null, "", "/");
   });
 
-  it("keeps all compact controls inside a semantic banner header and avoids duplicate landmarks across Planejar, Atividades, and Avaliações", async () => {
+  it("keeps all compact controls inside a semantic banner header and avoids duplicate landmarks across all 6 preview sections", async () => {
     for (const width of [390, 1279, 1280, 1440]) {
       mockViewportWidth(width);
-      for (const section of ["plan", "assignments", "assessments"] as const) {
+      for (const section of [
+        "plan",
+        "assignments",
+        "assessments",
+        "subjects",
+        "study",
+        "performance",
+      ] as const) {
         await act(async () => {
           root.render(
             <SchedulerPreviewApp
@@ -1348,6 +1350,413 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
         });
         root = createRoot(container);
       }
+    }
+
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("supports end-to-end Disciplinas, Estudos, and Desempenho flows with shared identity, safe delete protection, exact weighted/zero grades, focus recovery, and zero localStorage I/O", async () => {
+    const getItemSpy = vi.spyOn(Storage.prototype, "getItem");
+    const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
+
+    const pressEscape = async (target: HTMLElement) => {
+      await act(async () => {
+        target.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "Escape",
+            code: "Escape",
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      });
+    };
+
+    mockViewportWidth(1440);
+    await act(async () => {
+      root.render(<SchedulerPreviewApp defaultSection="subjects" />);
+    });
+
+    // 1. Disciplinas starts unloaded with explicit opt-in fixture button
+    expect(
+      container.querySelector('[data-sc5-academic-subjects="unloaded"]'),
+    ).not.toBeNull();
+    const loadBtn = findButtonByText(container, "Carregar semana fictícia")!;
+    expect(loadBtn).not.toBeNull();
+    await act(async () => {
+      loadBtn.click();
+    });
+    expect(
+      container.querySelector('[data-sc5-academic-subjects="loaded"]'),
+    ).not.toBeNull();
+
+    // 2. Rename Cálculo II -> Cálculo II — Turma A and verify propagation to Planejar
+    const editCalcBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-edit-subject="subj-calc-2"]',
+    )!;
+    expect(editCalcBtn).not.toBeNull();
+    await act(async () => {
+      editCalcBtn.click();
+    });
+    const subjectDialog = document.body.querySelector<HTMLElement>(
+      '[role="dialog"]',
+    )!;
+    expect(subjectDialog).not.toBeNull();
+    const nameInput = subjectDialog.querySelector<HTMLInputElement>(
+      "#sc5-subj-name",
+    )!;
+    await act(async () => {
+      setFieldValue(nameInput, "Cálculo II — Turma A");
+    });
+    await act(async () => {
+      findButtonByText(subjectDialog, "Salvar alterações")!.click();
+    });
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(
+      container.querySelector('[data-sc5-subject-id="subj-calc-2"]')
+        ?.textContent,
+    ).toContain("Cálculo II — Turma A");
+
+    const navPlan = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-nav-section="plan"]',
+    )!;
+    const navSubjects = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-nav-section="subjects"]',
+    )!;
+    const navStudy = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-nav-section="study"]',
+    )!;
+    const navPerformance = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-nav-section="performance"]',
+    )!;
+
+    await act(async () => {
+      navPlan.click();
+    });
+    expect(container.querySelector("main")?.textContent).toContain(
+      "Cálculo II — Turma A",
+    );
+
+    // 3. Return to Disciplinas: deleting referenced subject is blocked, explains schedule dependencies, offers archiving, and restores focus on Escape
+    await act(async () => {
+      navSubjects.click();
+    });
+    const calcDeleteBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-delete-subject="subj-calc-2"]',
+    )!;
+    await act(async () => {
+      calcDeleteBtn.focus();
+      calcDeleteBtn.click();
+    });
+    const blockedDialog = document.body.querySelector<HTMLElement>(
+      '[role="alertdialog"]',
+    )!;
+    expect(blockedDialog).not.toBeNull();
+    expect(blockedDialog.textContent).toContain("bloco(s) na agenda");
+    expect(
+      findButtonByText(blockedDialog, "Arquivar disciplina"),
+    ).not.toBeNull();
+    expect(findButtonByText(blockedDialog, "Confirmar exclusão")).toBeNull();
+
+    await pressEscape(blockedDialog);
+    expect(document.body.querySelector('[role="alertdialog"]')).toBeNull();
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(calcDeleteBtn);
+    });
+    expect(
+      container.querySelector('[data-sc5-subject-id="subj-calc-2"]'),
+    ).not.toBeNull();
+
+    // 4. Create unreferenced subject "Compiladores" and safely delete it with confirmation + live focus recovery
+    const addSubjectBtn = container.querySelector<HTMLButtonElement>(
+      "[data-sc5-add-subject]",
+    )!;
+    await act(async () => {
+      addSubjectBtn.click();
+    });
+    const createSubjDialog = document.body.querySelector<HTMLElement>(
+      '[role="dialog"]',
+    )!;
+    await act(async () => {
+      setFieldValue(
+        createSubjDialog.querySelector<HTMLInputElement>("#sc5-subj-name")!,
+        "Compiladores",
+      );
+    });
+    await act(async () => {
+      findButtonByText(createSubjDialog, "Criar disciplina")!.click();
+    });
+    const createdSubjRow = Array.from(
+      container.querySelectorAll<HTMLElement>("[data-sc5-subject-id]"),
+    ).find((row) => row.textContent?.includes("Compiladores"))!;
+    expect(createdSubjRow).not.toBeNull();
+    const createdSubjId = createdSubjRow.getAttribute("data-sc5-subject-id")!;
+    const createdSubjDeleteBtn = container.querySelector<HTMLButtonElement>(
+      `[data-sc5-delete-subject="${createdSubjId}"]`,
+    )!;
+    await act(async () => {
+      createdSubjDeleteBtn.click();
+    });
+    const safeDeleteDialog = document.body.querySelector<HTMLElement>(
+      '[role="alertdialog"]',
+    )!;
+    const confirmSubjDelete = findButtonByText(
+      safeDeleteDialog,
+      "Confirmar exclusão",
+    )!;
+    expect(confirmSubjDelete).not.toBeNull();
+    await act(async () => {
+      confirmSubjDelete.click();
+    });
+    expect(
+      container.querySelector(`[data-sc5-subject-id="${createdSubjId}"]`),
+    ).toBeNull();
+    await vi.waitFor(() => {
+      expect(document.activeElement).not.toBe(document.body);
+      expect(container.contains(document.activeElement)).toBe(true);
+    });
+
+    // 5. Estudos: manual log excludes planned study blocks (270 min), validates duration, logs Sunday boundary (+35 -> 305 min), and restores focus on delete
+    await act(async () => {
+      navStudy.click();
+    });
+    expect(
+      container.querySelector('[data-sc5-academic-study="loaded"]'),
+    ).not.toBeNull();
+    expect(
+      container.querySelector("[data-sc5-study-weekly-total]")?.textContent,
+    ).toContain("270 min");
+
+    const addSessionBtn = container.querySelector<HTMLButtonElement>(
+      "[data-sc5-add-session]",
+    )!;
+    await act(async () => {
+      addSessionBtn.click();
+    });
+    const studyDialog = document.body.querySelector<HTMLElement>(
+      '[role="dialog"]',
+    )!;
+    const durationInput = studyDialog.querySelector<HTMLInputElement>(
+      "#sc5-study-duration",
+    )!;
+    const dateInput = studyDialog.querySelector<HTMLInputElement>(
+      "#sc5-study-date",
+    )!;
+    // Invalid duration "0" is rejected inline
+    await act(async () => {
+      setFieldValue(durationInput, "0");
+    });
+    await act(async () => {
+      findButtonByText(studyDialog, "Salvar sessão")!.click();
+    });
+    expect(
+      studyDialog.querySelector("#sc5-study-duration-error"),
+    ).not.toBeNull();
+
+    // Valid Sunday boundary session (2026-12-13, 35 min) updates weekly total to 305 min
+    await act(async () => {
+      setFieldValue(dateInput, "2026-12-13");
+      setFieldValue(durationInput, "35");
+    });
+    await act(async () => {
+      findButtonByText(studyDialog, "Salvar sessão")!.click();
+    });
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(
+      container.querySelector("[data-sc5-study-weekly-total]")?.textContent,
+    ).toContain("305 min");
+
+    const sundaySessionRow = Array.from(
+      container.querySelectorAll<HTMLElement>("[data-sc5-session-id]"),
+    ).find((row) => row.textContent?.includes("13/12/2026"))!;
+    expect(sundaySessionRow).not.toBeNull();
+    const sundaySessionId =
+      sundaySessionRow.getAttribute("data-sc5-session-id")!;
+    const sundayDeleteBtn = container.querySelector<HTMLButtonElement>(
+      `[data-sc5-delete-session="${sundaySessionId}"]`,
+    )!;
+    await act(async () => {
+      sundayDeleteBtn.focus();
+      sundayDeleteBtn.click();
+    });
+    const sessEscDialog = document.body.querySelector<HTMLElement>(
+      '[role="alertdialog"]',
+    )!;
+    await pressEscape(sessEscDialog);
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(sundayDeleteBtn);
+    });
+
+    await act(async () => {
+      sundayDeleteBtn.click();
+    });
+    const sessConfirmBtn = findButtonByText(
+      document.body.querySelector<HTMLElement>('[role="alertdialog"]')!,
+      "Confirmar exclusão",
+    )!;
+    await act(async () => {
+      sessConfirmBtn.click();
+    });
+    expect(
+      container.querySelector("[data-sc5-study-weekly-total]")?.textContent,
+    ).toContain("270 min");
+    await vi.waitFor(() => {
+      expect(document.activeElement).not.toBe(document.body);
+      expect(container.contains(document.activeElement)).toBe(true);
+    });
+
+    // 6. Desempenho: opted-in mixed-weight + zero sample renders exact averages (5,50 / 8,00 / 8,50 / 0,00 / —) + renamed subject + study filter
+    await act(async () => {
+      navPerformance.click();
+    });
+    expect(
+      container.querySelector('[data-sc5-academic-performance="loaded"]'),
+    ).not.toBeNull();
+    expect(container.querySelector('a[href="/avaliacoes"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/desempenho"]')).not.toBeNull();
+
+    const loadGradedBtn = container.querySelector<HTMLButtonElement>(
+      "[data-sc5-load-graded-sample]",
+    )!;
+    expect(loadGradedBtn).not.toBeNull();
+    await act(async () => {
+      loadGradedBtn.click();
+    });
+    expect(
+      container.querySelector("[data-sc5-perf-overall-average]")?.textContent,
+    ).toBe("5,50");
+    expect(
+      container.querySelector('[data-sc5-perf-grade-row="subj-calc-2"]')
+        ?.textContent,
+    ).toContain("Cálculo II — Turma A");
+    expect(
+      container.querySelector('[data-sc5-perf-grade-row="subj-calc-2"]')
+        ?.textContent,
+    ).toContain("8,00");
+    expect(
+      container.querySelector('[data-sc5-perf-grade-row="subj-bd"]')
+        ?.textContent,
+    ).toContain("0,00");
+    expect(
+      container.querySelector('[data-sc5-perf-ungraded-row="subj-md"]')
+        ?.textContent,
+    ).toContain("—");
+
+    // Filter weekly study breakdown to Cálculo II -> 120 min (2h)
+    const studyFilterSelect = container.querySelector<HTMLSelectElement>(
+      "#sc5-perf-study-subject-filter",
+    )!;
+    await act(async () => {
+      setFieldValue(studyFilterSelect, "subj-calc-2");
+    });
+    expect(
+      container.querySelector("[data-sc5-perf-weekly-minutes]")?.textContent,
+    ).toBe("2h");
+
+    // 7. Browser Back/Forward preserves Academic Tools edits, and Restaurar cenário inicial resets cleanly
+    await act(async () => {
+      window.dispatchEvent(
+        new PopStateEvent("popstate", { state: { sc5Section: "subjects" } }),
+      );
+    });
+    expect(
+      container.querySelector('[data-sc5-subject-id="subj-calc-2"]')
+        ?.textContent,
+    ).toContain("Cálculo II — Turma A");
+
+    const resetBtn = findButtonByText(container, "Restaurar cenário inicial")!;
+    expect(resetBtn).not.toBeNull();
+    await act(async () => {
+      resetBtn.click();
+    });
+    expect(
+      container.querySelector('[data-sc5-subject-id="subj-calc-2"]')
+        ?.textContent,
+    ).toContain("Cálculo II");
+    expect(
+      container.querySelector('[data-sc5-subject-id="subj-calc-2"]')
+        ?.textContent,
+    ).not.toContain("Turma A");
+
+    expect(getItemSpy).not.toHaveBeenCalled();
+    expect(setItemSpy).not.toHaveBeenCalled();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("renders valid HTML5 definition-list markup (zero invalid siblings inside dl > div) in Desempenho at 320px and 390px while preserving KPI values and tables", async () => {
+    const assertValidDefinitionLists = (rootEl: HTMLElement) => {
+      const lists = Array.from(rootEl.querySelectorAll("dl"));
+      expect(lists.length).toBeGreaterThan(0);
+
+      for (const dl of lists) {
+        for (const child of Array.from(dl.children)) {
+          expect(["DT", "DD", "DIV", "SCRIPT", "TEMPLATE"]).toContain(
+            child.tagName,
+          );
+          if (child.tagName === "DIV") {
+            const groupTags = Array.from(child.children).map(
+              (el) => el.tagName,
+            );
+            expect(groupTags.length).toBeGreaterThanOrEqual(2);
+            for (const tag of groupTags) {
+              expect(["DT", "DD", "SCRIPT", "TEMPLATE"]).toContain(tag);
+            }
+            expect(groupTags).toContain("DT");
+            expect(groupTags).toContain("DD");
+          }
+        }
+      }
+
+      for (const item of Array.from(rootEl.querySelectorAll("dt, dd"))) {
+        const parent = item.parentElement;
+        expect(parent).not.toBeNull();
+        const validParent =
+          parent!.tagName === "DL" ||
+          (parent!.tagName === "DIV" && parent!.parentElement?.tagName === "DL");
+        expect(validParent).toBe(true);
+      }
+    };
+
+    for (const width of [320, 390]) {
+      mockViewportWidth(width);
+      await act(async () => {
+        root.render(
+          <SchedulerPreviewApp
+            defaultFixtureLoaded
+            defaultSection="performance"
+          />,
+        );
+      });
+
+      assertValidDefinitionLists(container);
+
+      // Exact KPI metrics, supporting captions inside <dd>, and table equivalents remain intact
+      expect(
+        container.querySelector("[data-sc5-perf-overall-average]")?.textContent,
+      ).toBe("8,50");
+      expect(
+        container.querySelector("[data-sc5-perf-evaluated-count]")?.textContent,
+      ).toBe("1/4");
+      expect(
+        container.querySelector("[data-sc5-perf-weekly-minutes]")?.textContent,
+      ).toBe("4h 30min");
+      expect(container.querySelectorAll("table")).toHaveLength(2);
+
+      // Verify after loading opted-in mixed-weight + zero-grade sample too
+      await act(async () => {
+        container
+          .querySelector<HTMLButtonElement>("[data-sc5-load-graded-sample]")!
+          .click();
+      });
+      assertValidDefinitionLists(container);
+      expect(
+        container.querySelector("[data-sc5-perf-overall-average]")?.textContent,
+      ).toBe("5,50");
+
+      await act(async () => {
+        root.unmount();
+      });
+      root = createRoot(container);
     }
 
     window.history.replaceState(null, "", "/");

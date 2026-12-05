@@ -3,7 +3,9 @@
 import {
   AlertTriangle,
   ArrowLeft,
+  BarChart3,
   Bell,
+  BookOpen,
   Calendar,
   CheckCircle2,
   CheckSquare,
@@ -28,15 +30,22 @@ import {
 import type {
   CreateAssessmentInput,
   CreateAssignmentInput,
+  CreateStudySessionInput,
+  CreateSubjectInput,
   UpdateAssessmentInput,
   UpdateAssignmentInput,
+  UpdateStudySessionInput,
+  UpdateSubjectInput,
 } from "@/types";
 import { AssessmentsDailyView } from "./components/AssessmentsDailyView";
 import { AssignmentsDailyView } from "./components/AssignmentsDailyView";
 import { ConflictInspectorContent } from "./components/ConflictInspectorContent";
 import { MobileInspectorSheet } from "./components/MobileInspectorSheet";
+import { PerformanceAcademicView } from "./components/PerformanceAcademicView";
 import { SchedulerSidebar } from "./components/SchedulerSidebar";
 import { SchedulerThemeControl } from "./components/SchedulerThemeControl";
+import { StudyLogView } from "./components/StudyLogView";
+import { SubjectsAcademicView } from "./components/SubjectsAcademicView";
 import { WeekClockGrid } from "./components/WeekClockGrid";
 import { WeekFocusView } from "./components/WeekFocusView";
 import {
@@ -82,10 +91,20 @@ const SECTION_HASH: Record<DailyWorkSection, string> = {
   plan: "#planejar",
   assignments: "#atividades",
   assessments: "#avaliacoes",
+  subjects: "#disciplinas",
+  study: "#estudos",
+  performance: "#desempenho",
 };
 
 function isDailyWorkSection(value: unknown): value is DailyWorkSection {
-  return value === "plan" || value === "assignments" || value === "assessments";
+  return (
+    value === "plan" ||
+    value === "assignments" ||
+    value === "assessments" ||
+    value === "subjects" ||
+    value === "study" ||
+    value === "performance"
+  );
 }
 
 function parseSectionFromHash(hash: string): DailyWorkSection {
@@ -94,6 +113,15 @@ function parseSectionFromHash(hash: string): DailyWorkSection {
   }
   if (hash === "#avaliacoes") {
     return "assessments";
+  }
+  if (hash === "#disciplinas") {
+    return "subjects";
+  }
+  if (hash === "#estudos") {
+    return "study";
+  }
+  if (hash === "#desempenho") {
+    return "performance";
   }
   return "plan";
 }
@@ -445,6 +473,50 @@ export function SchedulerPreviewApp({
     dispatch({ type: "DELETE_ASSESSMENT", id });
   }, []);
 
+  const handleAddSubject = useCallback(
+    (id: string, input: CreateSubjectInput) => {
+      dispatch({ type: "ADD_SUBJECT", id, input });
+    },
+    [],
+  );
+
+  const handleUpdateSubject = useCallback(
+    (id: string, input: UpdateSubjectInput) => {
+      dispatch({ type: "UPDATE_SUBJECT", id, input });
+    },
+    [],
+  );
+
+  const handleToggleArchiveSubject = useCallback((id: string) => {
+    dispatch({ type: "TOGGLE_SUBJECT_ARCHIVE", id });
+  }, []);
+
+  const handleDeleteSubject = useCallback((id: string) => {
+    dispatch({ type: "DELETE_SUBJECT", id });
+  }, []);
+
+  const handleAddStudySession = useCallback(
+    (id: string, input: CreateStudySessionInput) => {
+      dispatch({ type: "ADD_STUDY_SESSION", id, input });
+    },
+    [],
+  );
+
+  const handleUpdateStudySession = useCallback(
+    (id: string, input: UpdateStudySessionInput) => {
+      dispatch({ type: "UPDATE_STUDY_SESSION", id, input });
+    },
+    [],
+  );
+
+  const handleDeleteStudySession = useCallback((id: string) => {
+    dispatch({ type: "DELETE_STUDY_SESSION", id });
+  }, []);
+
+  const handleLoadGradedSample = useCallback(() => {
+    dispatch({ type: "LOAD_GRADED_PERFORMANCE_SAMPLE" });
+  }, []);
+
   const pendingAssignmentsCount = useMemo(
     () =>
       state.assignments.filter((assignment) => assignment.status === "pending")
@@ -463,13 +535,19 @@ export function SchedulerPreviewApp({
     [state.assessments, state.subjects, state.assessmentScheduleMeta],
   );
 
+  const activeSubjectsCount = useMemo(
+    () =>
+      state.subjects.filter((subject) => subject.status === "active").length,
+    [state.subjects],
+  );
+
   const effectiveSheetOpen =
     state.activeSection === "plan" && !isDesktop && mobileSheetOpen;
 
   const compactNavItemClass = (isActive: boolean) =>
     isActive
-      ? "sc5-focus-ring sc5-press sc5-raised-pill flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--sc5-accent-soft-border)] bg-[var(--sc5-accent-soft)] px-2 text-xs font-semibold text-[var(--sc5-accent-soft-ink)] transition-colors"
-      : "sc5-focus-ring sc5-press flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-transparent px-2 text-xs font-medium text-[var(--sc5-text-secondary)] transition-colors hover:bg-[var(--sc5-surface-subtle)] hover:text-[var(--sc5-text)]";
+      ? "sc5-focus-ring sc5-press sc5-raised-pill flex min-h-11 items-center justify-center gap-1 rounded-xl border border-[var(--sc5-accent-soft-border)] bg-[var(--sc5-accent-soft)] px-1.5 text-[11px] font-semibold text-[var(--sc5-accent-soft-ink)] transition-colors sm:text-xs"
+      : "sc5-focus-ring sc5-press flex min-h-11 items-center justify-center gap-1 rounded-xl border border-transparent px-1.5 text-[11px] font-medium text-[var(--sc5-text-secondary)] transition-colors hover:bg-[var(--sc5-surface-subtle)] hover:text-[var(--sc5-text)] sm:text-xs";
 
   const baseInspectorProps = {
     copy,
@@ -523,6 +601,7 @@ export function SchedulerPreviewApp({
           activeSection={state.activeSection}
           pendingAssignmentsCount={pendingAssignmentsCount}
           upcomingRemindersCount={upcomingRemindersCount}
+          activeSubjectsCount={activeSubjectsCount}
           desktopBreakpoint="xl"
           onThemeChange={(theme) => dispatch({ type: "SET_THEME", theme })}
           onLoadFixture={() => dispatch({ type: "LOAD_FICTIONAL_FIXTURE" })}
@@ -647,7 +726,7 @@ export function SchedulerPreviewApp({
 
             <nav
               aria-label={copy.brand.sectionLabel}
-              className="grid grid-cols-3 gap-1.5 border-t border-[var(--sc5-border)] pt-2"
+              className="grid grid-cols-3 gap-1.5 border-t border-[var(--sc5-border)] pt-2 sm:grid-cols-6"
             >
               <button
                 type="button"
@@ -699,6 +778,46 @@ export function SchedulerPreviewApp({
                     {upcomingRemindersCount}
                   </span>
                 ) : null}
+              </button>
+              <button
+                type="button"
+                data-sc5-compact-nav-section="subjects"
+                aria-current={
+                  state.activeSection === "subjects" ? "page" : undefined
+                }
+                onClick={() => handleSectionChange("subjects")}
+                className={compactNavItemClass(
+                  state.activeSection === "subjects",
+                )}
+              >
+                <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{copy.brand.navSubjects}</span>
+              </button>
+              <button
+                type="button"
+                data-sc5-compact-nav-section="study"
+                aria-current={
+                  state.activeSection === "study" ? "page" : undefined
+                }
+                onClick={() => handleSectionChange("study")}
+                className={compactNavItemClass(state.activeSection === "study")}
+              >
+                <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{copy.brand.navStudy}</span>
+              </button>
+              <button
+                type="button"
+                data-sc5-compact-nav-section="performance"
+                aria-current={
+                  state.activeSection === "performance" ? "page" : undefined
+                }
+                onClick={() => handleSectionChange("performance")}
+                className={compactNavItemClass(
+                  state.activeSection === "performance",
+                )}
+              >
+                <BarChart3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{copy.brand.navPerformance}</span>
               </button>
             </nav>
           </header>
@@ -1100,7 +1219,7 @@ export function SchedulerPreviewApp({
               />
             </div>
           </>
-        ) : (
+        ) : state.activeSection === "assessments" ? (
           <>
             <header className="flex flex-col gap-2 px-0.5 pt-0.5">
               <div className="flex flex-wrap items-center gap-2">
@@ -1147,6 +1266,146 @@ export function SchedulerPreviewApp({
                 onJumpToScheduleAssessment={(date, occurrenceId) =>
                   handleJumpToScheduleDate(date, occurrenceId)
                 }
+              />
+            </div>
+          </>
+        ) : state.activeSection === "subjects" ? (
+          <>
+            <header className="flex flex-col gap-2 px-0.5 pt-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-[10px] font-semibold tracking-[0.1em] text-[var(--sc5-text-muted)]">
+                  {copy.brand.breadcrumbSubjects}
+                </p>
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] px-2 py-0.5 text-[10px] font-semibold text-[var(--sc5-text-secondary)]">
+                  <Database
+                    className="h-2.5 w-2.5 shrink-0 text-[var(--sc5-accent)]"
+                    aria-hidden="true"
+                  />
+                  <span>{copy.grid.demoBannerBadge}</span>
+                </span>
+              </div>
+              <h1 className="text-2xl font-bold tracking-tight text-[var(--sc5-text)] sm:text-3xl">
+                Disciplinas
+              </h1>
+              <p className="text-xs font-medium text-[var(--sc5-text-muted)]">
+                Fonte única em memória para disciplinas ativas e arquivadas.
+                Renomear atualiza agenda, entregas, avaliações, estudos e
+                desempenho; a exclusão é bloqueada quando há vínculos.
+              </p>
+            </header>
+
+            <div className="min-w-0 flex-1">
+              <SubjectsAcademicView
+                copy={copy}
+                theme={state.theme}
+                fixtureLoaded={state.fixtureLoaded}
+                subjects={state.subjects}
+                baseScheduleItems={state.baseScheduleItems}
+                assignments={state.assignments}
+                assessments={state.assessments}
+                studySessions={state.studySessions}
+                onLoadFixture={() =>
+                  dispatch({ type: "LOAD_FICTIONAL_FIXTURE" })
+                }
+                onAddSubject={handleAddSubject}
+                onUpdateSubject={handleUpdateSubject}
+                onToggleArchiveSubject={handleToggleArchiveSubject}
+                onDeleteSubject={handleDeleteSubject}
+              />
+            </div>
+          </>
+        ) : state.activeSection === "study" ? (
+          <>
+            <header className="flex flex-col gap-2 px-0.5 pt-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-[10px] font-semibold tracking-[0.1em] text-[var(--sc5-text-muted)]">
+                  {copy.brand.breadcrumbStudy}
+                </p>
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] px-2 py-0.5 text-[10px] font-semibold text-[var(--sc5-text-secondary)]">
+                  <Database
+                    className="h-2.5 w-2.5 shrink-0 text-[var(--sc5-accent)]"
+                    aria-hidden="true"
+                  />
+                  <span>{copy.grid.demoBannerBadge}</span>
+                </span>
+              </div>
+              <h1 className="text-2xl font-bold tracking-tight text-[var(--sc5-text)] sm:text-3xl">
+                Estudos
+              </h1>
+              <p className="text-xs font-medium text-[var(--sc5-text-muted)]">
+                Registro manual de sessões concluídas em minutos (segunda a
+                domingo). Blocos planejados em Planejar nunca contam como tempo
+                estudado.
+              </p>
+            </header>
+
+            <div className="min-w-0 flex-1">
+              <StudyLogView
+                copy={copy}
+                theme={state.theme}
+                fixtureLoaded={state.fixtureLoaded}
+                subjects={state.subjects}
+                studySessions={state.studySessions}
+                selectedDate={state.selectedDate}
+                onLoadFixture={() =>
+                  dispatch({ type: "LOAD_FICTIONAL_FIXTURE" })
+                }
+                onNavigateWeek={(deltaWeeks) =>
+                  dispatch({ type: "NAVIGATE_WEEK", deltaWeeks })
+                }
+                onJumpToToday={() => dispatch({ type: "JUMP_TO_TODAY" })}
+                onAddStudySession={handleAddStudySession}
+                onUpdateStudySession={handleUpdateStudySession}
+                onDeleteStudySession={handleDeleteStudySession}
+              />
+            </div>
+          </>
+        ) : (
+          <>
+            <header className="flex flex-col gap-2 px-0.5 pt-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-[10px] font-semibold tracking-[0.1em] text-[var(--sc5-text-muted)]">
+                  {copy.brand.breadcrumbPerformance}
+                </p>
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] px-2 py-0.5 text-[10px] font-semibold text-[var(--sc5-text-secondary)]">
+                  <Database
+                    className="h-2.5 w-2.5 shrink-0 text-[var(--sc5-accent)]"
+                    aria-hidden="true"
+                  />
+                  <span>{copy.grid.demoBannerBadge}</span>
+                </span>
+              </div>
+              <h1 className="text-2xl font-bold tracking-tight text-[var(--sc5-text)] sm:text-3xl">
+                Desempenho
+              </h1>
+              <p className="text-xs font-medium text-[var(--sc5-text-muted)]">
+                Médias ponderadas reais (apenas disciplinas ativas com nota,
+                preservando 0,00 distinto de —) e minutos registrados em Estudos
+                por dia da semana.
+              </p>
+            </header>
+
+            <div className="min-w-0 flex-1">
+              <PerformanceAcademicView
+                copy={copy}
+                theme={state.theme}
+                fixtureLoaded={state.fixtureLoaded}
+                gradedPerformanceSampleLoaded={
+                  state.gradedPerformanceSampleLoaded
+                }
+                subjects={state.subjects}
+                assessments={state.assessments}
+                studySessions={state.studySessions}
+                selectedDate={state.selectedDate}
+                onLoadFixture={() =>
+                  dispatch({ type: "LOAD_FICTIONAL_FIXTURE" })
+                }
+                onLoadGradedSample={handleLoadGradedSample}
+                onNavigateWeek={(deltaWeeks) =>
+                  dispatch({ type: "NAVIGATE_WEEK", deltaWeeks })
+                }
+                onJumpToToday={() => dispatch({ type: "JUMP_TO_TODAY" })}
+                onOpenStudyLog={() => handleSectionChange("study")}
               />
             </div>
           </>

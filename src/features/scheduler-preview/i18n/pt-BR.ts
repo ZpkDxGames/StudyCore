@@ -9,11 +9,18 @@ export interface SchedulerCopy {
     readonly breadcrumbWeek: string;
     readonly breadcrumbDay: string;
     readonly sectionLabel: string;
+    readonly academicToolsLabel: string;
     readonly navPlan: string;
     readonly navAssignments: string;
     readonly navAssessments: string;
+    readonly navSubjects: string;
+    readonly navStudy: string;
+    readonly navPerformance: string;
     readonly breadcrumbAssignments: string;
     readonly breadcrumbAssessments: string;
+    readonly breadcrumbSubjects: string;
+    readonly breadcrumbStudy: string;
+    readonly breadcrumbPerformance: string;
     readonly backToLegacy: string;
   };
   readonly storage: {
@@ -136,11 +143,18 @@ export const PT_BR_COPY: SchedulerCopy = {
     breadcrumbWeek: "PLANEJAR / GRADE SEMANAL",
     breadcrumbDay: "PLANEJAR / SEMANA EM FOCO",
     sectionLabel: "ÁREA DE ESTUDO",
+    academicToolsLabel: "FERRAMENTAS",
     navPlan: "Planejar",
     navAssignments: "Atividades",
     navAssessments: "Avaliações",
+    navSubjects: "Disciplinas",
+    navStudy: "Estudos",
+    navPerformance: "Desempenho",
     breadcrumbAssignments: "TRABALHO DIÁRIO / ATIVIDADES",
     breadcrumbAssessments: "TRABALHO DIÁRIO / AVALIAÇÕES E LEMBRETES",
+    breadcrumbSubjects: "FERRAMENTAS ACADÊMICAS / DISCIPLINAS",
+    breadcrumbStudy: "FERRAMENTAS ACADÊMICAS / REGISTRO DE ESTUDOS",
+    breadcrumbPerformance: "FERRAMENTAS ACADÊMICAS / DESEMPENHO",
     backToLegacy: "Voltar ao StudyCore atual",
   },
   storage: {

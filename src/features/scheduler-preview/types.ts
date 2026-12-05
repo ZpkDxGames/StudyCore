@@ -3,9 +3,14 @@ import type {
   Assignment,
   CreateAssessmentInput,
   CreateAssignmentInput,
+  CreateStudySessionInput,
+  CreateSubjectInput,
+  StudySession,
   Subject,
   UpdateAssessmentInput,
   UpdateAssignmentInput,
+  UpdateStudySessionInput,
+  UpdateSubjectInput,
 } from "@/types";
 
 export type ScheduleItemKind = "class" | "study" | "assessment" | "deadline";
@@ -29,6 +34,10 @@ export interface TimedScheduleItem {
   readonly id: string;
   readonly title: string;
   readonly subjectLabel: string;
+  /** Optional authoritative subject linkage (`null` or absent for legacy/unlinked items). */
+  readonly subjectId?: string | null;
+  /** When true, the rendered schedule title mirrors the linked Subject.name on rename. */
+  readonly titleMirrorsSubject?: boolean;
   readonly kind: Exclude<ScheduleItemKind, "deadline">;
   readonly tone: ScheduleTone;
   readonly allDay: false;
@@ -138,7 +147,13 @@ export interface UndoRescheduleRecord {
 export type SchedulerTheme = "light" | "dark" | "oled";
 export type SchedulerViewMode = "week" | "day";
 export type NavigationDirection = "none" | "forward" | "backward";
-export type DailyWorkSection = "plan" | "assignments" | "assessments";
+export type DailyWorkSection =
+  | "plan"
+  | "assignments"
+  | "assessments"
+  | "subjects"
+  | "study"
+  | "performance";
 
 export interface AssessmentScheduleMeta {
   readonly startMinutes: number;
@@ -165,6 +180,10 @@ export interface SchedulerPreviewState {
   readonly assignments: readonly Assignment[];
   /** Authoritative fictional assessments projected live onto reminders and timed assessment blocks. */
   readonly assessments: readonly Assessment[];
+  /** Authoritative logged actual study sessions (strictly separate from planned study blocks). */
+  readonly studySessions: readonly StudySession[];
+  /** True once the user opts into the past mixed-weight + zero-grade performance sample. */
+  readonly gradedPerformanceSampleLoaded: boolean;
   /** Optional timetable time/location metadata keyed by Assessment.id. */
   readonly assessmentScheduleMeta: Readonly<Record<string, AssessmentScheduleMeta>>;
   /** Effective projected schedule items consumed by WeekClockGrid and WeekFocusView. */
@@ -227,6 +246,30 @@ export type SchedulerPreviewAction =
       readonly scheduleMeta?: AssessmentScheduleMeta | null;
     }
   | { readonly type: "DELETE_ASSESSMENT"; readonly id: string }
+  | {
+      readonly type: "ADD_SUBJECT";
+      readonly id: string;
+      readonly input: CreateSubjectInput;
+    }
+  | {
+      readonly type: "UPDATE_SUBJECT";
+      readonly id: string;
+      readonly input: UpdateSubjectInput;
+    }
+  | { readonly type: "TOGGLE_SUBJECT_ARCHIVE"; readonly id: string }
+  | { readonly type: "DELETE_SUBJECT"; readonly id: string }
+  | {
+      readonly type: "ADD_STUDY_SESSION";
+      readonly id: string;
+      readonly input: CreateStudySessionInput;
+    }
+  | {
+      readonly type: "UPDATE_STUDY_SESSION";
+      readonly id: string;
+      readonly input: UpdateStudySessionInput;
+    }
+  | { readonly type: "DELETE_STUDY_SESSION"; readonly id: string }
+  | { readonly type: "LOAD_GRADED_PERFORMANCE_SAMPLE" }
   | {
       readonly type: "JUMP_TO_SCHEDULE_DATE";
       readonly date: CivilDate;
