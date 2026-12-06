@@ -293,24 +293,24 @@ O redesign `v1.1.0` só será considerado concluído quando atender integralment
 
 ---
 
-## 19. Capturas de baseline (`docs/evidence/ui-revamp/before/`)
+## 19. Capturas de baseline (originais preservados)
 
 > **Nota transparente de coleta:** A auditoria estrutural ao vivo da v1.0.0 foi executada nesta sessão em `http://localhost:3000` (`next start`) nos viewports `1440×900`, `768×1024`, `390×844` e `320×568` (temas claro e escuro). Como o mecanismo de captura de quadro (`capturePage`) sofreu *timeout* no subagente `webview_browser` durante as rodadas do Milestone 1 (`CAPTURE_FAILED`), os arquivos PNG abaixo foram preservados a partir das capturas oficiais idênticas da tag `v1.0.0` (`4804a34`) já armazenadas em `docs/evidence/screenshots/`, permitindo comparação fiel de *antes* vs. *depois* sem gerar imagens artificiais.
 
-| Arquivo em `docs/evidence/ui-revamp/before/` | Origem v1.0.0 verificada | Viewport / Tema / Estado | Observação principal |
+| Captura de referência do Milestone 1 | Origem v1.0.0 verificada | Viewport / Tema / Estado | Observação principal |
 |---|---|---|---|
-| [before-dashboard-empty-1440x900.png](evidence/ui-revamp/before/before-dashboard-empty-1440x900.png) | `phase3-preliminary-empty-desktop-1440x900.png` | `1440×900` · Claro · Vazio | Caixa tracejada ocupa apenas 29,98% da altura de `main` (`567 px` mortos abaixo). |
-| [before-dashboard-light-1440x900.png](evidence/ui-revamp/before/before-dashboard-light-1440x900.png) | `phase5-prod-dashboard-desktop-1440x900.png` | `1440×900` · Claro · Populado | Composição genérica de 4 KPI cards iguais + 2 listas simétricas. |
-| [before-dashboard-dark-1440x900.png](evidence/ui-revamp/before/before-dashboard-dark-1440x900.png) | `phase4-dashboard-desktop-dark-1440x900.png` | `1440×900` · Escuro · Populado | Superfícies azuladas (`#0b1120`/`#111a2e`) e ausência de ponto focal. |
-| [before-disciplinas-light-1440x900.png](evidence/ui-revamp/before/before-disciplinas-light-1440x900.png) | `phase4-disciplinas-desktop-1440x900.png` | `1440×900` · Claro · Populado | Grade de cartões densa em ações repetidas e 4 sub-células bordadas. |
-| [before-atividades-light-1440x900.png](evidence/ui-revamp/before/before-atividades-light-1440x900.png) | `phase4-atividades-desktop-1440x900.png` | `1440×900` · Claro · Populado | `11` pílulas `<Badge>` para apenas `5` linhas de atividade. |
-| [before-avaliacoes-light-1440x900.png](evidence/ui-revamp/before/before-avaliacoes-light-1440x900.png) | `phase4-avaliacoes-desktop-1440x900.png` | `1440×900` · Claro · Populado | Bloco sumário empurra botão `+ Nova avaliação` para `y = 374,5 px`. |
-| [before-calendario-light-1440x900.png](evidence/ui-revamp/before/before-calendario-light-1440x900.png) | `phase4-calendario-desktop-1440x900.png` | `1440×900` · Claro · Populado | Pílulas de `80,95 px` truncadas em massa e legenda ambígua `"Hoje / Avaliação"`. |
-| [before-estudos-light-1440x900.png](evidence/ui-revamp/before/before-estudos-light-1440x900.png) | `phase4-estudos-desktop-1440x900.png` | `1440×900` · Claro · Populado | `+ Registrar sessão` deslocado para `y = 552 px` e badges roxas repetitivas. |
-| [before-desempenho-light-1440x900.png](evidence/ui-revamp/before/before-desempenho-light-1440x900.png) | `phase4-desempenho-desktop-1440x900.png` | `1440×900` · Claro · Populado | `2` barras isoladas em `1079 px`, eixos truncados e caption técnica visível. |
-| [before-configuracoes-light-1440x900.png](evidence/ui-revamp/before/before-configuracoes-light-1440x900.png) | `phase4-configuracoes-desktop-1440x900.png` | `1440×900` · Claro · Populado | `385 px` vazios à direita e badge `"Estado: ready"` em inglês. |
-| [before-dashboard-mobile-390x844.png](evidence/ui-revamp/before/before-dashboard-mobile-390x844.png) | `phase4-dashboard-mobile-390x844.png` | `390×844` · Claro · Populado | Bolinha roxa órfã na linha 1 da entrega `"Lista 3 — Integrais Múltiplas"`. |
-| [before-calendario-mobile-390x844.png](evidence/ui-revamp/before/before-calendario-mobile-390x844.png) | `phase4-calendario-mobile-390x844.png` | `390×844` · Claro · Populado | Células compactas por pontos e alvos de toque `< 36 px` nos botões de navegação. |
+| [before-dashboard-empty-1440x900.png](evidence/screenshots/phase3-preliminary-empty-desktop-1440x900.png) | `phase3-preliminary-empty-desktop-1440x900.png` | `1440×900` · Claro · Vazio | Caixa tracejada ocupa apenas 29,98% da altura de `main` (`567 px` mortos abaixo). |
+| [before-dashboard-light-1440x900.png](evidence/screenshots/phase5-prod-dashboard-desktop-1440x900.png) | `phase5-prod-dashboard-desktop-1440x900.png` | `1440×900` · Claro · Populado | Composição genérica de 4 KPI cards iguais + 2 listas simétricas. |
+| [before-dashboard-dark-1440x900.png](evidence/screenshots/phase4-dashboard-desktop-dark-1440x900.png) | `phase4-dashboard-desktop-dark-1440x900.png` | `1440×900` · Escuro · Populado | Superfícies azuladas (`#0b1120`/`#111a2e`) e ausência de ponto focal. |
+| [before-disciplinas-light-1440x900.png](evidence/screenshots/phase4-disciplinas-desktop-1440x900.png) | `phase4-disciplinas-desktop-1440x900.png` | `1440×900` · Claro · Populado | Grade de cartões densa em ações repetidas e 4 sub-células bordadas. |
+| [before-atividades-light-1440x900.png](evidence/screenshots/phase4-atividades-desktop-1440x900.png) | `phase4-atividades-desktop-1440x900.png` | `1440×900` · Claro · Populado | `11` pílulas `<Badge>` para apenas `5` linhas de atividade. |
+| [before-avaliacoes-light-1440x900.png](evidence/screenshots/phase4-avaliacoes-desktop-1440x900.png) | `phase4-avaliacoes-desktop-1440x900.png` | `1440×900` · Claro · Populado | Bloco sumário empurra botão `+ Nova avaliação` para `y = 374,5 px`. |
+| [before-calendario-light-1440x900.png](evidence/screenshots/phase4-calendario-desktop-1440x900.png) | `phase4-calendario-desktop-1440x900.png` | `1440×900` · Claro · Populado | Pílulas de `80,95 px` truncadas em massa e legenda ambígua `"Hoje / Avaliação"`. |
+| [before-estudos-light-1440x900.png](evidence/screenshots/phase4-estudos-desktop-1440x900.png) | `phase4-estudos-desktop-1440x900.png` | `1440×900` · Claro · Populado | `+ Registrar sessão` deslocado para `y = 552 px` e badges roxas repetitivas. |
+| [before-desempenho-light-1440x900.png](evidence/screenshots/phase4-desempenho-desktop-1440x900.png) | `phase4-desempenho-desktop-1440x900.png` | `1440×900` · Claro · Populado | `2` barras isoladas em `1079 px`, eixos truncados e caption técnica visível. |
+| [before-configuracoes-light-1440x900.png](evidence/screenshots/phase4-configuracoes-desktop-1440x900.png) | `phase4-configuracoes-desktop-1440x900.png` | `1440×900` · Claro · Populado | `385 px` vazios à direita e badge `"Estado: ready"` em inglês. |
+| [before-dashboard-mobile-390x844.png](evidence/screenshots/phase4-dashboard-mobile-390x844.png) | `phase4-dashboard-mobile-390x844.png` | `390×844` · Claro · Populado | Bolinha roxa órfã na linha 1 da entrega `"Lista 3 — Integrais Múltiplas"`. |
+| [before-calendario-mobile-390x844.png](evidence/screenshots/phase4-calendario-mobile-390x844.png) | `phase4-calendario-mobile-390x844.png` | `390×844` · Claro · Populado | Células compactas por pontos e alvos de toque `< 36 px` nos botões de navegação. |
 
 ---
 
