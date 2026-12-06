@@ -2,6 +2,12 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  captureGridReadingAnchor,
+  computeRestoredGridScroll,
+  intersectUsableBounds,
+  isRectWithinUsableBounds,
+} from "@/features/scheduler-preview/components/calendarContinuity";
 import { computeDropdownViewportLayout } from "@/features/scheduler-preview/components/CompactSectionNav";
 import { PreviewSheetSurface } from "@/features/scheduler-preview/components/primitives/PreviewSheetSurface";
 import {
@@ -3187,6 +3193,1056 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
           stickyFooterTop: null,
         }),
       ).toBe(130);
+    } finally {
+      scrollToSpy.mockRestore();
+      scrollBySpy.mockRestore();
+    }
+  });
+
+  it("preserves selected date/event and desktop grid reading anchor across resizes, zoom/reflow round trips, and deliberate navigation without overriding user scroll", async () => {
+    let currentWidth = 1440;
+    const listenersByQuery = new Map<
+      string,
+      Set<(event: MediaQueryListEvent) => void>
+    >();
+
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: (query: string) => ({
+        get matches() {
+          if (query.includes("prefers-reduced-motion")) {
+            return true;
+          }
+          const minWidthMatch = query.match(/min-width:\s*(\d+)px/);
+          return minWidthMatch ? currentWidth >= Number(minWidthMatch[1]) : false;
+        },
+        media: query,
+        onchange: null,
+        addEventListener: (
+          type: string,
+          cb: (event: MediaQueryListEvent) => void,
+        ) => {
+          if (type !== "change") {
+            return;
+          }
+          const set = listenersByQuery.get(query) ?? new Set();
+          set.add(cb);
+          listenersByQuery.set(query, set);
+        },
+        removeEventListener: (
+          type: string,
+          cb: (event: MediaQueryListEvent) => void,
+        ) => {
+          if (type !== "change") {
+            return;
+          }
+          listenersByQuery.get(query)?.delete(cb);
+        },
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      }),
+    });
+
+    const resizeTo = async (nextWidth: number) => {
+      const prevWidth = currentWidth;
+      currentWidth = nextWidth;
+      await act(async () => {
+        for (const [query, callbacks] of listenersByQuery.entries()) {
+          const minWidthMatch = query.match(/min-width:\s*(\d+)px/);
+          if (!minWidthMatch) {
+            continue;
+          }
+          const minWidth = Number(minWidthMatch[1]);
+          const prevMatches = prevWidth >= minWidth;
+          const nextMatches = nextWidth >= minWidth;
+          if (prevMatches !== nextMatches) {
+            for (const cb of callbacks) {
+              cb({
+                matches: nextMatches,
+                media: query,
+              } as MediaQueryListEvent);
+            }
+          }
+        }
+        window.dispatchEvent(new Event("resize"));
+      });
+    };
+
+    await act(async () => {
+      root.render(<SchedulerPreviewApp defaultFixtureLoaded />);
+    });
+
+    const gridScroll = container.querySelector<HTMLElement>(
+      "[data-sc5-week-grid-scroll]",
+    )!;
+    expect(gridScroll).not.toBeNull();
+    expect(
+      gridScroll.querySelector("[data-sc5-week-grid-sticky-header]"),
+    ).not.toBeNull();
+
+    let mockClientHeight = 420;
+    let mockClientWidth = 560;
+    const mockScrollHeight = 658;
+    const mockScrollWidth = 700;
+
+    Object.defineProperty(gridScroll, "clientHeight", {
+      configurable: true,
+      get: () => mockClientHeight,
+    });
+    Object.defineProperty(gridScroll, "clientWidth", {
+      configurable: true,
+      get: () => mockClientWidth,
+    });
+    Object.defineProperty(gridScroll, "scrollHeight", {
+      configurable: true,
+      get: () => mockScrollHeight,
+    });
+    Object.defineProperty(gridScroll, "scrollWidth", {
+      configurable: true,
+      get: () => mockScrollWidth,
+    });
+
+    // 1. Select Thursday Dec 10 event on desktop and scroll mid-grid (vertical + horizontal)
+    const thuEvent = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-desktop-week-shell] [data-sc5-occurrence-id="study-exercicios-thu@2026-12-10"]',
+    )!;
+    expect(thuEvent).not.toBeNull();
+    await act(async () => {
+      thuEvent.click();
+    });
+    await act(async () => {
+      gridScroll.scrollTop = 196;
+      gridScroll.scrollLeft = 92;
+      gridScroll.dispatchEvent(new Event("scroll"));
+    });
+
+    // 2. Height-only resize clamps vertical scroll in-range (maxScrollTop = 158) while keeping horizontal anchor
+    mockClientHeight = 500;
+    await act(async () => {
+      window.dispatchEvent(new Event("resize"));
+    });
+    await vi.waitFor(() => {
+      expect(gridScroll.scrollTop).toBe(158);
+      expect(gridScroll.scrollLeft).toBe(92);
+    });
+
+    // 3. Widening desktop grid clamps horizontal scroll cleanly to 0 while keeping vertical reading position
+    mockClientWidth = 700;
+    await act(async () => {
+      window.dispatchEvent(new Event("resize"));
+    });
+    await vi.waitFor(() => {
+      expect(gridScroll.scrollTop).toBe(158);
+      expect(gridScroll.scrollLeft).toBe(0);
+    });
+
+    // 4. Round-trip 1440 -> 1279 -> 720 (200% zoom) -> 1440 preserves exact selected date/event and restores scroll after browser display:none wipe
+    await resizeTo(1279);
+    expect(
+      container
+        .querySelector('[data-sc5-strip-day="2026-12-10"]')
+        ?.getAttribute("aria-selected"),
+    ).toBe("true");
+    expect(
+      container
+        .querySelector(
+          '[data-sc5-compact-agenda-shell] [data-sc5-occurrence-id="study-exercicios-thu@2026-12-10"]',
+        )
+        ?.getAttribute("aria-pressed"),
+    ).toBe("true");
+
+    // Simulate Chromium resetting display:none grid scrollTop to 0 while away at 720px (200% zoom)
+    mockClientHeight = 0;
+    mockClientWidth = 0;
+    gridScroll.scrollTop = 0;
+    await resizeTo(720);
+    expect(
+      container
+        .querySelector('[data-sc5-strip-day="2026-12-10"]')
+        ?.getAttribute("aria-selected"),
+    ).toBe("true");
+
+    // Return to 1440px -> saved mid-grid position (158) is restored, not stuck at 0
+    mockClientHeight = 420;
+    mockClientWidth = 700;
+    await resizeTo(1440);
+    await vi.waitFor(() => {
+      expect(gridScroll.scrollTop).toBe(158);
+    });
+    expect(
+      container
+        .querySelector(
+          '[data-sc5-desktop-week-shell] [data-sc5-occurrence-id="study-exercicios-thu@2026-12-10"]',
+        )
+        ?.getAttribute("data-selected"),
+    ).toBe("true");
+
+    // 5. Round-trip with selection change while on compact (390px -> Wed Lab 14:00 -> 1440px) anchors to newly selected event time
+    await resizeTo(390);
+    const wedTab = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-strip-day="2026-12-09"]',
+    )!;
+    await act(async () => {
+      wedTab.click();
+    });
+    const wedLabCompact = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-compact-agenda-shell] [data-sc5-occurrence-id="class-lab-dados@2026-12-09"]',
+    )!;
+    await act(async () => {
+      wedLabCompact.click();
+    });
+    const closeSheetBtn = document.querySelector<HTMLButtonElement>(
+      '[data-sc5-sheet-surface] [aria-label="Fechar detalhes"]',
+    );
+    if (closeSheetBtn) {
+      await act(async () => {
+        closeSheetBtn.click();
+      });
+    }
+    gridScroll.scrollTop = 0;
+    mockClientHeight = 420;
+    mockClientWidth = 700;
+    await resizeTo(1440);
+    await vi.waitFor(() => {
+      // 14:00 minus 30-min lead = 13:30 -> 308px, clamped to maxScrollTop = 238
+      expect(gridScroll.scrollTop).toBe(238);
+    });
+
+    // 6. User scrolling and deliberate week navigation are never overridden by stale resize anchors
+    await act(async () => {
+      gridScroll.scrollTop = 112;
+      gridScroll.dispatchEvent(new Event("scroll"));
+    });
+    const nextWeekBtn = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Próxima semana"]',
+    )!;
+    await act(async () => {
+      nextWeekBtn.click();
+    });
+    expect(gridScroll.scrollTop).toBe(112);
+
+    // 7. Pure helper boundary verification (hidden 0x0 guard, day-column horizontal anchor)
+    expect(
+      captureGridReadingAnchor(
+        {
+          scrollTop: 0,
+          scrollLeft: 0,
+          scrollHeight: 0,
+          scrollWidth: 0,
+          clientHeight: 0,
+          clientWidth: 0,
+        },
+        {
+          weekMonday: "2026-12-07",
+          selectedDate: "2026-12-09",
+          selectedOccurrenceId: null,
+        },
+      ),
+    ).toBeNull();
+    const anchored = captureGridReadingAnchor(
+      {
+        scrollTop: 224,
+        scrollLeft: 92,
+        scrollHeight: 658,
+        scrollWidth: 700,
+        clientHeight: 420,
+        clientWidth: 560,
+      },
+      {
+        weekMonday: "2026-12-07",
+        selectedDate: "2026-12-09",
+        selectedOccurrenceId: "class-lab-dados@2026-12-09",
+      },
+    );
+    expect(anchored).not.toBeNull();
+    expect(
+      computeRestoredGridScroll(
+        {
+          scrollTop: 0,
+          scrollLeft: 0,
+          scrollHeight: 658,
+          scrollWidth: 700,
+          clientHeight: 420,
+          clientWidth: 560,
+        },
+        anchored,
+        {
+          weekMonday: "2026-12-07",
+          selectedDate: "2026-12-09",
+          selectedOccurrenceId: "class-lab-dados@2026-12-09",
+          selectedEventStartMinutes: 840,
+          selectedDayIndex: 2,
+          isSurfaceReturn: true,
+        },
+      ),
+    ).toEqual({ scrollTop: 224, scrollLeft: 92 });
+  });
+
+  it("transfers keyboard focus to the matching visible day/event across 1279 <-> 1280 without stealing focus from outside controls or open dialogs", async () => {
+    let currentWidth = 1280;
+    const listenersByQuery = new Map<
+      string,
+      Set<(event: MediaQueryListEvent) => void>
+    >();
+
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: (query: string) => ({
+        get matches() {
+          const minWidthMatch = query.match(/min-width:\s*(\d+)px/);
+          return minWidthMatch ? currentWidth >= Number(minWidthMatch[1]) : false;
+        },
+        media: query,
+        onchange: null,
+        addEventListener: (
+          type: string,
+          cb: (event: MediaQueryListEvent) => void,
+        ) => {
+          if (type !== "change") {
+            return;
+          }
+          const set = listenersByQuery.get(query) ?? new Set();
+          set.add(cb);
+          listenersByQuery.set(query, set);
+        },
+        removeEventListener: (
+          type: string,
+          cb: (event: MediaQueryListEvent) => void,
+        ) => {
+          if (type !== "change") {
+            return;
+          }
+          listenersByQuery.get(query)?.delete(cb);
+        },
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      }),
+    });
+
+    const resizeTo = async (nextWidth: number, simulateBrowserBlur = true) => {
+      const prevWidth = currentWidth;
+      currentWidth = nextWidth;
+      await act(async () => {
+        if (simulateBrowserBlur && document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+        for (const [query, callbacks] of listenersByQuery.entries()) {
+          const minWidthMatch = query.match(/min-width:\s*(\d+)px/);
+          if (!minWidthMatch) {
+            continue;
+          }
+          const minWidth = Number(minWidthMatch[1]);
+          const prevMatches = prevWidth >= minWidth;
+          const nextMatches = nextWidth >= minWidth;
+          if (prevMatches !== nextMatches) {
+            for (const cb of callbacks) {
+              cb({
+                matches: nextMatches,
+                media: query,
+              } as MediaQueryListEvent);
+            }
+          }
+        }
+        window.dispatchEvent(new Event("resize"));
+      });
+    };
+
+    await act(async () => {
+      root.render(<SchedulerPreviewApp defaultFixtureLoaded />);
+    });
+
+    // 1. Desktop focused event -> compact matching event on 1280 -> 1279
+    const desktopLab = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-desktop-week-shell] [data-sc5-occurrence-id="class-lab-dados@2026-12-09"]',
+    )!;
+    await act(async () => {
+      desktopLab.focus();
+    });
+    expect(document.activeElement).toBe(desktopLab);
+
+    await resizeTo(1279);
+    const compactLab = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-compact-agenda-shell] [data-sc5-occurrence-id="class-lab-dados@2026-12-09"]',
+    )!;
+    expect(document.activeElement).toBe(compactLab);
+
+    // 2. Compact focused event -> desktop matching event on 1279 -> 1280
+    await resizeTo(1280);
+    expect(document.activeElement).toBe(desktopLab);
+
+    // 3. Desktop off-day event -> compact matching day tab fallback (never BODY)
+    const desktopMonStudy = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-desktop-week-shell] [data-sc5-event-id="study-revisao-mon"]',
+    )!;
+    await act(async () => {
+      desktopMonStudy.focus();
+    });
+    await resizeTo(1279);
+    const monStripTab = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-strip-day="2026-12-07"]',
+    )!;
+    expect(document.activeElement).toBe(monStripTab);
+
+    // 4. Rapid repeated resizes across 1279 <-> 1280 settle cleanly on matching desktop day header
+    await resizeTo(1280);
+    await resizeTo(768);
+    await resizeTo(1280);
+    const monDesktopHeader = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-week-header="2026-12-07"]',
+    )!;
+    expect(document.activeElement).toBe(monDesktopHeader);
+
+    // 5. Same-surface phone/tablet resizes (390x844 <-> 390x400 <-> 667x375 <-> 768) do not disturb compact focus
+    await resizeTo(390);
+    await act(async () => {
+      compactLab.focus();
+    });
+    await resizeTo(667, false);
+    await resizeTo(768, false);
+    await resizeTo(390, false);
+    expect(document.activeElement).toBe(compactLab);
+
+    // 6. Outside visible control focus is NEVER stolen on breakpoint crossings
+    const todayBtn = findButtonByText(container, "Hoje")!;
+    await act(async () => {
+      todayBtn.focus();
+    });
+    expect(document.activeElement).toBe(todayBtn);
+    await resizeTo(1280, false);
+    expect(document.activeElement).toBe(todayBtn);
+    await resizeTo(1279, false);
+    expect(document.activeElement).toBe(todayBtn);
+
+    // 7. Open dialog focus is NEVER stolen by calendar focus continuity
+    const headerConflictBtn = container.querySelector<HTMLButtonElement>(
+      "[data-sc5-header-conflict-action]",
+    )!;
+    await act(async () => {
+      headerConflictBtn.focus();
+      headerConflictBtn.click();
+    });
+    const sheet = document.querySelector<HTMLElement>(
+      "[data-sc5-sheet-surface]",
+    )!;
+    await vi.waitFor(() => {
+      expect(sheet.contains(document.activeElement)).toBe(true);
+    });
+    await resizeTo(667, false);
+    expect(sheet.contains(document.activeElement)).toBe(true);
+  });
+
+  it("prevents document scroll jumps at 390x400 and preserves Slice 09A r2 move -> Ver detalhes -> Undo behavior", async () => {
+    mockViewportWidth(390);
+    const scrollToSpy = vi
+      .spyOn(window, "scrollTo")
+      .mockImplementation(() => {});
+    const scrollBySpy = vi
+      .spyOn(window, "scrollBy")
+      .mockImplementation(() => {});
+
+    try {
+      await act(async () => {
+        root.render(
+          <SchedulerPreviewApp defaultFixtureLoaded defaultTheme="dark" />,
+        );
+      });
+
+      // Short portrait <-> landscape resize at scrollY=0 never jumps page scroll
+      await act(async () => {
+        window.dispatchEvent(new Event("resize"));
+      });
+      expect(scrollToSpy).not.toHaveBeenCalled();
+      expect(scrollBySpy).not.toHaveBeenCalled();
+      expect(window.scrollY).toBe(0);
+
+      // Full 09A r2 flow: Resolver conflito -> Mover -> Ver detalhes -> Undo
+      const headerConflictBtn = container.querySelector<HTMLButtonElement>(
+        "[data-sc5-header-conflict-action]",
+      )!;
+      await act(async () => {
+        headerConflictBtn.focus();
+        headerConflictBtn.click();
+      });
+
+      const sheet = document.querySelector<HTMLElement>(
+        "[data-sc5-sheet-surface]",
+      )!;
+      const moveBtn = sheet.querySelector<HTMLButtonElement>(
+        '[data-sc5-sheet-action-footer="move"] [data-sc5-button-variant="primary"]',
+      )!;
+      await act(async () => {
+        moveBtn.focus();
+        moveBtn.click();
+      });
+
+      expect(document.querySelectorAll("[data-sc5-undo-action]")).toHaveLength(
+        1,
+      );
+      expect(document.querySelectorAll('[role="status"]')).toHaveLength(1);
+      expect((sheet.textContent ?? "").toLowerCase()).not.toContain("movido");
+
+      const inspectMovedBtn = sheet.querySelector<HTMLButtonElement>(
+        "[data-sc5-inspect-moved-event]",
+      )!;
+      await act(async () => {
+        inspectMovedBtn.focus();
+        inspectMovedBtn.click();
+      });
+      const inspectorHeading = sheet.querySelector<HTMLHeadingElement>(
+        "[data-sc5-inspector-body] h2",
+      )!;
+      await vi.waitFor(() => {
+        expect(inspectorHeading.textContent).toBe("Revisão de cálculo");
+        expect(document.activeElement).toBe(inspectorHeading);
+      });
+
+      const sheetUndo = sheet.querySelector<HTMLButtonElement>(
+        '[data-sc5-undo-action="sheet"]',
+      )!;
+      await act(async () => {
+        sheetUndo.focus();
+        sheetUndo.click();
+      });
+      expect(
+        container.querySelector('[data-sc5-week-status="conflict"]'),
+      ).not.toBeNull();
+      expect(scrollToSpy).not.toHaveBeenCalled();
+      expect(scrollBySpy).not.toHaveBeenCalled();
+      expect(window.scrollY).toBe(0);
+    } finally {
+      scrollToSpy.mockRestore();
+      scrollBySpy.mockRestore();
+    }
+  });
+
+  it("transfers calendar focus only to targets genuinely inside the usable viewport (rejecting off-screen 390x400/667x375 events and clipped/occluded rects while keeping exact focus at 1279x780)", async () => {
+    let currentWidth = 1280;
+    let currentHeight = 780;
+    const listenersByQuery = new Map<
+      string,
+      Set<(event: MediaQueryListEvent) => void>
+    >();
+
+    const prevInnerWidth = Object.getOwnPropertyDescriptor(
+      window,
+      "innerWidth",
+    );
+    const prevInnerHeight = Object.getOwnPropertyDescriptor(
+      window,
+      "innerHeight",
+    );
+    const prevVisualViewport = Object.getOwnPropertyDescriptor(
+      window,
+      "visualViewport",
+    );
+
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      get: () => currentWidth,
+    });
+    Object.defineProperty(window, "innerHeight", {
+      configurable: true,
+      get: () => currentHeight,
+    });
+    Object.defineProperty(window, "visualViewport", {
+      configurable: true,
+      get: () => ({
+        offsetLeft: 0,
+        offsetTop: 0,
+        width: currentWidth,
+        height: currentHeight,
+        scale: 1,
+      }),
+    });
+
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: (query: string) => ({
+        get matches() {
+          const minWidthMatch = query.match(/min-width:\s*(\d+)px/);
+          return minWidthMatch ? currentWidth >= Number(minWidthMatch[1]) : false;
+        },
+        media: query,
+        onchange: null,
+        addEventListener: (
+          type: string,
+          cb: (event: MediaQueryListEvent) => void,
+        ) => {
+          if (type !== "change") {
+            return;
+          }
+          const set = listenersByQuery.get(query) ?? new Set();
+          set.add(cb);
+          listenersByQuery.set(query, set);
+        },
+        removeEventListener: (
+          type: string,
+          cb: (event: MediaQueryListEvent) => void,
+        ) => {
+          if (type !== "change") {
+            return;
+          }
+          listenersByQuery.get(query)?.delete(cb);
+        },
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      }),
+    });
+
+    const makeRect = (
+      left: number,
+      top: number,
+      width: number,
+      height: number,
+    ): DOMRect => ({
+      x: left,
+      y: top,
+      left,
+      top,
+      width,
+      height,
+      right: left + width,
+      bottom: top + height,
+      toJSON: () => ({}),
+    });
+
+    const resizeViewport = async (
+      nextWidth: number,
+      nextHeight: number,
+      simulateBrowserBlur = true,
+    ) => {
+      const prevWidth = currentWidth;
+      currentWidth = nextWidth;
+      currentHeight = nextHeight;
+      await act(async () => {
+        if (simulateBrowserBlur && document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+        for (const [query, callbacks] of listenersByQuery.entries()) {
+          const minWidthMatch = query.match(/min-width:\s*(\d+)px/);
+          if (!minWidthMatch) {
+            continue;
+          }
+          const minWidth = Number(minWidthMatch[1]);
+          const prevMatches = prevWidth >= minWidth;
+          const nextMatches = nextWidth >= minWidth;
+          if (prevMatches !== nextMatches) {
+            for (const cb of callbacks) {
+              cb({
+                matches: nextMatches,
+                media: query,
+              } as MediaQueryListEvent);
+            }
+          }
+        }
+        window.dispatchEvent(new Event("resize"));
+      });
+    };
+
+    const scrollToSpy = vi
+      .spyOn(window, "scrollTo")
+      .mockImplementation(() => {});
+    const scrollBySpy = vi
+      .spyOn(window, "scrollBy")
+      .mockImplementation(() => {});
+
+    try {
+      await act(async () => {
+        root.render(<SchedulerPreviewApp defaultFixtureLoaded />);
+      });
+
+      const desktopReview = container.querySelector<HTMLButtonElement>(
+        '[data-sc5-desktop-week-shell] [data-sc5-occurrence-id="study-revisao-calculo-wed@2026-12-09"]',
+      )!;
+      const compactReview = container.querySelector<HTMLButtonElement>(
+        '[data-sc5-compact-agenda-shell] [data-sc5-occurrence-id="study-revisao-calculo-wed@2026-12-09"]',
+      )!;
+      const compactWedTab = container.querySelector<HTMLButtonElement>(
+        '[data-sc5-compact-agenda-shell] [data-sc5-strip-day="2026-12-09"]',
+      )!;
+      const compactConflictBtn = container.querySelector<HTMLButtonElement>(
+        "[data-sc5-compact-agenda-shell] [data-sc5-conflict-trigger]",
+      )!;
+      const calendarHeading = container.querySelector<HTMLElement>(
+        "[data-sc5-calendar-heading]",
+      )!;
+
+      let compactReviewRect = makeRect(16, 831, 358, 88);
+      let compactWedTabRect = makeRect(120, 320, 48, 58);
+      let compactConflictRect = makeRect(16, 520, 160, 44);
+      let headingRect = makeRect(16, 148, 260, 32);
+
+      vi.spyOn(compactReview, "getBoundingClientRect").mockImplementation(
+        () => compactReviewRect,
+      );
+      vi.spyOn(compactWedTab, "getBoundingClientRect").mockImplementation(
+        () => compactWedTabRect,
+      );
+      vi.spyOn(compactConflictBtn, "getBoundingClientRect").mockImplementation(
+        () => compactConflictRect,
+      );
+      vi.spyOn(calendarHeading, "getBoundingClientRect").mockImplementation(
+        () => headingRect,
+      );
+
+      // Select and focus desktop "Revisão de cálculo" at 1280x780
+      await act(async () => {
+        desktopReview.focus();
+        desktopReview.click();
+      });
+      expect(document.activeElement).toBe(desktopReview);
+      expect(compactReview.getAttribute("aria-pressed")).toBe("true");
+
+      // 1. 1280x780 -> 390x400 with off-screen agenda event (y=831..919):
+      //    off-screen event MUST NOT take focus; visible same-day tab takes focus while event stays selected
+      await resizeViewport(390, 400);
+      expect(document.activeElement).not.toBe(compactReview);
+      expect(document.activeElement).not.toBe(document.body);
+      expect(document.activeElement).toBe(compactWedTab);
+      expect(compactReview.getAttribute("aria-pressed")).toBe("true");
+      expect(scrollToSpy).not.toHaveBeenCalled();
+      expect(scrollBySpy).not.toHaveBeenCalled();
+      expect(window.scrollY).toBe(0);
+
+      // 2. 1280x780 -> 667x375 where exact event (y=710..799) is off-screen AND same-day strip tab (y=340..402) is clipped:
+      //    falls back to visible calendar heading (y=115..150), keeping event selected
+      await resizeViewport(1280, 780, false);
+      await act(async () => {
+        desktopReview.focus();
+      });
+      compactReviewRect = makeRect(16, 710, 620, 89);
+      compactWedTabRect = makeRect(200, 340, 80, 62);
+      compactConflictRect = makeRect(16, 460, 160, 44);
+      headingRect = makeRect(16, 115, 260, 35);
+      await resizeViewport(667, 375);
+      expect(document.activeElement).not.toBe(compactReview);
+      expect(document.activeElement).not.toBe(compactWedTab);
+      expect(document.activeElement).toBe(calendarHeading);
+      expect(compactReview.getAttribute("aria-pressed")).toBe("true");
+
+      // 3. 1280x780 -> 1279x780 where exact event (y=520..608) IS genuinely within the usable viewport:
+      //    exact corresponding event takes focus
+      await resizeViewport(1280, 780, false);
+      await act(async () => {
+        desktopReview.focus();
+      });
+      compactReviewRect = makeRect(16, 520, 620, 88);
+      compactWedTabRect = makeRect(200, 290, 80, 62);
+      headingRect = makeRect(16, 115, 260, 35);
+      await resizeViewport(1279, 780);
+      expect(document.activeElement).toBe(compactReview);
+
+      // 4. Pure boundary geometry checks: visualViewport offsets, sticky header, sticky time rail, clipping scrollport
+      const phoneBounds = intersectUsableBounds({
+        left: 0,
+        top: 0,
+        right: 390,
+        bottom: 400,
+      });
+      expect(
+        isRectWithinUsableBounds(makeRect(16, 831, 358, 88), phoneBounds),
+      ).toBe(false);
+      expect(
+        isRectWithinUsableBounds(makeRect(16, 148, 260, 32), phoneBounds),
+      ).toBe(true);
+
+      const zoomedVisualBounds = intersectUsableBounds({
+        left: 40,
+        top: 120,
+        right: 235,
+        bottom: 320,
+      });
+      expect(
+        isRectWithinUsableBounds(
+          makeRect(50, 90, 120, 40),
+          zoomedVisualBounds,
+        ),
+      ).toBe(false);
+      expect(
+        isRectWithinUsableBounds(
+          makeRect(50, 140, 120, 40),
+          zoomedVisualBounds,
+        ),
+      ).toBe(true);
+
+      const gridUsableBounds = intersectUsableBounds(
+        { left: 0, top: 0, right: 1280, bottom: 780 },
+        [{ left: 260, top: 180, right: 940, bottom: 620 }],
+        { top: 278, left: 318 },
+      );
+      // Occluded under sticky header (top=250 < 278)
+      expect(
+        isRectWithinUsableBounds(makeRect(340, 250, 90, 60), gridUsableBounds),
+      ).toBe(false);
+      // Occluded behind sticky time rail (left=290 < 318)
+      expect(
+        isRectWithinUsableBounds(makeRect(290, 300, 90, 60), gridUsableBounds),
+      ).toBe(false);
+      // Clipped below scrollport bottom (bottom=650 > 620)
+      expect(
+        isRectWithinUsableBounds(makeRect(340, 590, 90, 60), gridUsableBounds),
+      ).toBe(false);
+      // Fully visible inside grid scrollport and below sticky header / right of time rail
+      expect(
+        isRectWithinUsableBounds(makeRect(340, 300, 90, 60), gridUsableBounds),
+      ).toBe(true);
+    } finally {
+      scrollToSpy.mockRestore();
+      scrollBySpy.mockRestore();
+      if (prevInnerWidth) {
+        Object.defineProperty(window, "innerWidth", prevInnerWidth);
+      }
+      if (prevInnerHeight) {
+        Object.defineProperty(window, "innerHeight", prevInnerHeight);
+      }
+      if (prevVisualViewport) {
+        Object.defineProperty(window, "visualViewport", prevVisualViewport);
+      } else {
+        delete (window as unknown as { visualViewport?: unknown })
+          .visualViewport;
+      }
+    }
+  });
+
+  it("keeps desktop grid scrollTop=33 across 1360x780 -> 390x400 -> 1360x780 when selection changed on desktop without scrolling, while still re-anchoring when selection changes in compact view", async () => {
+    let currentWidth = 1360;
+    const listenersByQuery = new Map<
+      string,
+      Set<(event: MediaQueryListEvent) => void>
+    >();
+
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: (query: string) => ({
+        get matches() {
+          const minWidthMatch = query.match(/min-width:\s*(\d+)px/);
+          return minWidthMatch ? currentWidth >= Number(minWidthMatch[1]) : false;
+        },
+        media: query,
+        onchange: null,
+        addEventListener: (
+          type: string,
+          cb: (event: MediaQueryListEvent) => void,
+        ) => {
+          if (type !== "change") {
+            return;
+          }
+          const set = listenersByQuery.get(query) ?? new Set();
+          set.add(cb);
+          listenersByQuery.set(query, set);
+        },
+        removeEventListener: (
+          type: string,
+          cb: (event: MediaQueryListEvent) => void,
+        ) => {
+          if (type !== "change") {
+            return;
+          }
+          listenersByQuery.get(query)?.delete(cb);
+        },
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      }),
+    });
+
+    const scrollToSpy = vi
+      .spyOn(window, "scrollTo")
+      .mockImplementation(() => {});
+    const scrollBySpy = vi
+      .spyOn(window, "scrollBy")
+      .mockImplementation(() => {});
+
+    try {
+      await act(async () => {
+        root.render(<SchedulerPreviewApp defaultFixtureLoaded />);
+      });
+
+      const gridScroll = container.querySelector<HTMLElement>(
+        "[data-sc5-week-grid-scroll]",
+      )!;
+      expect(gridScroll).not.toBeNull();
+
+      // Reproduce exact 1360x780 maxScrollTop = 153 (658 - 505 = 153), NOT a taller clamp of 33
+      let mockClientHeight = 505;
+      let mockClientWidth = 700;
+      const mockScrollHeight = 658;
+      const mockScrollWidth = 700;
+
+      Object.defineProperty(gridScroll, "clientHeight", {
+        configurable: true,
+        get: () => mockClientHeight,
+      });
+      Object.defineProperty(gridScroll, "clientWidth", {
+        configurable: true,
+        get: () => mockClientWidth,
+      });
+      Object.defineProperty(gridScroll, "scrollHeight", {
+        configurable: true,
+        get: () => mockScrollHeight,
+      });
+      Object.defineProperty(gridScroll, "scrollWidth", {
+        configurable: true,
+        get: () => mockScrollWidth,
+      });
+
+      const resizeTo = async (
+        nextWidth: number,
+        gridDimsBeforeListeners: { height: number; width: number; wipeScroll?: boolean },
+      ) => {
+        const prevWidth = currentWidth;
+        currentWidth = nextWidth;
+        // Real Chromium applies display:none and zeroes metrics BEFORE React/JS listeners run
+        mockClientHeight = gridDimsBeforeListeners.height;
+        mockClientWidth = gridDimsBeforeListeners.width;
+        if (gridDimsBeforeListeners.wipeScroll) {
+          gridScroll.scrollTop = 0;
+          gridScroll.scrollLeft = 0;
+        }
+        await act(async () => {
+          for (const [query, callbacks] of listenersByQuery.entries()) {
+            const minWidthMatch = query.match(/min-width:\s*(\d+)px/);
+            if (!minWidthMatch) {
+              continue;
+            }
+            const minWidth = Number(minWidthMatch[1]);
+            const prevMatches = prevWidth >= minWidth;
+            const nextMatches = nextWidth >= minWidth;
+            if (prevMatches !== nextMatches) {
+              for (const cb of callbacks) {
+                cb({
+                  matches: nextMatches,
+                  media: query,
+                } as MediaQueryListEvent);
+              }
+            }
+          }
+          window.dispatchEvent(new Event("resize"));
+        });
+      };
+
+      // 1. Scroll desktop grid to scrollTop=33 while Laboratório de dados is selected
+      expect(
+        container
+          .querySelector(
+            '[data-sc5-desktop-week-shell] [data-sc5-occurrence-id="class-lab-dados@2026-12-09"]',
+          )
+          ?.getAttribute("data-selected"),
+      ).toBe("true");
+      await act(async () => {
+        gridScroll.scrollTop = 33;
+        gridScroll.dispatchEvent(new Event("scroll"));
+      });
+      expect(gridScroll.scrollTop).toBe(33);
+
+      // 2. Focus & select already-visible Revisão de cálculo on desktop WITHOUT scrolling the grid again
+      const desktopReview = container.querySelector<HTMLButtonElement>(
+        '[data-sc5-desktop-week-shell] [data-sc5-occurrence-id="study-revisao-calculo-wed@2026-12-09"]',
+      )!;
+      await act(async () => {
+        desktopReview.focus();
+        desktopReview.click();
+      });
+      expect(desktopReview.getAttribute("data-selected")).toBe("true");
+      expect(gridScroll.scrollTop).toBe(33);
+
+      // 3. Resize to 390x400 (display:none zeroes grid metrics before listeners), do NOTHING on phone, return to 1360x780
+      await resizeTo(390, { height: 0, width: 0, wipeScroll: true });
+      await resizeTo(1360, { height: 505, width: 700 });
+
+      await vi.waitFor(() => {
+        expect(gridScroll.scrollTop).toBe(33);
+      });
+      expect(desktopReview.getAttribute("data-selected")).toBe("true");
+      expect(
+        container
+          .querySelector('[data-sc5-week-header="2026-12-09"]')
+          ?.getAttribute("aria-pressed"),
+      ).toBe("true");
+      expect(scrollToSpy).not.toHaveBeenCalled();
+      expect(scrollBySpy).not.toHaveBeenCalled();
+      expect(window.scrollY).toBe(0);
+
+      // 4. Control case: leave desktop again, DO change selection on phone (Thu 14:30 Exercícios de ED), return to 1360x780 -> re-anchors to 153
+      await resizeTo(390, { height: 0, width: 0, wipeScroll: true });
+      const thuTab = container.querySelector<HTMLButtonElement>(
+        '[data-sc5-strip-day="2026-12-10"]',
+      )!;
+      await act(async () => {
+        thuTab.click();
+      });
+      const thuEventCompact = container.querySelector<HTMLButtonElement>(
+        '[data-sc5-compact-agenda-shell] [data-sc5-occurrence-id="study-exercicios-thu@2026-12-10"]',
+      )!;
+      await act(async () => {
+        thuEventCompact.click();
+      });
+      const closeBtn = document.querySelector<HTMLButtonElement>(
+        '[data-sc5-sheet-surface] [aria-label="Fechar detalhes"]',
+      );
+      if (closeBtn) {
+        await act(async () => {
+          closeBtn.click();
+        });
+      }
+
+      await resizeTo(1360, { height: 505, width: 700 });
+      await vi.waitFor(() => {
+        expect(gridScroll.scrollTop).toBe(153);
+      });
+      expect(
+        container
+          .querySelector(
+            '[data-sc5-desktop-week-shell] [data-sc5-occurrence-id="study-exercicios-thu@2026-12-10"]',
+          )
+          ?.getAttribute("data-selected"),
+      ).toBe("true");
+
+      // 5. Pure helper confirmation for separated lastDesktopSelection baseline
+      const anchorAt33 = captureGridReadingAnchor(
+        {
+          scrollTop: 33,
+          scrollLeft: 0,
+          scrollHeight: 658,
+          scrollWidth: 700,
+          clientHeight: 505,
+          clientWidth: 700,
+        },
+        {
+          weekMonday: "2026-12-07",
+          selectedDate: "2026-12-09",
+          selectedOccurrenceId: "class-lab-dados@2026-12-09",
+        },
+      );
+      expect(
+        computeRestoredGridScroll(
+          {
+            scrollTop: 0,
+            scrollLeft: 0,
+            scrollHeight: 658,
+            scrollWidth: 700,
+            clientHeight: 505,
+            clientWidth: 700,
+          },
+          anchorAt33,
+          {
+            weekMonday: "2026-12-07",
+            selectedDate: "2026-12-09",
+            selectedOccurrenceId: "study-revisao-calculo-wed@2026-12-09",
+            selectedEventStartMinutes: 810,
+            selectedDayIndex: 2,
+            isSurfaceReturn: true,
+            lastDesktopSelection: {
+              weekMonday: "2026-12-07",
+              selectedDate: "2026-12-09",
+              selectedOccurrenceId: "study-revisao-calculo-wed@2026-12-09",
+            },
+          },
+        ),
+      ).toEqual({ scrollTop: 33, scrollLeft: 0 });
     } finally {
       scrollToSpy.mockRestore();
       scrollBySpy.mockRestore();

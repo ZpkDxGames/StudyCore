@@ -34,6 +34,12 @@ import type {
 } from "@/types";
 import { AssessmentsDailyView } from "./components/AssessmentsDailyView";
 import { AssignmentsDailyView } from "./components/AssignmentsDailyView";
+import {
+  identifyCalendarFocus,
+  resolveCalendarFocusTarget,
+  type CalendarSurface,
+  type TrackedCalendarFocus,
+} from "./components/calendarContinuity";
 import { CompactSectionNav } from "./components/CompactSectionNav";
 import { ConflictInspectorContent } from "./components/ConflictInspectorContent";
 import { isVisibleFocusableElement } from "./components/DailyWorkConfirmDialog";
@@ -396,6 +402,18 @@ export function SchedulerPreviewApp({
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const lastFocusedNavRef = useRef<TrackedNavFocus | null>(null);
+  const lastFocusedCalendarRef = useRef<TrackedCalendarFocus | null>(null);
+  const calendarStateRef = useRef({
+    selectedDate: state.selectedDate,
+    viewMode: state.viewMode,
+  });
+
+  useEffect(() => {
+    calendarStateRef.current = {
+      selectedDate: state.selectedDate,
+      viewMode: state.viewMode,
+    };
+  }, [state.selectedDate, state.viewMode]);
   const scheduleMainRef = useRef<HTMLElement | null>(null);
   const confirmButtonRef = useRef<HTMLButtonElement | null>(null);
   const undoButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -456,7 +474,8 @@ export function SchedulerPreviewApp({
   }, [defaultSection]);
 
   // Preserve keyboard focus across 767/768 and 1279/1280 transitions ONLY when the
-  // focused navigation control becomes hidden (never stealing focus from content/dialogs).
+  // focused navigation or calendar day/event control becomes hidden (never stealing
+  // focus from other visible controls, open dialogs, or ordinary touch/scroll).
   useEffect(() => {
     if (
       typeof window === "undefined" ||
@@ -466,7 +485,9 @@ export function SchedulerPreviewApp({
       return;
     }
 
-    let pendingRafId: number | null = null;
+    let pendingNavRafId: number | null = null;
+    let pendingCalendarRafId: number | null = null;
+    let prevDesktopMatches = window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
 
     const getCurrentSection = (): DailyWorkSection => {
       const attr = rootRef.current?.getAttribute("data-sc5-active-section");
@@ -474,24 +495,33 @@ export function SchedulerPreviewApp({
     };
 
     const handleFocusIn = (event: FocusEvent) => {
+      const currentSection = getCurrentSection();
       lastFocusedNavRef.current = identifyNavFocus(
         event.target,
-        getCurrentSection(),
+        currentSection,
+      );
+      lastFocusedCalendarRef.current = identifyCalendarFocus(
+        event.target,
+        calendarStateRef.current.selectedDate,
       );
     };
 
-    const handlePointerDown = (event: PointerEvent | MouseEvent) => {
+    const handlePointerDown = (event: PointerEvent | MouseEvent | TouchEvent) => {
       const rawTarget = event.target;
       const buttonTarget =
         rawTarget instanceof Element ? rawTarget.closest("button") : null;
-      if (
-        !identifyNavFocus(buttonTarget ?? rawTarget, getCurrentSection())
-      ) {
+      const candidate = buttonTarget ?? rawTarget;
+      if (!identifyNavFocus(candidate, getCurrentSection())) {
         lastFocusedNavRef.current = null;
+      }
+      if (
+        !identifyCalendarFocus(candidate, calendarStateRef.current.selectedDate)
+      ) {
+        lastFocusedCalendarRef.current = null;
       }
     };
 
-    const syncNavForBreakpoint = (override?: {
+    const syncForBreakpoint = (override?: {
       readonly tablet?: boolean;
       readonly desktop?: boolean;
     }) => {
@@ -506,6 +536,8 @@ export function SchedulerPreviewApp({
         !isDesktopNow &&
         (override?.tablet ?? window.matchMedia(TABLET_MEDIA_QUERY).matches);
       const isPhoneNow = !isDesktopNow && !isTabletNow;
+      const wasDesktopBefore = prevDesktopMatches;
+      prevDesktopMatches = isDesktopNow;
 
       if (!isPhoneNow) {
         setMobileNavOpen(false);
@@ -513,84 +545,175 @@ export function SchedulerPreviewApp({
 
       const currentSection = getCurrentSection();
       const activeEl = document.activeElement;
-      const liveNav = identifyNavFocus(activeEl, currentSection);
-      const tracked = liveNav ?? lastFocusedNavRef.current;
 
-      if (!tracked) {
+      // 1. Navigation focus continuity (767/768 and 1279/1280)
+      const liveNav = identifyNavFocus(activeEl, currentSection);
+      const trackedNav = liveNav ?? lastFocusedNavRef.current;
+
+      if (trackedNav) {
+        // Never steal focus when another connected, non-body element holds focus
+        if (
+          activeEl &&
+          activeEl !== document.body &&
+          activeEl !== document.documentElement &&
+          activeEl !== trackedNav.element
+        ) {
+          lastFocusedNavRef.current = null;
+        } else {
+          const isNavSurfaceStillVisible =
+            (isPhoneNow &&
+              (trackedNav.surface === "phone-trigger" ||
+                trackedNav.surface === "phone-option")) ||
+            (isTabletNow && trackedNav.surface === "tablet-inline") ||
+            (isDesktopNow && trackedNav.surface === "desktop-sidebar");
+
+          if (!isNavSurfaceStillVisible) {
+            const targetSection =
+              trackedNav.surface === "phone-trigger"
+                ? currentSection
+                : trackedNav.section;
+            const targetSelector = isDesktopNow
+              ? `[data-sc5-nav-section="${targetSection}"]`
+              : isTabletNow
+                ? `[data-sc5-compact-nav-section="${targetSection}"]`
+                : "[data-sc5-compact-nav-trigger]";
+
+            const targetEl =
+              root.querySelector<HTMLButtonElement>(targetSelector);
+            if (targetEl) {
+              const applyNavFocus = () => {
+                const nowActive = document.activeElement;
+                if (
+                  nowActive &&
+                  nowActive !== document.body &&
+                  nowActive !== document.documentElement &&
+                  nowActive !== trackedNav.element &&
+                  nowActive !== targetEl
+                ) {
+                  return;
+                }
+                targetEl.focus({ preventScroll: true });
+                lastFocusedNavRef.current = identifyNavFocus(
+                  targetEl,
+                  getCurrentSection(),
+                );
+              };
+
+              applyNavFocus();
+              if (pendingNavRafId !== null) {
+                window.cancelAnimationFrame(pendingNavRafId);
+              }
+              pendingNavRafId = window.requestAnimationFrame(() => {
+                pendingNavRafId = null;
+                applyNavFocus();
+              });
+            }
+          }
+        }
+      }
+
+      // 2. Planejar calendar focus continuity & compact return clamp (1279/1280)
+      if (
+        currentSection !== "plan" ||
+        calendarStateRef.current.viewMode !== "week"
+      ) {
+        return;
+      }
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) {
         return;
       }
 
-      // Never steal focus when another connected, non-body element holds focus
+      // If crossing desktop -> compact while outer page was scrolled far down, clamp
+      // cleanly so the compact selected day isn't stranded above the viewport (never jumps at scrollY=0).
+      if (wasDesktopBefore && !isDesktopNow && window.scrollY > 0) {
+        const compactFocusBody = root.querySelector<HTMLElement>(
+          "[data-sc5-compact-agenda-shell] [data-sc5-focus-day-body]",
+        );
+        const bodyRect = compactFocusBody?.getBoundingClientRect();
+        if (bodyRect && bodyRect.height > 0 && bodyRect.bottom < 0) {
+          const clampedTop = Math.max(0, Math.floor(window.scrollY + bodyRect.top - 16));
+          window.scrollTo({ top: clampedTop, behavior: "instant" });
+        }
+      }
+
+      const selectedDateNow = calendarStateRef.current.selectedDate;
+      const liveCalendar = identifyCalendarFocus(activeEl, selectedDateNow);
+      const trackedCalendar = liveCalendar ?? lastFocusedCalendarRef.current;
+
+      if (!trackedCalendar) {
+        return;
+      }
+
       if (
         activeEl &&
         activeEl !== document.body &&
         activeEl !== document.documentElement &&
-        activeEl !== tracked.element
+        activeEl !== trackedCalendar.element
       ) {
-        lastFocusedNavRef.current = null;
+        lastFocusedCalendarRef.current = null;
         return;
       }
 
-      const isSurfaceStillVisible =
-        (isPhoneNow &&
-          (tracked.surface === "phone-trigger" ||
-            tracked.surface === "phone-option")) ||
-        (isTabletNow && tracked.surface === "tablet-inline") ||
-        (isDesktopNow && tracked.surface === "desktop-sidebar");
-
-      if (isSurfaceStillVisible) {
+      const targetSurface: CalendarSurface = isDesktopNow
+        ? "desktop-grid"
+        : "compact-agenda";
+      if (trackedCalendar.surface === targetSurface) {
         return;
       }
 
-      const targetSection =
-        tracked.surface === "phone-trigger" ? currentSection : tracked.section;
-      const targetSelector = isDesktopNow
-        ? `[data-sc5-nav-section="${targetSection}"]`
-        : isTabletNow
-          ? `[data-sc5-compact-nav-section="${targetSection}"]`
-          : "[data-sc5-compact-nav-trigger]";
+      let appliedTargetEl: HTMLElement | null = null;
 
-      const targetEl = root.querySelector<HTMLButtonElement>(targetSelector);
-      if (!targetEl) {
-        return;
-      }
-
-      const applyFocus = () => {
+      const applyCalendarFocus = () => {
+        if (document.querySelector('[role="dialog"], [role="alertdialog"]')) {
+          return;
+        }
+        const liveSelectedDate = calendarStateRef.current.selectedDate;
+        const targetEl = resolveCalendarFocusTarget(
+          root,
+          trackedCalendar,
+          targetSurface,
+          liveSelectedDate,
+        );
+        if (!targetEl) {
+          return;
+        }
         const nowActive = document.activeElement;
         if (
           nowActive &&
           nowActive !== document.body &&
           nowActive !== document.documentElement &&
-          nowActive !== tracked.element &&
+          nowActive !== trackedCalendar.element &&
+          nowActive !== appliedTargetEl &&
           nowActive !== targetEl
         ) {
           return;
         }
+        appliedTargetEl = targetEl;
         targetEl.focus({ preventScroll: true });
-        lastFocusedNavRef.current = identifyNavFocus(
+        lastFocusedCalendarRef.current = identifyCalendarFocus(
           targetEl,
-          getCurrentSection(),
+          liveSelectedDate,
         );
       };
 
-      applyFocus();
-      if (pendingRafId !== null) {
-        window.cancelAnimationFrame(pendingRafId);
+      applyCalendarFocus();
+      if (pendingCalendarRafId !== null) {
+        window.cancelAnimationFrame(pendingCalendarRafId);
       }
-      pendingRafId = window.requestAnimationFrame(() => {
-        pendingRafId = null;
-        applyFocus();
+      pendingCalendarRafId = window.requestAnimationFrame(() => {
+        pendingCalendarRafId = null;
+        applyCalendarFocus();
       });
     };
 
     const handleTabletChange = (event: MediaQueryListEvent) => {
-      syncNavForBreakpoint({ tablet: event.matches });
+      syncForBreakpoint({ tablet: event.matches });
     };
     const handleDesktopChange = (event: MediaQueryListEvent) => {
-      syncNavForBreakpoint({ desktop: event.matches });
+      syncForBreakpoint({ desktop: event.matches });
     };
     const handleWindowResize = () => {
-      syncNavForBreakpoint();
+      syncForBreakpoint();
     };
 
     const tabletMql = window.matchMedia(TABLET_MEDIA_QUERY);
@@ -599,17 +722,24 @@ export function SchedulerPreviewApp({
     document.addEventListener("focusin", handleFocusIn);
     document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("touchstart", handlePointerDown, {
+      passive: true,
+    });
     tabletMql.addEventListener("change", handleTabletChange);
     desktopMql.addEventListener("change", handleDesktopChange);
     window.addEventListener("resize", handleWindowResize, { passive: true });
 
     return () => {
-      if (pendingRafId !== null) {
-        window.cancelAnimationFrame(pendingRafId);
+      if (pendingNavRafId !== null) {
+        window.cancelAnimationFrame(pendingNavRafId);
+      }
+      if (pendingCalendarRafId !== null) {
+        window.cancelAnimationFrame(pendingCalendarRafId);
       }
       document.removeEventListener("focusin", handleFocusIn);
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("touchstart", handlePointerDown);
       tabletMql.removeEventListener("change", handleTabletChange);
       desktopMql.removeEventListener("change", handleDesktopChange);
       window.removeEventListener("resize", handleWindowResize);
@@ -1282,7 +1412,11 @@ export function SchedulerPreviewApp({
                   </span>
                 </div>
 
-                <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--sc5-text)] sm:text-3xl">
+                <h1
+                  data-sc5-calendar-heading
+                  tabIndex={-1}
+                  className="sc5-focus-ring mt-1.5 rounded-md text-2xl font-bold tracking-tight text-[var(--sc5-text)] sm:text-3xl"
+                >
                   {weekHeading}
                 </h1>
 
@@ -1534,6 +1668,7 @@ export function SchedulerPreviewApp({
                     highlightSequence={state.highlightSequence}
                     navDirection={state.navDirection}
                     navSequence={state.navSequence}
+                    isVisible={isDesktop && state.viewMode === "week"}
                     onSelectDate={handleSelectDate}
                     onSelectOccurrence={handleSelectOccurrence}
                     onLoadFixture={() =>
