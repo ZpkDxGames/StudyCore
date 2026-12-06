@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { computeDropdownViewportLayout } from "@/features/scheduler-preview/components/CompactSectionNav";
+import { PreviewSheetSurface } from "@/features/scheduler-preview/components/primitives/PreviewSheetSurface";
 import { SchedulerPreviewApp } from "@/features/scheduler-preview/SchedulerPreviewApp";
 
 function mockViewportWidth(widthPx: number) {
@@ -70,6 +71,7 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
       root.unmount();
     });
     container.remove();
+    window.history.replaceState(null, "", "/");
     vi.restoreAllMocks();
   });
 
@@ -2353,5 +2355,361 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
       value: originalInnerHeight,
     });
     window.history.replaceState(null, "", "/");
+  });
+
+  it("adopts PreviewButton, PreviewStatusBanner, and PreviewSheetSurface in Planejar mobile with reliable focus restoration across Radix close lifecycle and a single polite status live region", async () => {
+    mockMatchMedia(false);
+    window.history.replaceState(null, "", "/scheduler-preview");
+
+    await act(async () => {
+      root.render(<SchedulerPreviewApp />);
+    });
+
+    // Unloaded state: single polite role="status" live region, neutral banner without duplicate aria-live
+    const initialLiveRegions = document.querySelectorAll('[role="status"]');
+    expect(initialLiveRegions).toHaveLength(1);
+    expect(initialLiveRegions[0]?.getAttribute("aria-live")).toBe("polite");
+
+    const unloadedBanner = container.querySelector<HTMLElement>(
+      '[data-sc5-week-status="empty"]',
+    )!;
+    expect(unloadedBanner).not.toBeNull();
+    expect(unloadedBanner.getAttribute("data-sc5-status-tone")).toBe("neutral");
+    expect(unloadedBanner.getAttribute("role")).toBeNull();
+    expect(unloadedBanner.getAttribute("aria-live")).toBeNull();
+
+    // Switch compact theme to Escuro so PreviewSheetSurface portal inherits dark tokens
+    const darkBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-theme-control="compact"] [data-sc5-theme-option="dark"]',
+    )!;
+    expect(darkBtn).not.toBeNull();
+    await act(async () => {
+      darkBtn.click();
+    });
+
+    // Load fictional week via shared primary PreviewButton
+    const loadBtn = unloadedBanner.querySelector<HTMLButtonElement>(
+      '[data-sc5-button-variant="primary"]',
+    )!;
+    expect(loadBtn).not.toBeNull();
+    await act(async () => {
+      loadBtn.click();
+    });
+
+    const conflictBanner = container.querySelector<HTMLElement>(
+      '[data-sc5-week-status="conflict"]',
+    )!;
+    expect(conflictBanner).not.toBeNull();
+    expect(conflictBanner.getAttribute("data-sc5-status-tone")).toBe("conflict");
+    expect(document.querySelectorAll('[role="status"]')).toHaveLength(1);
+
+    // 1. Pre-undo Escape: establish real trigger focus precondition, then await completed Radix Dialog close lifecycle
+    const reviewBtn = conflictBanner.querySelector<HTMLButtonElement>(
+      "[data-sc5-header-conflict-action]",
+    )!;
+    expect(reviewBtn.getAttribute("data-sc5-button-variant")).toBe("primary");
+    await act(async () => {
+      reviewBtn.focus();
+      reviewBtn.click();
+    });
+
+    const firstSheet = document.querySelector<HTMLElement>(
+      "[data-sc5-sheet-surface]",
+    )!;
+    expect(firstSheet).not.toBeNull();
+    expect(
+      firstSheet
+        .closest(".sc5-root[data-sc5-theme]")
+        ?.getAttribute("data-sc5-theme"),
+    ).toBe("dark");
+    expect(
+      firstSheet.querySelector('[data-sc5-status-tone="conflict"]'),
+    ).not.toBeNull();
+    await vi.waitFor(() => {
+      expect(firstSheet.contains(document.activeElement)).toBe(true);
+    });
+
+    await act(async () => {
+      (document.activeElement ?? firstSheet).dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          code: "Escape",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+    await vi.waitFor(() => {
+      expect(document.querySelector("[data-sc5-sheet-surface]")).toBeNull();
+      expect(document.activeElement).toBe(reviewBtn);
+      expect(document.activeElement?.isConnected).toBe(true);
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(document.activeElement).toBe(reviewBtn);
+
+    // 2. Post-Move -> Post-Undo -> Escape: original trigger unmounted during Move and replaced after Undo
+    await act(async () => {
+      reviewBtn.focus();
+      reviewBtn.click();
+    });
+    const sheet = document.querySelector<HTMLElement>(
+      "[data-sc5-sheet-surface]",
+    )!;
+    const confirmBtn = sheet.querySelector<HTMLButtonElement>(
+      '[data-sc5-sheet-action-footer="move"] [data-sc5-button-variant="primary"]',
+    )!;
+    expect(confirmBtn).not.toBeNull();
+    expect(confirmBtn.textContent).toContain("Mover bloco de estudo");
+
+    await act(async () => {
+      confirmBtn.focus();
+      confirmBtn.click();
+    });
+
+    expect(
+      sheet.querySelector('[data-sc5-status-tone="resolved"]'),
+    ).not.toBeNull();
+    const resolvedHeaderBanner = container.querySelector<HTMLElement>(
+      '[data-sc5-week-status="clear"][data-sc5-status-tone="resolved"]',
+    )!;
+    expect(resolvedHeaderBanner).not.toBeNull();
+    expect(document.querySelectorAll('[role="status"]')).toHaveLength(1);
+
+    const undoBtn = sheet.querySelector<HTMLButtonElement>(
+      '[data-sc5-sheet-action-footer="undo"] [data-sc5-button-variant="resolved"]',
+    )!;
+    expect(undoBtn).not.toBeNull();
+    await act(async () => {
+      undoBtn.focus();
+      undoBtn.click();
+    });
+
+    const restoredConflictBanner = container.querySelector<HTMLElement>(
+      '[data-sc5-week-status="conflict"][data-sc5-status-tone="conflict"]',
+    )!;
+    expect(restoredConflictBanner).not.toBeNull();
+    const restoredReviewBtn = restoredConflictBanner.querySelector<HTMLButtonElement>(
+      "[data-sc5-header-conflict-action]",
+    )!;
+    expect(restoredReviewBtn).not.toBeNull();
+    expect(restoredReviewBtn).not.toBe(reviewBtn);
+    expect(document.querySelectorAll('[role="status"]')).toHaveLength(1);
+
+    // Close sheet with Escape: await completed Radix close lifecycle and assert exact replacement button + non-clobber
+    await act(async () => {
+      sheet.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          code: "Escape",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+    await vi.waitFor(() => {
+      expect(document.querySelector("[data-sc5-sheet-surface]")).toBeNull();
+      expect(document.activeElement).toBe(restoredReviewBtn);
+      expect(document.activeElement?.isConnected).toBe(true);
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(document.activeElement).toBe(restoredReviewBtn);
+
+    // 3. Post-Move close via X button (when no conflict trigger exists): focus settles on connected visible element inside main
+    await act(async () => {
+      restoredReviewBtn.focus();
+      restoredReviewBtn.click();
+    });
+    const resolvedSheet = document.querySelector<HTMLElement>(
+      "[data-sc5-sheet-surface]",
+    )!;
+    const moveAgainBtn = resolvedSheet.querySelector<HTMLButtonElement>(
+      '[data-sc5-sheet-action-footer="move"] [data-sc5-button-variant="primary"]',
+    )!;
+    await act(async () => {
+      moveAgainBtn.focus();
+      moveAgainBtn.click();
+    });
+    const closeBtn = resolvedSheet.querySelector<HTMLButtonElement>(
+      '[data-sc5-button-variant="icon"][aria-label="Fechar detalhes"]',
+    )!;
+    expect(closeBtn).not.toBeNull();
+    await act(async () => {
+      closeBtn.focus();
+      closeBtn.click();
+    });
+    await vi.waitFor(() => {
+      expect(document.querySelector("[data-sc5-sheet-surface]")).toBeNull();
+      expect(document.activeElement).not.toBe(document.body);
+      expect(document.activeElement?.isConnected).toBe(true);
+      expect(
+        container
+          .querySelector("#sc5-main-schedule")
+          ?.contains(document.activeElement),
+      ).toBe(true);
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(document.activeElement).not.toBe(document.body);
+    expect(
+      container
+        .querySelector("#sc5-main-schedule")
+        ?.contains(document.activeElement),
+    ).toBe(true);
+  });
+
+  it("wires desktop Planejar shared controls without stealing user focus on external dismissal and leaves the published Desempenho native subject select untouched", async () => {
+    mockViewportWidth(1440);
+    await act(async () => {
+      root.render(<SchedulerPreviewApp defaultFixtureLoaded />);
+    });
+
+    // Desktop Planejar inline inspector and header adopt shared PreviewButton & PreviewStatusBanner with 1 polite status region
+    expect(document.querySelectorAll('[role="status"]')).toHaveLength(1);
+    const aside = container.querySelector<HTMLElement>(
+      'aside[aria-label="Detalhes do compromisso e resolução de conflitos"]',
+    )!;
+    expect(
+      aside.querySelector('[data-sc5-status-tone="conflict"]'),
+    ).not.toBeNull();
+
+    const confirmBtn = aside.querySelector<HTMLButtonElement>(
+      '[data-sc5-button-variant="primary"]',
+    )!;
+    expect(confirmBtn.textContent).toContain("Mover bloco de estudo");
+    await act(async () => {
+      confirmBtn.click();
+    });
+
+    expect(
+      aside.querySelector('[data-sc5-status-tone="resolved"]'),
+    ).not.toBeNull();
+    expect(
+      container.querySelector(
+        '[data-sc5-week-status="clear"][data-sc5-status-tone="resolved"]',
+      ),
+    ).not.toBeNull();
+    expect(document.querySelectorAll('[role="status"]')).toHaveLength(1);
+
+    const undoBtn = aside.querySelector<HTMLButtonElement>(
+      '[data-sc5-button-variant="resolved"]',
+    )!;
+    expect(undoBtn).not.toBeNull();
+    await act(async () => {
+      undoBtn.click();
+    });
+    expect(
+      container.querySelector(
+        '[data-sc5-week-status="conflict"][data-sc5-status-tone="conflict"]',
+      ),
+    ).not.toBeNull();
+
+    // Ordinary desktop inspector close uses PreviewButton icon variant
+    const closeInspectorBtn = aside.querySelector<HTMLButtonElement>(
+      '[data-sc5-button-variant="icon"][aria-label="Fechar detalhes"]',
+    )!;
+    expect(closeInspectorBtn).not.toBeNull();
+    await act(async () => {
+      closeInspectorBtn.click();
+    });
+    expect(aside.textContent).toContain("Nenhum compromisso selecionado");
+
+    // Verify published Desempenho native <select> remains byte-for-byte intact and filters 270 -> 120 -> 270 min
+    const perfNavBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-nav-section="performance"]',
+    )!;
+    await act(async () => {
+      perfNavBtn.click();
+    });
+    const nativeSelect = container.querySelector<HTMLSelectElement>(
+      "select#sc5-perf-study-subject-filter",
+    )!;
+    expect(nativeSelect).not.toBeNull();
+    expect(nativeSelect.tagName).toBe("SELECT");
+    expect(
+      container.querySelector("[data-sc5-perf-weekly-minutes]")?.textContent,
+    ).toBe("4h 30min");
+
+    await act(async () => {
+      setFieldValue(nativeSelect, "subj-calc-2");
+    });
+    expect(
+      container.querySelector("[data-sc5-perf-weekly-minutes]")?.textContent,
+    ).toBe("2h");
+
+    await act(async () => {
+      setFieldValue(nativeSelect, "all");
+    });
+    expect(
+      container.querySelector("[data-sc5-perf-weekly-minutes]")?.textContent,
+    ).toBe("4h 30min");
+
+    // Isolated PreviewSheetSurface check: closing when focus already moved to another user target never steals focus
+    let triggerEl: HTMLButtonElement | null = null;
+    let userTargetEl: HTMLButtonElement | null = null;
+    const renderControlledSheet = async (isOpen: boolean) => {
+      await act(async () => {
+        root.render(
+          <div className="sc5-root" data-sc5-theme="oled">
+            <button
+              type="button"
+              ref={(el) => {
+                triggerEl = el;
+              }}
+            >
+              Abrir folha
+            </button>
+            <button
+              type="button"
+              ref={(el) => {
+                userTargetEl = el;
+              }}
+            >
+              Destino do usuário
+            </button>
+            <PreviewSheetSurface
+              open={isOpen}
+              theme="oled"
+              title="Detalhes"
+              description="Detalhes do conflito"
+              hideDesktopClass="xl:hidden"
+              getReturnFocusTarget={() => triggerEl}
+              onOpenChange={() => {}}
+            >
+              <button type="button">Ação interna</button>
+            </PreviewSheetSurface>
+          </div>,
+        );
+      });
+    };
+
+    await renderControlledSheet(true);
+    const oledSheet = document.querySelector<HTMLElement>(
+      "[data-sc5-sheet-surface]",
+    )!;
+    expect(oledSheet).not.toBeNull();
+    expect(
+      oledSheet
+        .closest(".sc5-root[data-sc5-theme]")
+        ?.getAttribute("data-sc5-theme"),
+    ).toBe("oled");
+
+    // Close sheet and move user focus to another live target before FocusScope's async onCloseAutoFocus fires:
+    // neither SheetUnmountFocusGuard nor onCloseAutoFocus may steal focus from the user's new target
+    await renderControlledSheet(false);
+    await act(async () => {
+      userTargetEl!.focus();
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    await vi.waitFor(() => {
+      expect(document.querySelector("[data-sc5-sheet-surface]")).toBeNull();
+      expect(document.activeElement).toBe(userTargetEl);
+    });
   });
 });

@@ -36,8 +36,11 @@ import { AssessmentsDailyView } from "./components/AssessmentsDailyView";
 import { AssignmentsDailyView } from "./components/AssignmentsDailyView";
 import { CompactSectionNav } from "./components/CompactSectionNav";
 import { ConflictInspectorContent } from "./components/ConflictInspectorContent";
+import { resolveFirstVisibleFocusable } from "./components/DailyWorkConfirmDialog";
 import { MobileInspectorSheet } from "./components/MobileInspectorSheet";
 import { PerformanceAcademicView } from "./components/PerformanceAcademicView";
+import { PreviewButton } from "./components/primitives/PreviewButton";
+import { PreviewStatusBanner } from "./components/primitives/PreviewStatusBanner";
 import { SchedulerSidebar } from "./components/SchedulerSidebar";
 import { SchedulerThemeControl } from "./components/SchedulerThemeControl";
 import { StudyLogView } from "./components/StudyLogView";
@@ -249,6 +252,9 @@ export function SchedulerPreviewApp({
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [sheetTriggerEl, setSheetTriggerEl] = useState<HTMLElement | null>(null);
+  const [sheetTriggerKind, setSheetTriggerKind] = useState<
+    "header-conflict" | "day-conflict" | "event"
+  >("event");
   const [sectionTransitionSeq, setSectionTransitionSeq] = useState(0);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -257,6 +263,7 @@ export function SchedulerPreviewApp({
   const confirmButtonRef = useRef<HTMLButtonElement | null>(null);
   const undoButtonRef = useRef<HTMLButtonElement | null>(null);
   const bannerUndoButtonRef = useRef<HTMLButtonElement | null>(null);
+  const pendingRescheduleFocusRafRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -265,10 +272,12 @@ export function SchedulerPreviewApp({
 
     // Preserve direct section deep-link hashes (#atividades, #desempenho, etc.) after hydration
     let cancelled = false;
+    let initialHashRafId: number | null = null;
     if (defaultSection === "plan" && window.location.hash.length > 1) {
       const initialHashSection = parseSectionFromHash(window.location.hash);
       if (initialHashSection !== "plan") {
-        window.requestAnimationFrame(() => {
+        initialHashRafId = window.requestAnimationFrame(() => {
+          initialHashRafId = null;
           if (!cancelled) {
             dispatch({ type: "SET_SECTION", section: initialHashSection });
           }
@@ -300,6 +309,9 @@ export function SchedulerPreviewApp({
     window.addEventListener("hashchange", handleHashChange);
     return () => {
       cancelled = true;
+      if (initialHashRafId !== null) {
+        window.cancelAnimationFrame(initialHashRafId);
+      }
       window.removeEventListener("popstate", handlePopState);
       window.removeEventListener("hashchange", handleHashChange);
     };
@@ -575,6 +587,28 @@ export function SchedulerPreviewApp({
     dispatch({ type: "SELECT_DATE", date });
   }, []);
 
+  const cancelPendingRescheduleFocus = useCallback(() => {
+    if (
+      pendingRescheduleFocusRafRef.current !== null &&
+      typeof window !== "undefined"
+    ) {
+      window.cancelAnimationFrame(pendingRescheduleFocusRafRef.current);
+      pendingRescheduleFocusRafRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => cancelPendingRescheduleFocus, [cancelPendingRescheduleFocus]);
+
+  const handleMobileSheetOpenChange = useCallback(
+    (nextOpen: boolean) => {
+      if (!nextOpen) {
+        cancelPendingRescheduleFocus();
+      }
+      setMobileSheetOpen(nextOpen);
+    },
+    [cancelPendingRescheduleFocus],
+  );
+
   const handleSelectOccurrence = useCallback(
     (occurrence: TimedOccurrence, triggerEl: HTMLButtonElement | null) => {
       dispatch({
@@ -584,6 +618,11 @@ export function SchedulerPreviewApp({
       });
       if (!isDesktop) {
         setSheetTriggerEl(triggerEl);
+        setSheetTriggerKind(
+          triggerEl?.hasAttribute("data-sc5-conflict-trigger")
+            ? "day-conflict"
+            : "event",
+        );
         setMobileSheetOpen(true);
       }
     },
@@ -603,40 +642,54 @@ export function SchedulerPreviewApp({
       });
       if (!isDesktop) {
         setSheetTriggerEl(triggerEl);
+        setSheetTriggerKind("header-conflict");
         setMobileSheetOpen(true);
       } else if (typeof window !== "undefined") {
-        window.requestAnimationFrame(() => {
-          if (confirmButtonRef.current?.isConnected) {
-            confirmButtonRef.current.focus();
-          }
-        });
+        cancelPendingRescheduleFocus();
+        pendingRescheduleFocusRafRef.current = window.requestAnimationFrame(
+          () => {
+            pendingRescheduleFocusRafRef.current = null;
+            if (confirmButtonRef.current?.isConnected) {
+              confirmButtonRef.current.focus();
+            }
+          },
+        );
       }
     },
-    [weekSummary.firstConflict, isDesktop],
+    [weekSummary.firstConflict, isDesktop, cancelPendingRescheduleFocus],
   );
 
-  const handleConfirmReschedule = useCallback((proposal: SlotProposal) => {
-    dispatch({
-      type: "CONFIRM_RESCHEDULE",
-      itemId: proposal.targetItemId,
-      proposedStartMinutes: proposal.proposedStartMinutes,
-      proposedEndMinutes: proposal.proposedEndMinutes,
-    });
-    if (typeof window !== "undefined") {
-      window.requestAnimationFrame(() => {
-        if (undoButtonRef.current?.isConnected) {
-          undoButtonRef.current.focus();
-        } else if (bannerUndoButtonRef.current?.isConnected) {
-          bannerUndoButtonRef.current.focus();
-        }
+  const handleConfirmReschedule = useCallback(
+    (proposal: SlotProposal) => {
+      dispatch({
+        type: "CONFIRM_RESCHEDULE",
+        itemId: proposal.targetItemId,
+        proposedStartMinutes: proposal.proposedStartMinutes,
+        proposedEndMinutes: proposal.proposedEndMinutes,
       });
-    }
-  }, []);
+      if (typeof window !== "undefined") {
+        cancelPendingRescheduleFocus();
+        pendingRescheduleFocusRafRef.current = window.requestAnimationFrame(
+          () => {
+            pendingRescheduleFocusRafRef.current = null;
+            if (undoButtonRef.current?.isConnected) {
+              undoButtonRef.current.focus();
+            } else if (bannerUndoButtonRef.current?.isConnected) {
+              bannerUndoButtonRef.current.focus();
+            }
+          },
+        );
+      }
+    },
+    [cancelPendingRescheduleFocus],
+  );
 
   const handleUndoReschedule = useCallback(() => {
     dispatch({ type: "UNDO_RESCHEDULE" });
     if (typeof window !== "undefined") {
-      window.requestAnimationFrame(() => {
+      cancelPendingRescheduleFocus();
+      pendingRescheduleFocusRafRef.current = window.requestAnimationFrame(() => {
+        pendingRescheduleFocusRafRef.current = null;
         if (confirmButtonRef.current?.isConnected) {
           confirmButtonRef.current.focus();
         } else {
@@ -644,7 +697,7 @@ export function SchedulerPreviewApp({
         }
       });
     }
-  }, []);
+  }, [cancelPendingRescheduleFocus]);
 
   const handleFocusSchedule = useCallback(() => {
     scheduleMainRef.current?.focus({ preventScroll: true });
@@ -1119,27 +1172,21 @@ export function SchedulerPreviewApp({
 
             {/* Single stable operational status & confirmation slot (prevents vertical layout shift on move/undo) */}
             {!state.fixtureLoaded ? (
-              <div
-                data-sc5-week-status="empty"
-                className="flex min-h-[54px] flex-col gap-2.5 rounded-2xl border border-[var(--sc5-border)] bg-[var(--sc5-surface)] px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between"
-              >
+              <PreviewStatusBanner tone="neutral" statusAttr="empty">
                 <p className="text-xs font-medium text-[var(--sc5-text-secondary)]">
                   {copy.storage.fictionalCaption}
                 </p>
-                <button
-                  type="button"
+                <PreviewButton
+                  variant="primary"
+                  size="sm"
                   onClick={() => dispatch({ type: "LOAD_FICTIONAL_FIXTURE" })}
-                  className="sc5-focus-ring sc5-press sc5-btn-primary inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--sc5-accent)] px-4 py-2 text-xs font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)] xl:min-h-9"
                 >
                   <Database className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{copy.controls.loadFixture}</span>
-                </button>
-              </div>
+                </PreviewButton>
+              </PreviewStatusBanner>
             ) : weekSummary.totalConflicts > 0 && weekSummary.firstConflict ? (
-              <div
-                data-sc5-week-status="conflict"
-                className="flex min-h-[54px] flex-col gap-2.5 rounded-2xl border border-[var(--sc5-conflict-border)] bg-[var(--sc5-conflict-surface)] px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between"
-              >
+              <PreviewStatusBanner tone="conflict" statusAttr="conflict">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--sc5-conflict-heading)]">
                     <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -1173,32 +1220,34 @@ export function SchedulerPreviewApp({
 
                 <div className="flex flex-wrap items-center gap-2">
                   {state.lastReschedule ? (
-                    <button
+                    <PreviewButton
                       ref={bannerUndoButtonRef}
-                      type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={handleUndoReschedule}
-                      className="sc5-focus-ring sc5-press sc5-raised-pill inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--sc5-border-strong)] bg-[var(--sc5-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--sc5-text)] hover:bg-[var(--sc5-surface-subtle)] xl:min-h-9"
+                      className="bg-[var(--sc5-surface)] hover:bg-[var(--sc5-surface-subtle)]"
                     >
                       <Undo2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>{copy.inspector.undoMoveAction}</span>
-                    </button>
+                    </PreviewButton>
                   ) : null}
-                  <button
-                    type="button"
-                    data-sc5-header-conflict-action
+                  <PreviewButton
+                    variant="primary"
+                    size="sm"
+                    data-sc5-header-conflict-action=""
                     onClick={(event) => handleJumpToWeekConflict(event.currentTarget)}
-                    className="sc5-focus-ring sc5-press sc5-btn-primary inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--sc5-accent)] px-4 py-2 text-xs font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)] xl:min-h-9"
                   >
                     <span>{copy.grid.jumpToConflictAction}</span>
-                  </button>
+                  </PreviewButton>
                 </div>
-              </div>
+              </PreviewStatusBanner>
             ) : state.lastReschedule ? (
-              <div
+              <PreviewStatusBanner
+                tone="resolved"
                 role="region"
-                aria-label="Confirmação de reagendamento"
-                data-sc5-week-status="clear"
-                className="sc5-banner-motion flex min-h-[54px] flex-col gap-2.5 rounded-2xl border border-[var(--sc5-resolved-border)] bg-[var(--sc5-resolved-surface)] px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                ariaLabel="Confirmação de reagendamento"
+                statusAttr="clear"
+                animated
               >
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--sc5-resolved-heading)]">
@@ -1218,20 +1267,21 @@ export function SchedulerPreviewApp({
                     </span>
                   </span>
                 </div>
-                <button
+                <PreviewButton
                   ref={bannerUndoButtonRef}
-                  type="button"
+                  variant="resolved"
+                  size="sm"
                   onClick={handleUndoReschedule}
-                  className="sc5-focus-ring sc5-press sc5-raised-pill inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--sc5-resolved-border)] bg-[var(--sc5-surface)] px-4 py-2 text-xs font-semibold text-[var(--sc5-text)] transition-colors hover:bg-[var(--sc5-surface-subtle)] xl:min-h-9"
                 >
                   <Undo2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{copy.inspector.undoMoveAction}</span>
-                </button>
-              </div>
+                </PreviewButton>
+              </PreviewStatusBanner>
             ) : (
-              <div
-                data-sc5-week-status="clear"
-                className="flex min-h-[54px] flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--sc5-border)] bg-[var(--sc5-surface)] px-4 py-2.5 text-xs"
+              <PreviewStatusBanner
+                tone="neutral"
+                statusAttr="clear"
+                className="text-xs"
               >
                 <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--sc5-resolved-heading)]">
                   <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -1244,7 +1294,7 @@ export function SchedulerPreviewApp({
                     {copy.grid.weekPlannedHoursSuffix}
                   </span>
                 </span>
-              </div>
+              </PreviewStatusBanner>
             )}
           </header>
 
@@ -1598,15 +1648,44 @@ export function SchedulerPreviewApp({
         }
         description={copy.inspector.sheetDescription}
         getReturnFocusTarget={() => {
-          if (sheetTriggerEl?.isConnected) return sheetTriggerEl;
           const schedule = scheduleMainRef.current;
-          return (
-            schedule?.querySelector<HTMLButtonElement>("[data-sc5-conflict-trigger]") ??
-            schedule?.querySelector<HTMLButtonElement>('[data-sc5-agenda-event][aria-pressed="true"]') ??
-            schedule
+          const headerConflict = schedule?.querySelector<HTMLButtonElement>(
+            "[data-sc5-header-conflict-action]",
           );
+          const dayConflict = schedule?.querySelector<HTMLButtonElement>(
+            "[data-sc5-conflict-trigger]",
+          );
+          const activeAgendaEvent = schedule?.querySelector<HTMLButtonElement>(
+            '[data-sc5-agenda-event][aria-pressed="true"]',
+          );
+          const selectedGridEvent = schedule?.querySelector<HTMLButtonElement>(
+            '[data-sc5-event-id][data-selected="true"]',
+          );
+          const orderedReplacements =
+            sheetTriggerKind === "header-conflict"
+              ? [
+                  headerConflict,
+                  dayConflict,
+                  activeAgendaEvent,
+                  selectedGridEvent,
+                  bannerUndoButtonRef.current,
+                  schedule,
+                ]
+              : [
+                  dayConflict,
+                  headerConflict,
+                  activeAgendaEvent,
+                  selectedGridEvent,
+                  bannerUndoButtonRef.current,
+                  schedule,
+                ];
+
+          return resolveFirstVisibleFocusable([
+            sheetTriggerEl,
+            ...orderedReplacements,
+          ]);
         }}
-        onOpenChange={setMobileSheetOpen}
+        onOpenChange={handleMobileSheetOpenChange}
       >
         <ConflictInspectorContent
           {...baseInspectorProps}
@@ -1614,7 +1693,7 @@ export function SchedulerPreviewApp({
           confirmButtonRef={confirmButtonRef}
           undoButtonRef={undoButtonRef}
           showCloseButton
-          onClose={() => setMobileSheetOpen(false)}
+          onClose={() => handleMobileSheetOpenChange(false)}
         />
       </MobileInspectorSheet>
     </div>

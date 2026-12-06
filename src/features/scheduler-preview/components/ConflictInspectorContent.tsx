@@ -30,6 +30,8 @@ import type {
   TimedOccurrence,
   UndoRescheduleRecord,
 } from "../types";
+import { PreviewButton } from "./primitives/PreviewButton";
+import { PreviewStatusBanner } from "./primitives/PreviewStatusBanner";
 
 export interface ConflictInspectorContentProps {
   readonly copy: SchedulerCopy;
@@ -205,14 +207,13 @@ export function ConflictInspectorContent({
             </h2>
           </div>
           {showCloseButton && onClose ? (
-            <button
-              type="button"
+            <PreviewButton
+              variant="icon"
               onClick={onClose}
               aria-label={copy.controls.closeInspector}
-              className="sc5-focus-ring sc5-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] text-[var(--sc5-text-secondary)] hover:bg-[var(--sc5-surface-hover)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </PreviewButton>
           ) : null}
         </div>
 
@@ -232,14 +233,10 @@ export function ConflictInspectorContent({
           ))}
         </ul>
 
-        <button
-          type="button"
-          onClick={onLoadFixture}
-          className="sc5-focus-ring sc5-press sc5-btn-primary flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--sc5-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)]"
-        >
+        <PreviewButton variant="primary" fullWidth onClick={onLoadFixture}>
           <Database className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{copy.controls.loadFixture}</span>
-        </button>
+        </PreviewButton>
       </div>
     );
   }
@@ -258,14 +255,13 @@ export function ConflictInspectorContent({
             </h2>
           </div>
           {showCloseButton && onClose ? (
-            <button
-              type="button"
+            <PreviewButton
+              variant="icon"
               onClick={onClose}
               aria-label={copy.controls.closeInspector}
-              className="sc5-focus-ring sc5-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] text-[var(--sc5-text-secondary)] hover:bg-[var(--sc5-surface-hover)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </PreviewButton>
           ) : null}
         </div>
 
@@ -299,14 +295,13 @@ export function ConflictInspectorContent({
             </h2>
           </div>
           {showCloseButton && onClose ? (
-            <button
-              type="button"
+            <PreviewButton
+              variant="icon"
               onClick={onClose}
               aria-label={copy.controls.closeInspector}
-              className="sc5-focus-ring sc5-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] text-[var(--sc5-text-secondary)] hover:bg-[var(--sc5-surface-hover)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </PreviewButton>
           ) : null}
         </div>
         <p className="text-sm leading-relaxed text-[var(--sc5-text-secondary)]">
@@ -397,23 +392,23 @@ export function ConflictInspectorContent({
         </div>
 
         {showCloseButton && onClose ? (
-          <button
-            type="button"
+          <PreviewButton
+            variant="icon"
             onClick={onClose}
             aria-label={copy.controls.closeInspector}
-            className="sc5-focus-ring sc5-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] text-[var(--sc5-text-secondary)] transition-colors hover:bg-[var(--sc5-surface-hover)] hover:text-[var(--sc5-text)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
-          </button>
+          </PreviewButton>
         ) : null}
       </div>
 
       {/* Conflict state (computed from intersecting intervals) */}
       {occurrenceConflict && conflictCounterpart ? (
         <div className="space-y-4">
-          <section
-            aria-label={copy.inspector.conflictHeading}
-            className="rounded-xl border border-[var(--sc5-conflict-border)] bg-[var(--sc5-conflict-surface)] p-4"
+          <PreviewStatusBanner
+            compact
+            tone="conflict"
+            ariaLabel={copy.inspector.conflictHeading}
           >
             <div className="flex items-center gap-2 text-sm font-semibold text-[var(--sc5-conflict-heading)]">
               <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -446,7 +441,7 @@ export function ConflictInspectorContent({
                 </p>
               </div>
             ) : null}
-          </section>
+          </PreviewStatusBanner>
 
           <OverlapMiniTimeline
             first={selectedOccurrence}
@@ -541,14 +536,14 @@ export function ConflictInspectorContent({
 
               {!hasStickyConflictFooter ? (
                 <>
-                  <button
+                  <PreviewButton
                     ref={confirmButtonRef}
-                    type="button"
+                    variant="primary"
+                    fullWidth
                     onClick={() => onConfirmReschedule(proposal)}
-                    className="sc5-focus-ring sc5-press sc5-btn-primary flex min-h-11 w-full items-center justify-center rounded-full bg-[var(--sc5-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)]"
                   >
                     {copy.inspector.confirmMoveAction}
-                  </button>
+                  </PreviewButton>
 
                   <p className="text-xs leading-relaxed text-[var(--sc5-text-muted)]">
                     {copy.inspector.classStaysNotice}
@@ -568,9 +563,12 @@ export function ConflictInspectorContent({
         </div>
       ) : isRecentRescheduleDay && lastReschedule ? (
         /* Conflict resolved confirmation + undo */
-        <section
-          aria-label={copy.inspector.conflictResolvedHeading}
-          className="sc5-banner-motion space-y-3 rounded-xl border border-[var(--sc5-resolved-border)] bg-[var(--sc5-resolved-surface)] p-4"
+        <PreviewStatusBanner
+          compact
+          tone="resolved"
+          animated
+          ariaLabel={copy.inspector.conflictResolvedHeading}
+          className="space-y-3"
         >
           <div className="flex items-center gap-2 text-sm font-semibold text-[var(--sc5-resolved-heading)]">
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -610,17 +608,17 @@ export function ConflictInspectorContent({
             </span>
           </div>
           {!hasStickyResolvedFooter ? (
-            <button
+            <PreviewButton
               ref={undoButtonRef}
-              type="button"
+              variant="resolved"
+              fullWidth
               onClick={onUndoReschedule}
-              className="sc5-focus-ring sc5-press sc5-raised-pill flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--sc5-resolved-border)] bg-[var(--sc5-surface)] px-4 py-2 text-sm font-semibold text-[var(--sc5-text)] transition-colors hover:bg-[var(--sc5-surface-subtle)]"
             >
               <Undo2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{copy.inspector.undoMoveAction}</span>
-            </button>
+            </PreviewButton>
           ) : null}
-        </section>
+        </PreviewStatusBanner>
       ) : (
         /* Zero-conflict state */
         <section
@@ -669,14 +667,14 @@ export function ConflictInspectorContent({
               </span>
             </span>
           </div>
-          <button
+          <PreviewButton
             ref={confirmButtonRef}
-            type="button"
+            variant="primary"
+            fullWidth
             onClick={() => onConfirmReschedule(proposal)}
-            className="sc5-focus-ring sc5-press sc5-btn-primary flex min-h-11 w-full items-center justify-center rounded-full bg-[var(--sc5-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)]"
           >
             {copy.inspector.confirmMoveAction}
-          </button>
+          </PreviewButton>
         </div>
       ) : hasStickyResolvedFooter && lastReschedule ? (
         <div
@@ -707,15 +705,15 @@ export function ConflictInspectorContent({
               </span>
             </span>
           </div>
-          <button
+          <PreviewButton
             ref={undoButtonRef}
-            type="button"
+            variant="resolved"
+            fullWidth
             onClick={onUndoReschedule}
-            className="sc5-focus-ring sc5-press sc5-raised-pill flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--sc5-resolved-border)] bg-[var(--sc5-surface)] px-4 py-2 text-sm font-semibold text-[var(--sc5-text)] transition-colors hover:bg-[var(--sc5-surface-subtle)]"
           >
             <Undo2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{copy.inspector.undoMoveAction}</span>
-          </button>
+          </PreviewButton>
         </div>
       ) : null}
     </div>

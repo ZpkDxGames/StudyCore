@@ -517,6 +517,10 @@ body:has(.sc5-root[data-sc5-theme="oled"]) {
   box-shadow: var(--sc5-shadow-popover);
 }
 
+.sc5-sheet-surface {
+  background-color: var(--sc5-surface);
+}
+
 @supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
   .sc5-chrome,
   .sc5-control-group {
@@ -535,7 +539,8 @@ body:has(.sc5-root[data-sc5-theme="oled"]) {
 @media (prefers-reduced-transparency: reduce) {
   .sc5-chrome,
   .sc5-control-group,
-  .sc5-popover-surface {
+  .sc5-popover-surface,
+  .sc5-sheet-surface {
     background-color: var(--sc5-surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -546,6 +551,7 @@ body:has(.sc5-root[data-sc5-theme="oled"]) {
   .sc5-chrome,
   .sc5-control-group,
   .sc5-popover-surface,
+  .sc5-sheet-surface,
   .sc5-panel,
   .sc5-sheet-sticky-footer {
     background-color: Canvas;
