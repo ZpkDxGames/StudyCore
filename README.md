@@ -1,53 +1,54 @@
-# StudyCore 5.0 beta
+# StudyCore
 
-StudyCore é uma aplicação web em português brasileiro para organizar a rotina universitária. A beta apresenta a semana em uma grade no computador e destaca a agenda do dia no celular. O projeto foi desenvolvido para a disciplina de **Engenharia de Prompt**, com implementação assistida pelo Google Antigravity e revisão humana.
+**Organização acadêmica, da semana à próxima entrega.**
 
-- [Demonstração 5.0 beta na Vercel](https://study-core-git-redesign-50-beta-zpkdxgames-projects.vercel.app/scheduler-preview) — a prévia pode exigir acesso autorizado. A execução local abaixo não exige conta no aplicativo.
-- [Código da beta demonstrada](https://github.com/ZpkDxGames/StudyCore/commit/389dff725ba77db5a64206e125bcabb662cbdbd6) — revisão usada nas capturas, publicada na branch `redesign/5.0-beta`.
+Planeje aulas e blocos de estudo, acompanhe prazos e entenda seu desempenho em um só lugar. O StudyCore foi desenvolvido em português brasileiro como projeto de **Engenharia de Prompt**, com o Google Antigravity e revisão humana.
 
-![Grade semanal da beta com dados fictícios e um conflito sinalizado](docs/evidence/5.0/planejar-desktop.png)
+**5.0 beta** · Next.js · TypeScript · MIT
 
-## O que testar
+[**Abrir demonstração pública ↗**](https://study-core-eight.vercel.app/scheduler-preview) · [Roteiro de demonstração](#demonstração-em-um-minuto) · [Como o projeto foi desenvolvido](#engenharia-de-prompt)
 
-1. Abra `/scheduler-preview` e selecione **Carregar semana fictícia**. Os dados são exemplos, não registros reais.
-2. Em **Planejar**, abra o aviso de conflito, mova o bloco de estudo sugerido e use **Desfazer** para recuperar o horário anterior.
-3. Visite **Atividades**, **Avaliações**, **Disciplinas**, **Estudos** e **Desempenho**. Na amostra de notas, compare `0,00` com `—` (sem nota).
-4. Reduza a largura da janela para experimentar a agenda diária e a navegação compacta. Veja as capturas de [agenda no celular](docs/evidence/5.0/agenda-mobile.png) e [desempenho no computador](docs/evidence/5.0/desempenho-desktop.png), geradas em Chromium com o código da beta e dados fictícios.
+![Planejador semanal do StudyCore com aulas, blocos de estudo e um conflito sinalizado](docs/evidence/5.0/planejar-desktop.png)
 
-**Escopo da beta:** a experiência em `/scheduler-preview` usa dados temporários e não substitui as páginas com armazenamento real. A versão anterior continua disponível na raiz `/`: disciplinas, atividades, avaliações, calendário mensal, estudos, desempenho e configurações. Dados dessa versão ficam no navegador da mesma origem; faça backup JSON em **Configurações** antes de limpar dados ou mudar de navegador. Os avanços posteriores de Configurações e backup 5.0 em IndexedDB foram validados à parte e não fazem parte desta entrega publicada.
+*Grade semanal no desktop, com dados fictícios. Veja também a [agenda no celular](docs/evidence/5.0/agenda-mobile.png) e os [gráficos de desempenho](docs/evidence/5.0/desempenho-desktop.png).*
 
-## Execução local
+## Demonstração em um minuto
 
-Requer Node.js **24 ou superior** e npm. Após baixar ou clonar o repositório:
+1. Na [demonstração pública](https://study-core-eight.vercel.app/scheduler-preview), selecione **Carregar semana fictícia**. Nenhum cadastro no aplicativo é necessário.
+2. Em **Planejar**, abra um conflito. Mova o bloco de estudo sugerido e use **Desfazer** para voltar ao horário anterior.
+3. Em **Desempenho**, carregue a amostra de notas. Compare **0,00** com **—** (sem nota). No celular, experimente a agenda do dia e o menu compacto.
+
+> **O que está publicado:** a beta usa dados temporários para demonstrar os fluxos. A [versão com dados salvos no navegador](https://study-core-eight.vercel.app/) continua disponível na raiz, com backup JSON em **Configurações**. A integração experimental de backup 5.0 com IndexedDB não foi publicada.
+
+## Engenharia de Prompt
+
+O trabalho foi dividido em etapas de planejamento, implementação e revisão. No Google Antigravity, cada correção partiu de um comportamento observável, especificou o resultado esperado e terminou com um reteste.
+
+**Um caso verificável:** ao voltar da agenda do celular para a grade do desktop, a página saltava de **33 px para 153 px** de rolagem sem mudança de seleção no celular. Depois da correção, a grade voltou aos **33 px**. Um teste de controle confirmou que escolher outro evento na agenda compacta ainda reposiciona a grade quando necessário.
+
+| Evidência | O que mostra |
+| --- | --- |
+| [Prompt inicial](MASTER_PROMPT.md) e [roteiro de prompts](PROMPTS.md) | O pedido inicial de planejamento e os modelos de instrução para cada etapa. |
+| [Requisitos do projeto](PROJECT.md) e [registro de desenvolvimento](DEVELOPMENT_LOG.md) | Escopo, decisões, correções e resultados registrados durante o trabalho. |
+| [Relatório da correção no calendário](docs/redesign/scheduler-5.0/slice-09b-calendar-continuity.md) | Reprodução do salto, comportamento esperado e evidências do reteste. |
+
+A [revisão acadêmica publicada](https://github.com/ZpkDxGames/StudyCore/commit/92dfaf3c09085ebb9d88ad90964fcb3c583b7160) passou em **152 testes automatizados**, além de verificações em Chromium. Isso não substitui testes em aparelho físico ou com leitor de tela.
+
+## Executar localmente
+
+Requer **Node.js 24 ou superior** e npm.
 
 ```bash
+git clone https://github.com/ZpkDxGames/StudyCore.git
+cd StudyCore
 npm ci
 npm run dev
 ```
 
-Abra [localhost:3000/scheduler-preview](http://localhost:3000/scheduler-preview) ou use a porta indicada no terminal. Não é necessário habilitar a rota persistente experimental.
+Abra [localhost:3000/scheduler-preview](http://localhost:3000/scheduler-preview) ou use a porta indicada pelo terminal. Para verificar o projeto: `npm run lint`, `npm run typecheck`, `npm run test` e `npm run build`.
 
-```bash
-npm run lint
-npm run typecheck
-npm run test
-npm run build
-```
+## Arquitetura e documentação
 
-## Arquitetura
+A interface usa Next.js (App Router), React, TypeScript e Tailwind CSS. Zod valida os dados, e Vitest cobre fluxos e regras. A [interface da beta](src/features/scheduler-preview/) é separada das [regras de domínio](src/lib/domain/) e não grava na base da versão anterior.
 
-Next.js (App Router), React, TypeScript e Tailwind CSS compõem a interface; Zod valida dados e Vitest executa os testes. Os recursos da beta ficam separados em [src/features/scheduler-preview/](src/features/scheduler-preview/). As regras de cálculo e datas ficam em [src/lib/domain/](src/lib/domain/); a persistência da aplicação anterior é separada, sem backend ou login.
-
-## Engenharia de Prompt e evidências
-
-O desenvolvimento partiu de uma especificação e de um [prompt inicial de planejamento](MASTER_PROMPT.md). As solicitações foram refinadas com comportamento observado, critérios de aceitação e limites de escopo. Um caso concreto foi a volta da agenda compacta para o desktop: a grade saltava mesmo sem mudança da seleção no celular. O [relatório da correção](docs/redesign/scheduler-5.0/slice-09b-calendar-continuity.md) registra a reprodução, o teste de controle e o reteste.
-
-- [Requisitos do projeto](PROJECT.md), [roteiro de prompts](PROMPTS.md) e [registro de desenvolvimento](DEVELOPMENT_LOG.md).
-- [Documentação e limites da beta 5.0](docs/redesign/scheduler-5.0/README.md).
-- [Histórico de documentação e evidências](docs/HISTORICO.md).
-
-A revisão publicada passou por **152 testes automatizados** e verificações em Chromium. Esses resultados não são uma certificação de acessibilidade nem substituem testes em aparelho físico ou com leitor de tela.
-
-## Licença
-
-[MIT](LICENSE).
+[Documentação da beta](docs/redesign/scheduler-5.0/README.md) · [Histórico do projeto](docs/HISTORICO.md) · [Licença MIT](LICENSE)
