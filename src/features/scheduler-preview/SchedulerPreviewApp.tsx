@@ -36,7 +36,7 @@ import { AssessmentsDailyView } from "./components/AssessmentsDailyView";
 import { AssignmentsDailyView } from "./components/AssignmentsDailyView";
 import { CompactSectionNav } from "./components/CompactSectionNav";
 import { ConflictInspectorContent } from "./components/ConflictInspectorContent";
-import { resolveFirstVisibleFocusable } from "./components/DailyWorkConfirmDialog";
+import { isVisibleFocusableElement } from "./components/DailyWorkConfirmDialog";
 import { MobileInspectorSheet } from "./components/MobileInspectorSheet";
 import { PerformanceAcademicView } from "./components/PerformanceAcademicView";
 import { PreviewButton } from "./components/primitives/PreviewButton";
@@ -220,6 +220,143 @@ function getServerDesktopSnapshot(): boolean {
   return true;
 }
 
+function isDeeplyVisibleFocusable(
+  element: HTMLElement | null | undefined,
+): element is HTMLElement {
+  if (!isVisibleFocusableElement(element)) {
+    return false;
+  }
+  if (
+    typeof window !== "undefined" &&
+    typeof window.getComputedStyle === "function"
+  ) {
+    let ancestor: HTMLElement | null = element.parentElement;
+    while (ancestor) {
+      const style = window.getComputedStyle(ancestor);
+      if (style.display === "none" || style.visibility === "hidden") {
+        return false;
+      }
+      ancestor = ancestor.parentElement;
+    }
+  }
+  return true;
+}
+
+function resolveDeeplyVisibleFocusable(
+  candidates: readonly (HTMLElement | null | undefined)[],
+): HTMLElement | null {
+  for (const candidate of candidates) {
+    if (isDeeplyVisibleFocusable(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+export interface SheetScrollGeometry {
+  readonly scrollTop: number;
+  readonly scrollHeight: number;
+  readonly clientHeight: number;
+  readonly sheetTop: number;
+  readonly sheetBottom: number;
+  readonly headingTop: number;
+  readonly headingBottom: number;
+  readonly stickyFooterTop: number | null;
+}
+
+const SHEET_HEADING_EDGE_PADDING_PX = 16;
+
+/**
+ * Computes the minimal sheet-local scrollTop needed to keep a focused inspector
+ * heading fully visible inside [data-sc5-sheet-surface] without clipping at the
+ * top edge or sitting occluded behind a sticky action footer.
+ */
+export function computeSheetLocalScrollTop(
+  geometry: SheetScrollGeometry,
+): number {
+  const {
+    scrollTop,
+    scrollHeight,
+    clientHeight,
+    sheetTop,
+    sheetBottom,
+    headingTop,
+    headingBottom,
+    stickyFooterTop,
+  } = geometry;
+
+  const sheetHeight = sheetBottom - sheetTop;
+  const headingHeight = headingBottom - headingTop;
+  if (sheetHeight <= 0 || headingHeight <= 0) {
+    return scrollTop;
+  }
+
+  const maxScrollTop =
+    scrollHeight > clientHeight && clientHeight > 0
+      ? Math.max(0, scrollHeight - clientHeight)
+      : Number.POSITIVE_INFINITY;
+
+  const visibleBottom =
+    stickyFooterTop !== null &&
+    stickyFooterTop > sheetTop &&
+    stickyFooterTop < sheetBottom
+      ? stickyFooterTop
+      : sheetBottom;
+
+  const availableHeight = visibleBottom - sheetTop;
+  const edgePadding = Math.min(
+    SHEET_HEADING_EDGE_PADDING_PX,
+    Math.max(0, Math.floor((availableHeight - headingHeight) / 2)),
+  );
+  const safeTop = sheetTop + edgePadding;
+  const safeBottom = visibleBottom - edgePadding;
+
+  if (headingTop < safeTop) {
+    const deltaUp = safeTop - headingTop;
+    return Math.max(0, Math.floor(scrollTop - deltaUp));
+  }
+
+  if (headingBottom > safeBottom) {
+    const neededDown = headingBottom - safeBottom;
+    const maxDownWithoutTopClip = Math.max(0, headingTop - safeTop);
+    const deltaDown = Math.min(neededDown, maxDownWithoutTopClip);
+    return Math.min(maxScrollTop, Math.max(0, Math.ceil(scrollTop + deltaDown)));
+  }
+
+  return scrollTop;
+}
+
+function scrollHeadingIntoSheetViewport(heading: HTMLElement): void {
+  const sheetSurface = heading.closest<HTMLElement>("[data-sc5-sheet-surface]");
+  if (!sheetSurface) {
+    return;
+  }
+
+  const sheetRect = sheetSurface.getBoundingClientRect();
+  const headingRect = heading.getBoundingClientRect();
+  const stickyFooter = sheetSurface.querySelector<HTMLElement>(
+    "[data-sc5-sheet-action-footer]",
+  );
+  const footerRect = stickyFooter?.getBoundingClientRect() ?? null;
+  const stickyFooterTop =
+    footerRect && footerRect.height > 0 ? footerRect.top : null;
+
+  const nextScrollTop = computeSheetLocalScrollTop({
+    scrollTop: sheetSurface.scrollTop,
+    scrollHeight: sheetSurface.scrollHeight,
+    clientHeight: sheetSurface.clientHeight,
+    sheetTop: sheetRect.top,
+    sheetBottom: sheetRect.bottom,
+    headingTop: headingRect.top,
+    headingBottom: headingRect.bottom,
+    stickyFooterTop,
+  });
+
+  if (nextScrollTop !== sheetSurface.scrollTop) {
+    sheetSurface.scrollTop = nextScrollTop;
+  }
+}
+
 export interface SchedulerPreviewAppProps {
   /** Optional initial state override for isolated unit/integration tests. */
   readonly defaultFixtureLoaded?: boolean;
@@ -263,6 +400,7 @@ export function SchedulerPreviewApp({
   const confirmButtonRef = useRef<HTMLButtonElement | null>(null);
   const undoButtonRef = useRef<HTMLButtonElement | null>(null);
   const bannerUndoButtonRef = useRef<HTMLButtonElement | null>(null);
+  const inspectorHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const pendingRescheduleFocusRafRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -672,11 +810,12 @@ export function SchedulerPreviewApp({
         pendingRescheduleFocusRafRef.current = window.requestAnimationFrame(
           () => {
             pendingRescheduleFocusRafRef.current = null;
-            if (undoButtonRef.current?.isConnected) {
-              undoButtonRef.current.focus();
-            } else if (bannerUndoButtonRef.current?.isConnected) {
-              bannerUndoButtonRef.current.focus();
-            }
+            const target = resolveDeeplyVisibleFocusable([
+              undoButtonRef.current,
+              bannerUndoButtonRef.current,
+              scheduleMainRef.current,
+            ]);
+            target?.focus({ preventScroll: true });
           },
         );
       }
@@ -690,11 +829,77 @@ export function SchedulerPreviewApp({
       cancelPendingRescheduleFocus();
       pendingRescheduleFocusRafRef.current = window.requestAnimationFrame(() => {
         pendingRescheduleFocusRafRef.current = null;
-        if (confirmButtonRef.current?.isConnected) {
-          confirmButtonRef.current.focus();
-        } else {
-          scheduleMainRef.current?.focus();
+        const schedule = scheduleMainRef.current;
+        const target = resolveDeeplyVisibleFocusable([
+          confirmButtonRef.current,
+          schedule?.querySelector<HTMLButtonElement>(
+            "[data-sc5-header-conflict-action]",
+          ),
+          schedule?.querySelector<HTMLButtonElement>(
+            "[data-sc5-conflict-trigger]",
+          ),
+          schedule,
+        ]);
+        target?.focus({ preventScroll: true });
+      });
+    }
+  }, [cancelPendingRescheduleFocus]);
+
+  const handleSelectMovedEvent = useCallback(() => {
+    const moved = state.lastReschedule;
+    if (!moved) {
+      return;
+    }
+    dispatch({
+      type: "SELECT_OCCURRENCE",
+      occurrenceId: moved.occurrenceId,
+      date: moved.date,
+    });
+    if (typeof window !== "undefined") {
+      cancelPendingRescheduleFocus();
+      pendingRescheduleFocusRafRef.current = window.requestAnimationFrame(() => {
+        pendingRescheduleFocusRafRef.current = null;
+        const target = resolveDeeplyVisibleFocusable([
+          inspectorHeadingRef.current,
+          bannerUndoButtonRef.current,
+          scheduleMainRef.current,
+        ]);
+        if (target && target === inspectorHeadingRef.current) {
+          scrollHeadingIntoSheetViewport(target);
         }
+        target?.focus({ preventScroll: true });
+      });
+    }
+  }, [cancelPendingRescheduleFocus, state.lastReschedule]);
+
+  const handleCloseDesktopInspector = useCallback(() => {
+    dispatch({ type: "CLEAR_SELECTED_OCCURRENCE" });
+    if (typeof window !== "undefined") {
+      cancelPendingRescheduleFocus();
+      pendingRescheduleFocusRafRef.current = window.requestAnimationFrame(() => {
+        pendingRescheduleFocusRafRef.current = null;
+        const active =
+          typeof document !== "undefined" ? document.activeElement : null;
+        const focusOrphaned =
+          active === null ||
+          active === document.body ||
+          active === document.documentElement ||
+          !active.isConnected;
+        if (!focusOrphaned) {
+          return;
+        }
+        const schedule = scheduleMainRef.current;
+        const target = resolveDeeplyVisibleFocusable([
+          bannerUndoButtonRef.current,
+          schedule?.querySelector<HTMLButtonElement>(
+            "[data-sc5-header-conflict-action]",
+          ),
+          schedule?.querySelector<HTMLButtonElement>(
+            "[data-sc5-conflict-trigger]",
+          ),
+          schedule,
+        ]);
+        target?.focus({ preventScroll: true });
       });
     }
   }, [cancelPendingRescheduleFocus]);
@@ -1219,11 +1424,12 @@ export function SchedulerPreviewApp({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  {state.lastReschedule ? (
+                  {state.lastReschedule && !effectiveSheetOpen ? (
                     <PreviewButton
                       ref={bannerUndoButtonRef}
                       variant="secondary"
                       size="sm"
+                      data-sc5-undo-action="banner"
                       onClick={handleUndoReschedule}
                       className="bg-[var(--sc5-surface)] hover:bg-[var(--sc5-surface-subtle)]"
                     >
@@ -1252,13 +1458,20 @@ export function SchedulerPreviewApp({
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--sc5-resolved-heading)]">
                     <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{copy.grid.weekZeroConflictsStatus}</span>
+                    <span>{copy.inspector.conflictResolvedHeading}</span>
                   </span>
                   <span aria-hidden="true" className="text-[var(--sc5-resolved-ink)] opacity-60">
                     ·
                   </span>
                   <span className="font-medium text-[var(--sc5-resolved-ink)]">
-                    <strong>{state.lastReschedule.title}</strong> movido para{" "}
+                    {copy.grid.weekZeroConflictsStatus}
+                  </span>
+                  <span aria-hidden="true" className="text-[var(--sc5-resolved-ink)] opacity-60">
+                    ·
+                  </span>
+                  <span className="font-medium text-[var(--sc5-resolved-ink)]">
+                    {copy.inspector.newTimePrefix}{" "}
+                    <strong>{state.lastReschedule.title}</strong>:{" "}
                     <span className="font-semibold tabular-nums">
                       {formatTimeRange24h(
                         state.lastReschedule.newStartMinutes,
@@ -1267,15 +1480,18 @@ export function SchedulerPreviewApp({
                     </span>
                   </span>
                 </div>
-                <PreviewButton
-                  ref={bannerUndoButtonRef}
-                  variant="resolved"
-                  size="sm"
-                  onClick={handleUndoReschedule}
-                >
-                  <Undo2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{copy.inspector.undoMoveAction}</span>
-                </PreviewButton>
+                {!effectiveSheetOpen ? (
+                  <PreviewButton
+                    ref={bannerUndoButtonRef}
+                    variant="resolved"
+                    size="sm"
+                    data-sc5-undo-action="banner"
+                    onClick={handleUndoReschedule}
+                  >
+                    <Undo2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{copy.inspector.undoMoveAction}</span>
+                  </PreviewButton>
+                ) : null}
               </PreviewStatusBanner>
             ) : (
               <PreviewStatusBanner
@@ -1381,10 +1597,15 @@ export function SchedulerPreviewApp({
             >
               <ConflictInspectorContent
                 {...baseInspectorProps}
+                showUndoAction={false}
+                compactChangeSummary
                 confirmButtonRef={isDesktop ? confirmButtonRef : undefined}
-                undoButtonRef={isDesktop ? undoButtonRef : undefined}
+                headingRef={isDesktop ? inspectorHeadingRef : undefined}
+                onSelectMovedEvent={
+                  state.lastReschedule ? handleSelectMovedEvent : undefined
+                }
                 showCloseButton={state.selectedOccurrenceId !== null}
-                onClose={() => dispatch({ type: "CLEAR_SELECTED_OCCURRENCE" })}
+                onClose={handleCloseDesktopInspector}
               />
             </aside>
           </div>
@@ -1665,10 +1886,10 @@ export function SchedulerPreviewApp({
             sheetTriggerKind === "header-conflict"
               ? [
                   headerConflict,
+                  bannerUndoButtonRef.current,
                   dayConflict,
                   activeAgendaEvent,
                   selectedGridEvent,
-                  bannerUndoButtonRef.current,
                   schedule,
                 ]
               : [
@@ -1680,7 +1901,7 @@ export function SchedulerPreviewApp({
                   schedule,
                 ];
 
-          return resolveFirstVisibleFocusable([
+          return resolveDeeplyVisibleFocusable([
             sheetTriggerEl,
             ...orderedReplacements,
           ]);
@@ -1690,8 +1911,14 @@ export function SchedulerPreviewApp({
         <ConflictInspectorContent
           {...baseInspectorProps}
           stickyActionFooter
+          showUndoAction
+          compactChangeSummary
           confirmButtonRef={confirmButtonRef}
           undoButtonRef={undoButtonRef}
+          headingRef={inspectorHeadingRef}
+          onSelectMovedEvent={
+            state.lastReschedule ? handleSelectMovedEvent : undefined
+          }
           showCloseButton
           onClose={() => handleMobileSheetOpenChange(false)}
         />

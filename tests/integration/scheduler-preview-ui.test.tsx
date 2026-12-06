@@ -4,7 +4,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { computeDropdownViewportLayout } from "@/features/scheduler-preview/components/CompactSectionNav";
 import { PreviewSheetSurface } from "@/features/scheduler-preview/components/primitives/PreviewSheetSurface";
-import { SchedulerPreviewApp } from "@/features/scheduler-preview/SchedulerPreviewApp";
+import {
+  computeSheetLocalScrollTop,
+  SchedulerPreviewApp,
+} from "@/features/scheduler-preview/SchedulerPreviewApp";
 
 function mockViewportWidth(widthPx: number) {
   Object.defineProperty(window, "matchMedia", {
@@ -301,6 +304,7 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
     const jumpBtn = container.querySelector<HTMLButtonElement>("[data-sc5-header-conflict-action]");
     expect(jumpBtn).not.toBeNull();
     await act(async () => {
+      jumpBtn!.focus();
       jumpBtn!.click();
     });
 
@@ -308,20 +312,29 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
     expect(dialog).not.toBeNull();
     expect(dialog?.querySelector("[data-sc5-before-after]")?.textContent).toContain("16:00–17:30");
 
-    // Resolve inside sheet and close -> focus returns cleanly to active agenda event
+    // Resolve inside sheet and close -> header conflict trigger was replaced by the sole Plan banner Undo button
     const moveBtn = findButtonByText(dialog!, "Mover bloco de estudo");
     expect(moveBtn).not.toBeNull();
     await act(async () => {
+      moveBtn!.focus();
       moveBtn!.click();
     });
     const closeBtn = dialog!.querySelector<HTMLButtonElement>('[aria-label="Fechar detalhes"]');
     expect(closeBtn).not.toBeNull();
     await act(async () => {
+      closeBtn!.focus();
       closeBtn!.click();
     });
-    const target = container.querySelector('[data-sc5-agenda-event="class-lab-dados"][aria-pressed="true"]');
-    expect(target).not.toBeNull();
-    await vi.waitFor(() => expect(document.activeElement).toBe(target));
+    const bannerUndo = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-undo-action="banner"]',
+    );
+    expect(bannerUndo).not.toBeNull();
+    expect(document.querySelectorAll("[data-sc5-undo-action]")).toHaveLength(1);
+    await vi.waitFor(() => {
+      expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+      expect(document.activeElement).toBe(bannerUndo);
+      expect(document.activeElement?.isConnected).toBe(true);
+    });
   });
 
   it("keeps week grid, day panel, inspector, and single status slot mounted without remount flashes across day clicks, rapid week nav, move, and undo", async () => {
@@ -2470,15 +2483,22 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
 
     expect(
       sheet.querySelector('[data-sc5-status-tone="resolved"]'),
+    ).toBeNull();
+    expect(
+      sheet.querySelector('[data-sc5-last-move-note="other"]'),
     ).not.toBeNull();
     const resolvedHeaderBanner = container.querySelector<HTMLElement>(
       '[data-sc5-week-status="clear"][data-sc5-status-tone="resolved"]',
     )!;
     expect(resolvedHeaderBanner).not.toBeNull();
+    expect(
+      resolvedHeaderBanner.querySelector("[data-sc5-undo-action]"),
+    ).toBeNull();
+    expect(document.querySelectorAll("[data-sc5-undo-action]")).toHaveLength(1);
     expect(document.querySelectorAll('[role="status"]')).toHaveLength(1);
 
     const undoBtn = sheet.querySelector<HTMLButtonElement>(
-      '[data-sc5-sheet-action-footer="undo"] [data-sc5-button-variant="resolved"]',
+      '[data-sc5-sheet-action-footer="undo"] [data-sc5-undo-action="sheet"][data-sc5-button-variant="resolved"]',
     )!;
     expect(undoBtn).not.toBeNull();
     await act(async () => {
@@ -2587,16 +2607,20 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
 
     expect(
       aside.querySelector('[data-sc5-status-tone="resolved"]'),
-    ).not.toBeNull();
+    ).toBeNull();
+    expect(aside.querySelector("[data-sc5-undo-action]")).toBeNull();
     expect(
-      container.querySelector(
-        '[data-sc5-week-status="clear"][data-sc5-status-tone="resolved"]',
-      ),
+      aside.querySelector('[data-sc5-last-move-note="other"]'),
     ).not.toBeNull();
+    const resolvedBanner = container.querySelector<HTMLElement>(
+      '[data-sc5-week-status="clear"][data-sc5-status-tone="resolved"]',
+    )!;
+    expect(resolvedBanner).not.toBeNull();
+    expect(document.querySelectorAll("[data-sc5-undo-action]")).toHaveLength(1);
     expect(document.querySelectorAll('[role="status"]')).toHaveLength(1);
 
-    const undoBtn = aside.querySelector<HTMLButtonElement>(
-      '[data-sc5-button-variant="resolved"]',
+    const undoBtn = resolvedBanner.querySelector<HTMLButtonElement>(
+      '[data-sc5-undo-action="banner"][data-sc5-button-variant="resolved"]',
     )!;
     expect(undoBtn).not.toBeNull();
     await act(async () => {
@@ -2711,5 +2735,461 @@ describe("SchedulerPreviewApp isolated conflict -> move -> undo workflow", () =>
       expect(document.querySelector("[data-sc5-sheet-surface]")).toBeNull();
       expect(document.activeElement).toBe(userTargetEl);
     });
+  });
+
+  it("keeps single-owner Undo in the desktop Plan banner, neutral pt-BR copy, primary event details with moved-event navigation, and unrelated event isolation", async () => {
+    mockViewportWidth(1440);
+    await act(async () => {
+      root.render(<SchedulerPreviewApp defaultFixtureLoaded />);
+    });
+
+    const aside = container.querySelector<HTMLElement>(
+      'aside[aria-label="Detalhes do compromisso e resolução de conflitos"]',
+    )!;
+    const confirmBtn = aside.querySelector<HTMLButtonElement>(
+      '[data-sc5-button-variant="primary"]',
+    )!;
+    await act(async () => {
+      confirmBtn.focus();
+      confirmBtn.click();
+    });
+
+    // 1. Neutral pt-BR copy (no hard-coded gendered "movido") and strictly 1 polite announcer
+    const liveRegions = document.querySelectorAll(
+      '[role="status"][aria-live="polite"]',
+    );
+    expect(liveRegions).toHaveLength(1);
+    const liveText = liveRegions[0]?.textContent ?? "";
+    expect(liveText).toContain("Novo horário de Revisão de cálculo: 16:00–17:30");
+    expect(liveText.toLowerCase()).not.toContain("movido");
+    expect((container.textContent ?? "").toLowerCase()).not.toContain("movido");
+
+    // 2. Single persistent Undo in Plan header banner, 0 competing Undo or green card in desktop aside
+    const allUndoButtons = document.querySelectorAll("[data-sc5-undo-action]");
+    expect(allUndoButtons).toHaveLength(1);
+    const bannerUndo = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-week-status="clear"] [data-sc5-undo-action="banner"]',
+    )!;
+    expect(bannerUndo).not.toBeNull();
+    expect(aside.querySelector("[data-sc5-undo-action]")).toBeNull();
+    expect(aside.querySelector('[data-sc5-status-tone="resolved"]')).toBeNull();
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(bannerUndo);
+    });
+
+    // 3. Details remain about the selected event (Laboratório de dados) with compact note for Revisão de cálculo
+    expect(aside.querySelector("h2")?.textContent).toBe("Laboratório de dados");
+    expect(
+      aside.querySelector("[data-sc5-inspector-subject]")?.textContent,
+    ).toBe("Banco de Dados");
+    expect(aside.querySelector("[data-sc5-inspector-time]")?.textContent).toContain(
+      "14:00–16:00",
+    );
+    expect(aside.textContent).toContain("Horário livre de conflitos");
+
+    const otherNote = aside.querySelector<HTMLElement>(
+      '[data-sc5-last-move-note="other"]',
+    )!;
+    expect(otherNote).not.toBeNull();
+    expect(otherNote.textContent).toContain("Revisão de cálculo");
+    expect(otherNote.textContent).toContain("13:30–15:00");
+    expect(otherNote.textContent).toContain("16:00–17:30");
+
+    // 4. Real navigation from the compact note to the moved event updates details + keeps valid focus
+    const inspectMovedBtn = otherNote.querySelector<HTMLButtonElement>(
+      "[data-sc5-inspect-moved-event]",
+    )!;
+    expect(inspectMovedBtn).not.toBeNull();
+    expect(inspectMovedBtn.textContent).toContain(
+      "Ver detalhes de Revisão de cálculo",
+    );
+    await act(async () => {
+      inspectMovedBtn.focus();
+      inspectMovedBtn.click();
+    });
+
+    const movedHeading = aside.querySelector("h2")!;
+    expect(movedHeading.textContent).toBe("Revisão de cálculo");
+    expect(
+      aside.querySelector("[data-sc5-inspector-subject]")?.textContent,
+    ).toBe("Cálculo II");
+    expect(aside.querySelector("[data-sc5-inspector-time]")?.textContent).toContain(
+      "16:00–17:30",
+    );
+    expect(aside.querySelector('[data-sc5-last-move-note="self"]')).not.toBeNull();
+    expect(aside.querySelector('[data-sc5-last-move-note="other"]')).toBeNull();
+    expect(document.querySelectorAll("[data-sc5-undo-action]")).toHaveLength(1);
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(movedHeading);
+      expect(aside.contains(document.activeElement)).toBe(true);
+    });
+
+    // 5. Unrelated event on the same day (Wed 09:00 Cálculo II) shows zero last-move note
+    const wedMorningClass = container.querySelector<HTMLButtonElement>(
+      'button[data-sc5-event-id="class-calculo-wed"]',
+    )!;
+    await act(async () => {
+      wedMorningClass.click();
+    });
+    expect(aside.querySelector("h2")?.textContent).toBe("Cálculo II");
+    expect(aside.querySelector("[data-sc5-inspector-time]")?.textContent).toContain(
+      "09:00–10:30",
+    );
+    expect(aside.querySelector("[data-sc5-last-move-note]")).toBeNull();
+    expect(document.querySelectorAll("[data-sc5-undo-action]")).toHaveLength(1);
+
+    // 6. Unrelated event on Monday Dec 7 with the same title ("Revisão de cálculo") shows zero last-move note while Undo stays available
+    const monStudyBlock = container.querySelector<HTMLButtonElement>(
+      'button[data-sc5-event-id="study-revisao-mon"]',
+    )!;
+    await act(async () => {
+      monStudyBlock.click();
+    });
+    expect(aside.querySelector("h2")?.textContent).toBe("Revisão de cálculo");
+    expect(aside.querySelector("[data-sc5-inspector-time]")?.textContent).toContain(
+      "13:00–14:00",
+    );
+    expect(aside.querySelector("[data-sc5-last-move-note]")).toBeNull();
+    expect(document.querySelectorAll("[data-sc5-undo-action]")).toHaveLength(1);
+
+    // 7. Clicking the Plan banner Undo from an unrelated event restores Wednesday's conflict and keeps valid focus
+    const activeBannerUndo = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-undo-action="banner"]',
+    )!;
+    await act(async () => {
+      activeBannerUndo.focus();
+      activeBannerUndo.click();
+    });
+    expect(document.querySelectorAll("[data-sc5-undo-action]")).toHaveLength(0);
+    expect(
+      container.querySelector('[data-sc5-week-status="conflict"]'),
+    ).not.toBeNull();
+    expect(liveRegions[0]?.textContent).toContain("13:30–15:00");
+    await vi.waitFor(() => {
+      const headerConflictAction = container.querySelector<HTMLButtonElement>(
+        "[data-sc5-header-conflict-action]",
+      );
+      expect(document.activeElement).toBe(headerConflictAction);
+      expect(document.activeElement).not.toBe(document.body);
+      expect(document.activeElement?.isConnected).toBe(true);
+    });
+  });
+
+  it("hands off the single Undo cleanly between the mobile modal sheet and Plan banner and isolates unrelated events on phone viewports", async () => {
+    mockViewportWidth(390);
+    await act(async () => {
+      root.render(<SchedulerPreviewApp defaultFixtureLoaded />);
+    });
+
+    const headerConflictBtn = container.querySelector<HTMLButtonElement>(
+      "[data-sc5-header-conflict-action]",
+    )!;
+    await act(async () => {
+      headerConflictBtn.focus();
+      headerConflictBtn.click();
+    });
+
+    const sheet = document.querySelector<HTMLElement>(
+      "[data-sc5-sheet-surface]",
+    )!;
+    const moveBtn = sheet.querySelector<HTMLButtonElement>(
+      '[data-sc5-sheet-action-footer="move"] [data-sc5-button-variant="primary"]',
+    )!;
+    await act(async () => {
+      moveBtn.focus();
+      moveBtn.click();
+    });
+
+    // 1. While modal is open: strictly 1 Undo (inside modal sticky footer), 0 behind modal, neutral copy
+    expect(document.querySelectorAll("[data-sc5-undo-action]")).toHaveLength(1);
+    const sheetUndo = sheet.querySelector<HTMLButtonElement>(
+      '[data-sc5-undo-action="sheet"]',
+    )!;
+    expect(sheetUndo).not.toBeNull();
+    expect(
+      container.querySelector('[data-sc5-undo-action="banner"]'),
+    ).toBeNull();
+    expect((sheet.textContent ?? "").toLowerCase()).not.toContain("movido");
+    expect(
+      sheet.querySelector("[data-sc5-inspector-body] h2")?.textContent,
+    ).toBe("Laboratório de dados");
+    expect(
+      sheet.querySelector("[data-sc5-inspector-subject]")?.textContent,
+    ).toBe("Banco de Dados");
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(sheetUndo);
+    });
+
+    // 2. Navigate to moved event inside the open modal: stays inside modal, keeps focus trapped on real inspector heading, switches to "self" note
+    const inspectMovedBtn = sheet.querySelector<HTMLButtonElement>(
+      "[data-sc5-inspect-moved-event]",
+    )!;
+    await act(async () => {
+      inspectMovedBtn.focus();
+      inspectMovedBtn.click();
+    });
+    const inspectorHeading = sheet.querySelector<HTMLHeadingElement>(
+      "[data-sc5-inspector-body] h2",
+    )!;
+    expect(inspectorHeading).not.toBeNull();
+    expect(inspectorHeading.textContent).toBe("Revisão de cálculo");
+    expect(sheet.querySelector('[data-sc5-last-move-note="self"]')).not.toBeNull();
+    expect(document.querySelectorAll("[data-sc5-undo-action]")).toHaveLength(1);
+    await vi.waitFor(() => {
+      expect(sheet.contains(document.activeElement)).toBe(true);
+      expect(document.activeElement).toBe(inspectorHeading);
+    });
+
+    // 3. Dismiss modal via Escape: Plan banner immediately takes over as the single Undo and receives valid return focus
+    await act(async () => {
+      (document.activeElement ?? sheet).dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          code: "Escape",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+    await vi.waitFor(() => {
+      expect(document.querySelector("[data-sc5-sheet-surface]")).toBeNull();
+      const bannerUndo = container.querySelector<HTMLButtonElement>(
+        '[data-sc5-undo-action="banner"]',
+      );
+      expect(bannerUndo).not.toBeNull();
+      expect(document.querySelectorAll("[data-sc5-undo-action]")).toHaveLength(1);
+      expect(document.activeElement).toBe(bannerUndo);
+      expect(document.activeElement?.isConnected).toBe(true);
+    });
+
+    // 4. Open an unrelated Monday event in the phone sheet: zero last-move note, zero misplaced Undo inside sheet or behind modal
+    const monStripBtn = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-strip-day="2026-12-07"]',
+    )!;
+    await act(async () => {
+      monStripBtn.click();
+    });
+    const monAgendaEvent = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-agenda-event="class-calculo-mon"]',
+    )!;
+    await act(async () => {
+      monAgendaEvent.focus();
+      monAgendaEvent.click();
+    });
+    const monSheet = document.querySelector<HTMLElement>(
+      "[data-sc5-sheet-surface]",
+    )!;
+    expect(monSheet).not.toBeNull();
+    expect(
+      monSheet.querySelector("[data-sc5-inspector-body] h2")?.textContent,
+    ).toBe("Cálculo II");
+    expect(monSheet.querySelector("[data-sc5-last-move-note]")).toBeNull();
+    expect(monSheet.querySelector("[data-sc5-undo-action]")).toBeNull();
+    expect(document.querySelectorAll("[data-sc5-undo-action]")).toHaveLength(0);
+
+    // 5. Close Monday's sheet with Escape: focus returns to Monday's event trigger and Plan banner Undo immediately reappears
+    await act(async () => {
+      (document.activeElement ?? monSheet).dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          code: "Escape",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+    await vi.waitFor(() => {
+      expect(document.querySelector("[data-sc5-sheet-surface]")).toBeNull();
+      expect(document.activeElement).toBe(monAgendaEvent);
+      expect(document.querySelectorAll("[data-sc5-undo-action]")).toHaveLength(1);
+    });
+
+    // 6. Click Plan banner Undo: restores conflict and lands focus on connected visible conflict trigger (never BODY)
+    const returnedBannerUndo = container.querySelector<HTMLButtonElement>(
+      '[data-sc5-undo-action="banner"]',
+    )!;
+    await act(async () => {
+      returnedBannerUndo.focus();
+      returnedBannerUndo.click();
+    });
+    expect(document.querySelectorAll("[data-sc5-undo-action]")).toHaveLength(0);
+    expect(
+      container.querySelector('[data-sc5-week-status="conflict"]'),
+    ).not.toBeNull();
+    await vi.waitFor(() => {
+      const restoredAction = container.querySelector<HTMLButtonElement>(
+        "[data-sc5-header-conflict-action]",
+      );
+      expect(document.activeElement).toBe(restoredAction);
+      expect(document.activeElement).not.toBe(document.body);
+      expect(document.activeElement?.isConnected).toBe(true);
+    });
+  });
+
+  it("scrolls only the short-phone sheet just enough to keep the focused inspector heading unclipped without jumping page scroll or sticky-footer occlusion", async () => {
+    mockViewportWidth(390);
+    const scrollToSpy = vi
+      .spyOn(window, "scrollTo")
+      .mockImplementation(() => {});
+    const scrollBySpy = vi
+      .spyOn(window, "scrollBy")
+      .mockImplementation(() => {});
+
+    try {
+      await act(async () => {
+        root.render(
+          <SchedulerPreviewApp defaultFixtureLoaded defaultTheme="dark" />,
+        );
+      });
+
+      const headerConflictBtn = container.querySelector<HTMLButtonElement>(
+        "[data-sc5-header-conflict-action]",
+      )!;
+      await act(async () => {
+        headerConflictBtn.focus();
+        headerConflictBtn.click();
+      });
+
+      const sheet = document.querySelector<HTMLElement>(
+        "[data-sc5-sheet-surface]",
+      )!;
+      const moveBtn = sheet.querySelector<HTMLButtonElement>(
+        '[data-sc5-sheet-action-footer="move"] [data-sc5-button-variant="primary"]',
+      )!;
+      await act(async () => {
+        moveBtn.focus();
+        moveBtn.click();
+      });
+
+      const inspectorHeading = sheet.querySelector<HTMLHeadingElement>(
+        "[data-sc5-inspector-body] h2",
+      )!;
+      const stickyFooter = sheet.querySelector<HTMLElement>(
+        '[data-sc5-sheet-action-footer="undo"]',
+      )!;
+      expect(inspectorHeading).not.toBeNull();
+      expect(stickyFooter).not.toBeNull();
+
+      const makeRect = (
+        left: number,
+        top: number,
+        width: number,
+        height: number,
+      ): DOMRect => ({
+        x: left,
+        y: top,
+        left,
+        top,
+        width,
+        height,
+        right: left + width,
+        bottom: top + height,
+        toJSON: () => ({}),
+      });
+
+      // Reproduce exact 390x400 Chromium geometry: sheet y=56..400, scrollTop=130, heading y=-24.5..3.5, sticky footer y=312..400
+      sheet.scrollTop = 130;
+      Object.defineProperty(sheet, "scrollHeight", {
+        configurable: true,
+        value: 520,
+      });
+      Object.defineProperty(sheet, "clientHeight", {
+        configurable: true,
+        value: 344,
+      });
+      vi.spyOn(sheet, "getBoundingClientRect").mockImplementation(() =>
+        makeRect(0, 56, 390, 344),
+      );
+      vi.spyOn(stickyFooter, "getBoundingClientRect").mockImplementation(() =>
+        makeRect(0, 312, 390, 88),
+      );
+      vi.spyOn(inspectorHeading, "getBoundingClientRect").mockImplementation(
+        () => {
+          const top = 105.5 - sheet.scrollTop;
+          return makeRect(16, top, 320, 28);
+        },
+      );
+
+      // Confirm pre-activation clipped geometry matches the 390x400 repro
+      const clippedBefore = inspectorHeading.getBoundingClientRect();
+      expect(clippedBefore.top).toBe(-24.5);
+      expect(clippedBefore.bottom).toBe(3.5);
+
+      const inspectMovedBtn = sheet.querySelector<HTMLButtonElement>(
+        "[data-sc5-inspect-moved-event]",
+      )!;
+      await act(async () => {
+        inspectMovedBtn.focus();
+        inspectMovedBtn.click();
+      });
+
+      await vi.waitFor(() => {
+        expect(inspectorHeading.textContent).toBe("Revisão de cálculo");
+        expect(document.activeElement).toBe(inspectorHeading);
+        expect(sheet.contains(document.activeElement)).toBe(true);
+        expect(sheet.scrollTop).toBe(33);
+      });
+
+      // Heading is now visibly unclipped inside [sheetTop+16, stickyFooterTop-16] and page scroll never moved
+      const visibleAfter = inspectorHeading.getBoundingClientRect();
+      expect(visibleAfter.top).toBeGreaterThanOrEqual(56 + 16);
+      expect(visibleAfter.bottom).toBeLessThanOrEqual(312 - 16);
+      expect(scrollToSpy).not.toHaveBeenCalled();
+      expect(scrollBySpy).not.toHaveBeenCalled();
+      expect(window.scrollY).toBe(0);
+
+      // Boundary checks for sheet-local scroll math (already visible, sticky-footer occlusion, top clamp, unmeasured no-op)
+      expect(
+        computeSheetLocalScrollTop({
+          scrollTop: 33,
+          scrollHeight: 520,
+          clientHeight: 344,
+          sheetTop: 56,
+          sheetBottom: 400,
+          headingTop: 72.5,
+          headingBottom: 100.5,
+          stickyFooterTop: 312,
+        }),
+      ).toBe(33);
+      expect(
+        computeSheetLocalScrollTop({
+          scrollTop: 0,
+          scrollHeight: 520,
+          clientHeight: 344,
+          sheetTop: 56,
+          sheetBottom: 400,
+          headingTop: 295,
+          headingBottom: 323,
+          stickyFooterTop: 312,
+        }),
+      ).toBe(27);
+      expect(
+        computeSheetLocalScrollTop({
+          scrollTop: 10,
+          scrollHeight: 520,
+          clientHeight: 344,
+          sheetTop: 56,
+          sheetBottom: 400,
+          headingTop: 20,
+          headingBottom: 48,
+          stickyFooterTop: 312,
+        }),
+      ).toBe(0);
+      expect(
+        computeSheetLocalScrollTop({
+          scrollTop: 130,
+          scrollHeight: 0,
+          clientHeight: 0,
+          sheetTop: 0,
+          sheetBottom: 0,
+          headingTop: 0,
+          headingBottom: 0,
+          stickyFooterTop: null,
+        }),
+      ).toBe(130);
+    } finally {
+      scrollToSpy.mockRestore();
+      scrollBySpy.mockRestore();
+    }
   });
 });

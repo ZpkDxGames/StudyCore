@@ -87,6 +87,10 @@ export interface SchedulerCopy {
     readonly noSlotAvailable: string;
     readonly conflictResolvedHeading: string;
     readonly conflictResolvedBody: (title: string, range: string) => string;
+    readonly newTimePrefix: string;
+    readonly lastAdjustmentSelfHeading: string;
+    readonly lastAdjustmentOtherHeading: string;
+    readonly inspectMovedEventAction: (title: string) => string;
     readonly undoMoveAction: string;
     readonly zeroConflictHeading: string;
     readonly zeroConflictBody: string;
@@ -224,7 +228,11 @@ export const PT_BR_COPY: SchedulerCopy = {
       "Não há janela livre suficiente no mesmo dia para realocar este bloco sem novos conflitos.",
     conflictResolvedHeading: "Conflito resolvido",
     conflictResolvedBody: (title, range) =>
-      `${title} foi movido para ${range}. A aula semanal permaneceu no horário original.`,
+      `Novo horário de ${title}: ${range}. A aula semanal permaneceu no horário original.`,
+    newTimePrefix: "Novo horário de",
+    lastAdjustmentSelfHeading: "Último ajuste nesta sessão",
+    lastAdjustmentOtherHeading: "Último ajuste do dia (outro compromisso)",
+    inspectMovedEventAction: (title) => `Ver detalhes de ${title}`,
     undoMoveAction: "Desfazer movimentação",
     zeroConflictHeading: "Horário livre de conflitos",
     zeroConflictBody:
@@ -334,7 +342,7 @@ export const PT_BR_COPY: SchedulerCopy = {
         remainingConflicts === 0
           ? " Conflito do dia resolvido."
           : ` Ainda há ${remainingConflicts} ${remainingConflicts === 1 ? "conflito" : "conflitos"} no dia.`;
-      return `Bloco ${movedTitle} movido para ${newRange}.${conflictPart}${fixedPart}`;
+      return `Novo horário de ${movedTitle}: ${newRange}.${conflictPart}${fixedPart}`;
     },
     undone: (restoredTitle, previousRange, conflictCount) =>
       `Movimentação desfeita. ${restoredTitle} voltou para ${previousRange}${conflictCount > 0 ? ` e ${conflictCount} ${conflictCount === 1 ? "conflito foi restaurado" : "conflitos foram restaurados"}` : ""}.`,

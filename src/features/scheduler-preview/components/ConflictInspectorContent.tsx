@@ -45,11 +45,17 @@ export interface ConflictInspectorContentProps {
   readonly lastReschedule: UndoRescheduleRecord | null;
   readonly showCloseButton: boolean;
   readonly stickyActionFooter?: boolean;
+  /** When false, Undo lives in the Plan header banner so only one actionable Undo exists per context. */
+  readonly showUndoAction?: boolean;
+  /** When true, keeps event details primary and renders the last move as a compact secondary note. */
+  readonly compactChangeSummary?: boolean;
   readonly confirmButtonRef?: RefObject<HTMLButtonElement | null>;
   readonly undoButtonRef?: RefObject<HTMLButtonElement | null>;
+  readonly headingRef?: RefObject<HTMLHeadingElement | null>;
   readonly onLoadFixture: () => void;
   readonly onConfirmReschedule: (proposal: SlotProposal) => void;
   readonly onUndoReschedule: () => void;
+  readonly onSelectMovedEvent?: () => void;
   readonly onClose?: () => void;
 }
 
@@ -183,11 +189,15 @@ export function ConflictInspectorContent({
   lastReschedule,
   showCloseButton,
   stickyActionFooter = false,
+  showUndoAction = true,
+  compactChangeSummary = false,
   confirmButtonRef,
   undoButtonRef,
+  headingRef,
   onLoadFixture,
   onConfirmReschedule,
   onUndoReschedule,
+  onSelectMovedEvent,
   onClose,
 }: ConflictInspectorContentProps) {
   const dateChip = formatInspectorDateChip(selectedDate, copy);
@@ -326,6 +336,21 @@ export function ConflictInspectorContent({
 
   const isRecentRescheduleDay =
     lastReschedule !== null && lastReschedule.date === selectedOccurrence.date;
+  const isSelectedEventMoved =
+    lastReschedule !== null &&
+    (selectedOccurrence.occurrenceId === lastReschedule.occurrenceId ||
+      (selectedOccurrence.itemId === lastReschedule.itemId &&
+        selectedOccurrence.date === lastReschedule.date));
+  const overlapsPreviousRescheduleSlot =
+    isRecentRescheduleDay &&
+    lastReschedule !== null &&
+    selectedOccurrence.startMinutes < lastReschedule.previousEndMinutes &&
+    lastReschedule.previousStartMinutes < selectedOccurrence.endMinutes;
+  const isOtherEventOnRescheduleDay =
+    overlapsPreviousRescheduleSlot && !isSelectedEventMoved;
+  const isResolvedContextForStickyFooter = compactChangeSummary
+    ? isSelectedEventMoved || isOtherEventOnRescheduleDay
+    : isRecentRescheduleDay;
 
   const fixedOccurrence: TimedOccurrence | null =
     occurrenceConflict && conflictCounterpart
@@ -342,8 +367,9 @@ export function ConflictInspectorContent({
   const hasStickyConflictFooter = stickyActionFooter && hasConflictProposal;
   const hasStickyResolvedFooter =
     stickyActionFooter &&
+    showUndoAction &&
     !(occurrenceConflict && conflictCounterpart) &&
-    isRecentRescheduleDay &&
+    isResolvedContextForStickyFooter &&
     lastReschedule !== null;
   const needsBottomPad =
     stickyActionFooter && !hasStickyConflictFooter && !hasStickyResolvedFooter;
@@ -353,15 +379,27 @@ export function ConflictInspectorContent({
       data-sc5-inspector-body
       className={`space-y-4 ${needsBottomPad ? "pb-6" : ""}`}
     >
-      {/* Event header */}
+      {/* Event header: selected event title, subject, and own times stay primary */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[11px] font-semibold tracking-[0.08em] text-[var(--sc5-text-muted)]">
             {copy.inspector.detailsPrefix} / {dateChip}
           </p>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight text-[var(--sc5-text)]">
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            className="sc5-focus-ring mt-1 rounded-md text-xl font-semibold tracking-tight text-[var(--sc5-text)]"
+          >
             {selectedOccurrence.title}
           </h2>
+          {selectedOccurrence.subjectLabel.trim().length > 0 ? (
+            <p
+              data-sc5-inspector-subject
+              className="mt-0.5 text-xs font-semibold text-[var(--sc5-text-secondary)]"
+            >
+              {selectedOccurrence.subjectLabel}
+            </p>
+          ) : null}
 
           {/* Semantic kind + duration badges */}
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -378,7 +416,10 @@ export function ConflictInspectorContent({
           </div>
 
           <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[var(--sc5-text-muted)]">
-            <span className="inline-flex items-center gap-1 tabular-nums text-[var(--sc5-text-secondary)]">
+            <span
+              data-sc5-inspector-time
+              className="inline-flex items-center gap-1 tabular-nums text-[var(--sc5-text-secondary)]"
+            >
               <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {timeRange}
             </span>
@@ -561,8 +602,8 @@ export function ConflictInspectorContent({
             </p>
           )}
         </div>
-      ) : isRecentRescheduleDay && lastReschedule ? (
-        /* Conflict resolved confirmation + undo */
+      ) : !compactChangeSummary && isRecentRescheduleDay && lastReschedule ? (
+        /* Preserved full resolved card for off-pilot consumers (e.g. disabled IDB preview) */
         <PreviewStatusBanner
           compact
           tone="resolved"
@@ -607,11 +648,12 @@ export function ConflictInspectorContent({
               )}
             </span>
           </div>
-          {!hasStickyResolvedFooter ? (
+          {showUndoAction && !hasStickyResolvedFooter ? (
             <PreviewButton
               ref={undoButtonRef}
               variant="resolved"
               fullWidth
+              data-sc5-undo-action="inspector"
               onClick={onUndoReschedule}
             >
               <Undo2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -620,22 +662,119 @@ export function ConflictInspectorContent({
           ) : null}
         </PreviewStatusBanner>
       ) : (
-        /* Zero-conflict state */
-        <section
-          aria-label={copy.inspector.zeroConflictHeading}
-          className="rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] p-4"
-        >
-          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--sc5-text)]">
-            <CheckCircle2
-              className="h-4 w-4 shrink-0 text-[var(--sc5-resolved-heading)]"
-              aria-hidden="true"
-            />
-            <span>{copy.inspector.zeroConflictHeading}</span>
-          </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-[var(--sc5-text-secondary)]">
-            {copy.inspector.zeroConflictBody}
-          </p>
-        </section>
+        /* Primary selected-event zero-conflict state + optional compact secondary last-move note */
+        <div className="space-y-3">
+          <section
+            aria-label={copy.inspector.zeroConflictHeading}
+            className="rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface-subtle)] p-4"
+          >
+            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--sc5-text)]">
+              <CheckCircle2
+                className="h-4 w-4 shrink-0 text-[var(--sc5-resolved-heading)]"
+                aria-hidden="true"
+              />
+              <span>{copy.inspector.zeroConflictHeading}</span>
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--sc5-text-secondary)]">
+              {copy.inspector.zeroConflictBody}
+            </p>
+          </section>
+
+          {compactChangeSummary && isSelectedEventMoved && lastReschedule ? (
+            <div
+              data-sc5-last-move-note="self"
+              className="space-y-2 rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface)] p-3 text-xs"
+            >
+              <p className="text-[10px] font-semibold tracking-[0.08em] uppercase text-[var(--sc5-text-muted)]">
+                {copy.inspector.lastAdjustmentSelfHeading}
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
+                <span className="text-[10px] font-semibold uppercase text-[var(--sc5-text-muted)]">
+                  {copy.inspector.beforeLabel}
+                </span>
+                <span className="text-[var(--sc5-text-muted)] line-through">
+                  {formatTimeRange24h(
+                    lastReschedule.previousStartMinutes,
+                    lastReschedule.previousEndMinutes,
+                  )}
+                </span>
+                <ArrowRight
+                  className="h-3 w-3 shrink-0 text-[var(--sc5-resolved-heading)]"
+                  aria-hidden="true"
+                />
+                <span className="text-[10px] font-semibold uppercase text-[var(--sc5-resolved-heading)]">
+                  {copy.inspector.afterLabel}
+                </span>
+                <span className="font-semibold text-[var(--sc5-text)]">
+                  {formatTimeRange24h(
+                    lastReschedule.newStartMinutes,
+                    lastReschedule.newEndMinutes,
+                  )}
+                </span>
+              </div>
+            </div>
+          ) : compactChangeSummary &&
+            isOtherEventOnRescheduleDay &&
+            lastReschedule ? (
+            <div
+              data-sc5-last-move-note="other"
+              className="space-y-2 rounded-xl border border-[var(--sc5-border)] bg-[var(--sc5-surface)] p-3 text-xs"
+            >
+              <p className="text-[10px] font-semibold tracking-[0.08em] uppercase text-[var(--sc5-text-muted)]">
+                {copy.inspector.lastAdjustmentOtherHeading}
+              </p>
+              <p className="leading-relaxed text-[var(--sc5-text-secondary)]">
+                {copy.inspector.newTimePrefix}{" "}
+                <strong className="text-[var(--sc5-text)]">
+                  {lastReschedule.title}
+                </strong>
+                :{" "}
+                <span className="font-semibold tabular-nums text-[var(--sc5-text)]">
+                  {formatTimeRange24h(
+                    lastReschedule.newStartMinutes,
+                    lastReschedule.newEndMinutes,
+                  )}
+                </span>
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
+                <span className="text-[10px] font-semibold uppercase text-[var(--sc5-text-muted)]">
+                  {copy.inspector.beforeLabel}
+                </span>
+                <span className="text-[var(--sc5-text-muted)] line-through">
+                  {formatTimeRange24h(
+                    lastReschedule.previousStartMinutes,
+                    lastReschedule.previousEndMinutes,
+                  )}
+                </span>
+                <ArrowRight
+                  className="h-3 w-3 shrink-0 text-[var(--sc5-resolved-heading)]"
+                  aria-hidden="true"
+                />
+                <span className="text-[10px] font-semibold uppercase text-[var(--sc5-resolved-heading)]">
+                  {copy.inspector.afterLabel}
+                </span>
+                <span className="font-semibold text-[var(--sc5-text)]">
+                  {formatTimeRange24h(
+                    lastReschedule.newStartMinutes,
+                    lastReschedule.newEndMinutes,
+                  )}
+                </span>
+              </div>
+              {onSelectMovedEvent ? (
+                <PreviewButton
+                  variant="secondary"
+                  size="sm"
+                  data-sc5-inspect-moved-event=""
+                  onClick={onSelectMovedEvent}
+                >
+                  <span>
+                    {copy.inspector.inspectMovedEventAction(lastReschedule.title)}
+                  </span>
+                </PreviewButton>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       )}
 
       {/* Solid sticky action footer inside compact sheet so Move/Undo + Before/After times stay visible without scrolling */}
@@ -682,9 +821,11 @@ export function ConflictInspectorContent({
           className="sc5-sheet-sticky-footer -mx-4 space-y-2 px-4 pt-3 sm:-mx-6 sm:px-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] tabular-nums">
-            <span className="inline-flex items-center gap-1 font-semibold text-[var(--sc5-resolved-heading)]">
+            <span className="inline-flex min-w-0 items-center gap-1 font-semibold text-[var(--sc5-resolved-heading)]">
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{copy.inspector.conflictResolvedHeading}</span>
+              <span className="truncate">
+                {copy.inspector.conflictResolvedHeading} · {lastReschedule.title}
+              </span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="text-[var(--sc5-text-muted)] line-through">
@@ -709,6 +850,7 @@ export function ConflictInspectorContent({
             ref={undoButtonRef}
             variant="resolved"
             fullWidth
+            data-sc5-undo-action="sheet"
             onClick={onUndoReschedule}
           >
             <Undo2 className="h-4 w-4 shrink-0" aria-hidden="true" />
