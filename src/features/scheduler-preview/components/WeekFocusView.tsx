@@ -464,6 +464,7 @@ export function WeekFocusView({
                     <button
                       type="button"
                       data-sc5-agenda-event={occ.itemId}
+                      data-sc5-occurrence-id={occ.occurrenceId}
                       aria-pressed={isSelected}
                       onClick={(event) =>
                         onInspectOccurrence(occ, event.currentTarget)

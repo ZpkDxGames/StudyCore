@@ -6,13 +6,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import type { StudyCoreEnvelope } from "@/types";
 import { announce, requestCreate } from "./action-events";
-import { NAV_ITEMS } from "./navigation";
+import { getLegacyNavItems } from "./navigation";
 
 const normalize = (value: string) =>
   value.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/\p{M}/gu, "");
 
 const aliases: Readonly<Record<string, string>> = {
-  "/": "início resumo hoje semana", "/disciplinas": "matérias cursos",
+  "/": "início resumo hoje semana", "/legado": "início resumo hoje semana legado",
+  "/disciplinas": "matérias cursos",
   "/atividades": "tarefas entregas trabalhos", "/avaliacoes": "provas notas",
   "/calendario": "agenda datas", "/estudos": "sessões horas estudo",
   "/desempenho": "progresso resultados", "/configuracoes": "preferências tema backup",
@@ -37,7 +38,7 @@ export function CommandPalette({ disabled, envelope, writable, onComplete }: { d
     href: `complete/${item.id}`, label: `Concluir: ${item.title}`,
     description: envelope?.subjects.find(subject => subject.id === item.subjectId)?.name ?? "", icon: Check,
   })) : [];
-  const results = [...actions, ...NAV_ITEMS, ...assignments].filter((item) => {
+  const results = [...actions, ...getLegacyNavItems(), ...assignments].filter((item) => {
     const haystack = normalize(`${item.label} ${item.description} ${aliases[item.href] ?? ""}`);
     return words.every((word) => haystack.includes(word));
   });

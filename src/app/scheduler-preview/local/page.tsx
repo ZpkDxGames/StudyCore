@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getLegacyHomeHref } from "@/features/scheduler-preview/idb-preview/guard";
 import { IdbSchedulerPreviewApp } from "@/features/scheduler-preview/idb-preview/IdbSchedulerPreviewApp";
 
 export const metadata: Metadata = {
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function LocalIndexedDbSchedulerPreviewPage() {
-  return <IdbSchedulerPreviewApp />;
+  return <IdbSchedulerPreviewApp legacyHomeHref={getLegacyHomeHref()} />;
 }

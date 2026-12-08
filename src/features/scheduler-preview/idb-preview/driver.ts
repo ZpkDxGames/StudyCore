@@ -3,9 +3,14 @@ import {
   IDB_PREVIEW_DB_VERSION,
   IDB_PREVIEW_SNAPSHOT_KEY,
   IDB_PREVIEW_STORE_NAME,
+  IDB_PREVIEW_TRANSFER_RECEIPT_KEY,
+  type GuidedTransferReceipt,
   type IdbCommitResult,
+  type IdbCommitWithReceiptResult,
   type IdbReadResult,
+  type IdbReadWithReceiptResult,
   type IdbTransactionMutationDecision,
+  type IdbTransactionWithReceiptDecision,
   type IdbWorkspaceDriver,
   type IdbWorkspaceSnapshotRecord,
 } from "./types";
@@ -376,6 +381,287 @@ export class BrowserIndexedDbDriver implements IdbWorkspaceDriver {
       };
     });
   }
+
+  async readWorkspaceWithReceipt(): Promise<IdbReadWithReceiptResult> {
+    const opened = await openBrowserIndexedDb(this.dbName, this.dbVersion);
+    if (!opened.ok) {
+      return {
+        ok: false,
+        reason: opened.reason,
+        errors: [opened.message],
+      };
+    }
+
+    const db = opened.db;
+    return new Promise<IdbReadWithReceiptResult>((resolve) => {
+      let settled = false;
+      const finish = (result: IdbReadWithReceiptResult) => {
+        if (!settled) {
+          settled = true;
+          db.close();
+          resolve(result);
+        }
+      };
+
+      let tx: IDBTransaction;
+      try {
+        tx = db.transaction([IDB_PREVIEW_STORE_NAME], "readonly");
+      } catch (error) {
+        const classified = classifyIdbDomError(error);
+        finish({
+          ok: false,
+          reason:
+            classified.reason === "quota-exceeded"
+              ? "unavailable"
+              : classified.reason,
+          errors: [classified.message],
+        });
+        return;
+      }
+
+      const store = tx.objectStore(IDB_PREVIEW_STORE_NAME);
+      const getSnapReq = store.get(IDB_PREVIEW_SNAPSHOT_KEY);
+      const getReceiptReq = store.get(IDB_PREVIEW_TRANSFER_RECEIPT_KEY);
+      let loadedSnap: unknown = undefined;
+      let loadedReceipt: unknown = undefined;
+
+      getSnapReq.onsuccess = () => {
+        loadedSnap = getSnapReq.result;
+      };
+      getReceiptReq.onsuccess = () => {
+        loadedReceipt = getReceiptReq.result;
+      };
+
+      const handleReqError = (reqError: DOMException | null) => {
+        const classified = classifyIdbDomError(reqError);
+        finish({
+          ok: false,
+          reason:
+            classified.reason === "quota-exceeded"
+              ? "unavailable"
+              : classified.reason,
+          errors: [classified.message],
+        });
+      };
+
+      getSnapReq.onerror = () => handleReqError(getSnapReq.error);
+      getReceiptReq.onerror = () => handleReqError(getReceiptReq.error);
+
+      tx.oncomplete = () => {
+        finish({
+          ok: true,
+          record:
+            loadedSnap === undefined
+              ? null
+              : (loadedSnap as IdbWorkspaceSnapshotRecord),
+          receipt:
+            loadedReceipt === undefined
+              ? null
+              : (loadedReceipt as GuidedTransferReceipt),
+        });
+      };
+
+      tx.onabort = () => {
+        const classified = classifyIdbDomError(tx.error);
+        finish({
+          ok: false,
+          reason:
+            classified.reason === "quota-exceeded"
+              ? "aborted"
+              : classified.reason,
+          errors: [classified.message],
+        });
+      };
+
+      tx.onerror = () => {
+        const classified = classifyIdbDomError(tx.error);
+        finish({
+          ok: false,
+          reason:
+            classified.reason === "quota-exceeded"
+              ? "unavailable"
+              : classified.reason,
+          errors: [classified.message],
+        });
+      };
+    });
+  }
+
+  async runReadWriteTransactionWithReceipt(
+    transform: (
+      currentSnapshot: unknown,
+      currentReceipt: unknown,
+    ) => IdbTransactionWithReceiptDecision,
+  ): Promise<IdbCommitWithReceiptResult> {
+    const opened = await openBrowserIndexedDb(this.dbName, this.dbVersion);
+    if (!opened.ok) {
+      return {
+        ok: false,
+        reason: opened.reason,
+        errors: [opened.message],
+      };
+    }
+
+    const db = opened.db;
+    return new Promise<IdbCommitWithReceiptResult>((resolve) => {
+      let settled = false;
+      const finish = (result: IdbCommitWithReceiptResult) => {
+        if (!settled) {
+          settled = true;
+          db.close();
+          resolve(result);
+        }
+      };
+
+      let tx: IDBTransaction;
+      try {
+        tx = db.transaction([IDB_PREVIEW_STORE_NAME], "readwrite");
+      } catch (error) {
+        const classified = classifyIdbDomError(error);
+        finish({
+          ok: false,
+          reason: classified.reason,
+          errors: [classified.message],
+        });
+        return;
+      }
+
+      const store = tx.objectStore(IDB_PREVIEW_STORE_NAME);
+      const getSnapReq = store.get(IDB_PREVIEW_SNAPSHOT_KEY);
+
+      let pendingCommitRecord: IdbWorkspaceSnapshotRecord | null = null;
+      let pendingCommitReceipt: GuidedTransferReceipt | null = null;
+      let explicitAbortResult: Extract<
+        IdbCommitWithReceiptResult,
+        { ok: false }
+      > | null = null;
+
+      getSnapReq.onsuccess = () => {
+        const currentSnap =
+          getSnapReq.result === undefined ? null : getSnapReq.result;
+        const getReceiptReq = store.get(IDB_PREVIEW_TRANSFER_RECEIPT_KEY);
+
+        getReceiptReq.onsuccess = () => {
+          const currentReceipt =
+            getReceiptReq.result === undefined ? null : getReceiptReq.result;
+          const decision = transform(currentSnap, currentReceipt);
+
+          if (decision.action === "abort") {
+            explicitAbortResult = {
+              ok: false,
+              reason: decision.reason,
+              ...(decision.actualRevision !== undefined
+                ? { actualRevision: decision.actualRevision }
+                : {}),
+              ...(decision.referenceIssues !== undefined
+                ? { referenceIssues: decision.referenceIssues }
+                : {}),
+              errors: decision.errors,
+            };
+            try {
+              tx.abort();
+            } catch {
+              finish(explicitAbortResult);
+            }
+            return;
+          }
+
+          pendingCommitRecord = decision.nextRecord;
+          if (decision.receiptAction === "put" && decision.nextReceipt) {
+            pendingCommitReceipt = decision.nextReceipt;
+          } else if (decision.receiptAction === "delete") {
+            pendingCommitReceipt = null;
+          } else {
+            pendingCommitReceipt =
+              currentReceipt === null
+                ? null
+                : (currentReceipt as GuidedTransferReceipt);
+          }
+
+          try {
+            store.put(decision.nextRecord, IDB_PREVIEW_SNAPSHOT_KEY);
+            if (decision.receiptAction === "put" && decision.nextReceipt) {
+              store.put(decision.nextReceipt, IDB_PREVIEW_TRANSFER_RECEIPT_KEY);
+            } else if (decision.receiptAction === "delete") {
+              store.delete(IDB_PREVIEW_TRANSFER_RECEIPT_KEY);
+            }
+          } catch (error) {
+            const classified = classifyIdbDomError(error);
+            explicitAbortResult = {
+              ok: false,
+              reason: classified.reason,
+              errors: [classified.message],
+            };
+            try {
+              tx.abort();
+            } catch {
+              finish(explicitAbortResult);
+            }
+          }
+        };
+
+        getReceiptReq.onerror = () => {
+          const classified = classifyIdbDomError(getReceiptReq.error);
+          finish({
+            ok: false,
+            reason: classified.reason,
+            errors: [classified.message],
+          });
+        };
+      };
+
+      getSnapReq.onerror = () => {
+        const classified = classifyIdbDomError(getSnapReq.error);
+        finish({
+          ok: false,
+          reason: classified.reason,
+          errors: [classified.message],
+        });
+      };
+
+      tx.oncomplete = () => {
+        if (pendingCommitRecord) {
+          finish({
+            ok: true,
+            record: pendingCommitRecord,
+            receipt: pendingCommitReceipt,
+          });
+        } else {
+          finish({
+            ok: false,
+            reason: "aborted",
+            errors: ["Transação concluída sem registro pendente."],
+          });
+        }
+      };
+
+      tx.onabort = () => {
+        if (explicitAbortResult) {
+          finish(explicitAbortResult);
+          return;
+        }
+        const classified = classifyIdbDomError(tx.error);
+        finish({
+          ok: false,
+          reason: classified.reason,
+          errors: [classified.message],
+        });
+      };
+
+      tx.onerror = () => {
+        if (explicitAbortResult) {
+          finish(explicitAbortResult);
+          return;
+        }
+        const classified = classifyIdbDomError(tx.error);
+        finish({
+          ok: false,
+          reason: classified.reason,
+          errors: [classified.message],
+        });
+      };
+    });
+  }
 }
 
 export type InMemoryIdbFault =
@@ -393,14 +679,20 @@ export class InMemoryTransactionalIdbDriver implements IdbWorkspaceDriver {
   readonly kind = "in-memory-idb" as const;
 
   private committedRecord: unknown = null;
+  private committedReceipt: unknown = null;
   private txQueue: Promise<void> = Promise.resolve();
   private persistentFault: InMemoryIdbFault | null = null;
   private nextWriteFault: InMemoryIdbFault | null = null;
+  private onBeforeCommitHook: (() => void) | null = null;
   private commitCount = 0;
   private abortCount = 0;
 
   seedRawRecord(raw: unknown): void {
     this.committedRecord = raw === null ? null : structuredClone(raw);
+  }
+
+  seedRawReceipt(raw: unknown): void {
+    this.committedReceipt = raw === null ? null : structuredClone(raw);
   }
 
   getCommittedSnapshot(): unknown {
@@ -409,12 +701,28 @@ export class InMemoryTransactionalIdbDriver implements IdbWorkspaceDriver {
       : structuredClone(this.committedRecord);
   }
 
+  getCommittedReceipt(): unknown {
+    return this.committedReceipt === null
+      ? null
+      : structuredClone(this.committedReceipt);
+  }
+
   setPersistentFault(fault: InMemoryIdbFault | null): void {
     this.persistentFault = fault;
   }
 
   failNextWrite(fault: InMemoryIdbFault): void {
     this.nextWriteFault = fault;
+  }
+
+  /**
+   * Optional one-shot hook invoked after transform returns "commit" and before
+   * the transaction resolves, enabling deterministic tests of cross-storage
+   * commit-boundary drift (e.g. a legacy tab writing to localStorage right as
+   * the IndexedDB transaction commits).
+   */
+  setNextCommitBoundaryHook(hook: (() => void) | null): void {
+    this.onBeforeCommitHook = hook;
   }
 
   getStats(): { readonly commits: number; readonly aborts: number } {
@@ -459,7 +767,48 @@ export class InMemoryTransactionalIdbDriver implements IdbWorkspaceDriver {
         record:
           this.committedRecord === null
             ? null
-            : (structuredClone(this.committedRecord) as IdbWorkspaceSnapshotRecord),
+            : (structuredClone(
+                this.committedRecord,
+              ) as IdbWorkspaceSnapshotRecord),
+      };
+    });
+  }
+
+  readWorkspaceWithReceipt(): Promise<IdbReadWithReceiptResult> {
+    return this.enqueue(async () => {
+      await Promise.resolve();
+
+      if (this.persistentFault === "unavailable") {
+        return {
+          ok: false,
+          reason: "unavailable",
+          errors: [
+            "IndexedDB indisponível (falha injetada). Sem fallback para outro armazenamento.",
+          ],
+        };
+      }
+      if (this.persistentFault === "unsupported-version") {
+        return {
+          ok: false,
+          reason: "unsupported-version",
+          errors: [
+            "Versão do banco IndexedDB superior à suportada (VersionError injetado).",
+          ],
+        };
+      }
+
+      return {
+        ok: true,
+        record:
+          this.committedRecord === null
+            ? null
+            : (structuredClone(
+                this.committedRecord,
+              ) as IdbWorkspaceSnapshotRecord),
+        receipt:
+          this.committedReceipt === null
+            ? null
+            : (structuredClone(this.committedReceipt) as GuidedTransferReceipt),
       };
     });
   }
@@ -525,6 +874,94 @@ export class InMemoryTransactionalIdbDriver implements IdbWorkspaceDriver {
       return {
         ok: true,
         record: structuredClone(decision.nextRecord),
+      };
+    });
+  }
+
+  runReadWriteTransactionWithReceipt(
+    transform: (
+      currentSnapshot: unknown,
+      currentReceipt: unknown,
+    ) => IdbTransactionWithReceiptDecision,
+  ): Promise<IdbCommitWithReceiptResult> {
+    return this.enqueue(async () => {
+      await Promise.resolve();
+
+      if (this.persistentFault) {
+        this.abortCount += 1;
+        return {
+          ok: false,
+          reason: this.persistentFault,
+          errors: [`Falha persistente do IndexedDB (${this.persistentFault}).`],
+        };
+      }
+
+      const currentSnapClone =
+        this.committedRecord === null
+          ? null
+          : structuredClone(this.committedRecord);
+      const currentReceiptClone =
+        this.committedReceipt === null
+          ? null
+          : structuredClone(this.committedReceipt);
+
+      const decision = transform(currentSnapClone, currentReceiptClone);
+
+      if (decision.action === "abort") {
+        this.abortCount += 1;
+        return {
+          ok: false,
+          reason: decision.reason,
+          ...(decision.actualRevision !== undefined
+            ? { actualRevision: decision.actualRevision }
+            : {}),
+          ...(decision.referenceIssues !== undefined
+            ? { referenceIssues: decision.referenceIssues }
+            : {}),
+          errors: decision.errors,
+        };
+      }
+
+      if (this.nextWriteFault) {
+        const fault = this.nextWriteFault;
+        this.nextWriteFault = null;
+        this.abortCount += 1;
+        return {
+          ok: false,
+          reason: fault,
+          errors:
+            fault === "quota-exceeded"
+              ? [
+                  "Espaço do IndexedDB esgotado durante a transação; commit abortado e estado anterior preservado.",
+                ]
+              : [
+                  `Transação abortada antes do commit (${fault}); ambos os fluxos e a revisão foram preservados.`,
+                ],
+        };
+      }
+
+      if (this.onBeforeCommitHook) {
+        const hook = this.onBeforeCommitHook;
+        this.onBeforeCommitHook = null;
+        hook();
+      }
+
+      // Atomic commit of snapshot + receipt inside one single transaction
+      this.committedRecord = structuredClone(decision.nextRecord);
+      if (decision.receiptAction === "put" && decision.nextReceipt) {
+        this.committedReceipt = structuredClone(decision.nextReceipt);
+      } else if (decision.receiptAction === "delete") {
+        this.committedReceipt = null;
+      }
+      this.commitCount += 1;
+
+      return {
+        ok: true,
+        record: structuredClone(decision.nextRecord),
+        receipt:
+          this.committedReceipt === null
+            ? null
+            : (structuredClone(this.committedReceipt) as GuidedTransferReceipt),
       };
     });
   }

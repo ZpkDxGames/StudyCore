@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import type { ReactNode } from "react";
 import { RootShellGate } from "@/components/layout/RootShellGate";
+import { isRootDetachedForCandidate } from "@/features/scheduler-preview/idb-preview/guard";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,10 +18,13 @@ export default function RootLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
+  const candidateRootDetached = isRootDetachedForCandidate();
+
   return (
     <html
       lang="pt-BR"
       className={`${GeistSans.variable} ${GeistMono.variable}`}
+      data-sc5-root-detached={candidateRootDetached ? "1" : undefined}
       suppressHydrationWarning
     >
       <body className="min-h-screen antialiased">

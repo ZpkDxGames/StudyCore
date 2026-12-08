@@ -10,7 +10,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { useRef, useState, type ChangeEvent } from "react";
+import { useRef, type ChangeEvent } from "react";
 import type {
   IdbImportPlan,
   IdbWorkspaceDataOrigin,
@@ -39,7 +39,7 @@ export interface IsolatedBackupPanelProps {
   readonly onCancelImportPlan: () => void;
   readonly onDownloadSyntheticLegacyV1: () => void;
   readonly onDownloadSyntheticFullV5: () => void;
-  readonly onRequestClearDb: () => void;
+  readonly onRequestClearDb: (triggerEl?: HTMLElement | null) => void;
 }
 
 export function IsolatedBackupPanel({
@@ -59,9 +59,19 @@ export function IsolatedBackupPanel({
   onRequestClearDb,
 }: IsolatedBackupPanelProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
 
   const originKey = record ? record.dataOrigin : "uninitialized";
+  const hasStoredRecords =
+    record !== null &&
+    (record.academic.subjects.length > 0 ||
+      record.academic.assignments.length > 0 ||
+      record.academic.assessments.length > 0 ||
+      record.academic.studySessions.length > 0 ||
+      record.schedule.items.length > 0);
+  const originDisplayLabel =
+    originKey === "empty" && hasStoredRecords
+      ? "Registros locais salvos"
+      : DATA_ORIGIN_LABELS[originKey];
   const revision = record ? record.revision : 0;
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -93,7 +103,7 @@ export function IsolatedBackupPanel({
             <strong className="tabular-nums text-[var(--sc5-text)]">
               #{revision}
             </strong>{" "}
-            · {DATA_ORIGIN_LABELS[originKey]}
+            · {originDisplayLabel}
           </p>
         </div>
 
@@ -153,6 +163,7 @@ export function IsolatedBackupPanel({
         <button
           type="button"
           disabled={busy || record === null}
+          data-sc5-idb-export-trigger
           onClick={onExportFullV5}
           className="sc5-focus-ring inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--sc5-accent)] px-4 py-2 text-xs font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)] disabled:opacity-50"
         >
@@ -164,6 +175,7 @@ export function IsolatedBackupPanel({
           ref={fileInputRef}
           type="file"
           accept="application/json,.json"
+          data-sc5-idb-import-input
           aria-label="Selecionar arquivo JSON de backup (legado v1 ou completo 5.0)"
           onChange={(e) => {
             void handleFileChange(e);
@@ -173,6 +185,7 @@ export function IsolatedBackupPanel({
         <button
           type="button"
           disabled={busy}
+          data-sc5-idb-import-trigger
           onClick={() => fileInputRef.current?.click()}
           className="sc5-focus-ring inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--sc5-border-strong)] bg-[var(--sc5-surface)] px-4 py-2 text-xs font-semibold text-[var(--sc5-text)] transition-colors hover:bg-[var(--sc5-surface-subtle)] disabled:opacity-50"
         >
@@ -181,41 +194,16 @@ export function IsolatedBackupPanel({
         </button>
 
         {record !== null ? (
-          !clearConfirmOpen ? (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => setClearConfirmOpen(true)}
-              className="sc5-focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--sc5-border)] px-3.5 py-2 text-xs font-medium text-[var(--sc5-text-muted)] transition-colors hover:bg-[var(--sc5-surface-subtle)] hover:text-[var(--sc5-text)] disabled:opacity-50"
-            >
-              <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Limpar banco isolado</span>
-            </button>
-          ) : (
-            <div className="flex flex-wrap items-center gap-1.5 rounded-full border border-[var(--sc5-conflict-border)] bg-[var(--sc5-conflict-surface)] px-3 py-1">
-              <span className="text-xs font-semibold text-[var(--sc5-conflict-heading)]">
-                Limpar prévia?
-              </span>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  setClearConfirmOpen(false);
-                  onRequestClearDb();
-                }}
-                className="sc5-focus-ring inline-flex min-h-9 items-center rounded-full bg-[var(--sc5-conflict-marker)] px-3 text-xs font-semibold text-white"
-              >
-                Confirmar limpeza
-              </button>
-              <button
-                type="button"
-                onClick={() => setClearConfirmOpen(false)}
-                className="sc5-focus-ring inline-flex min-h-9 items-center rounded-full border border-[var(--sc5-border)] bg-[var(--sc5-surface)] px-3 text-xs font-medium text-[var(--sc5-text)]"
-              >
-                Cancelar
-              </button>
-            </div>
-          )
+          <button
+            type="button"
+            disabled={busy}
+            data-sc5-idb-clear-trigger="backup-panel"
+            onClick={(event) => onRequestClearDb(event.currentTarget)}
+            className="sc5-focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--sc5-border)] px-3.5 py-2 text-xs font-medium text-[var(--sc5-text-muted)] transition-colors hover:bg-[var(--sc5-surface-subtle)] hover:text-[var(--sc5-text)] disabled:opacity-50"
+          >
+            <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Limpar banco isolado</span>
+          </button>
         ) : null}
       </div>
 

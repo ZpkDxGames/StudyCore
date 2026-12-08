@@ -9,6 +9,7 @@ import {
   Settings,
   type LucideIcon,
 } from "lucide-react";
+import { getLegacyHomeHref } from "@/features/scheduler-preview/idb-preview/guard";
 
 export interface NavigationItem {
   href: string;
@@ -77,15 +78,55 @@ export const NAV_ITEMS: readonly NavigationItem[] = [
   },
 ] as const;
 
+const GROUP_ORDER = [
+  "Área de trabalho",
+  "Análise e Sistema",
+  "Listas gerais",
+] as const;
+
 export const NAV_GROUPS: readonly {
   title: NavigationItem["group"];
   items: readonly NavigationItem[];
-}[] = (["Área de trabalho", "Análise e Sistema", "Listas gerais"] as const).map((group) => ({
+}[] = GROUP_ORDER.map((group) => ({
   title: group,
   items: NAV_ITEMS.filter((item) => item.group === group),
 }));
 
+export function getLegacyNavItems(): readonly NavigationItem[] {
+  const homeHref = getLegacyHomeHref();
+  if (homeHref === "/") {
+    return NAV_ITEMS;
+  }
+  return NAV_ITEMS.map((item) =>
+    item.href === "/" ? { ...item, href: homeHref } : item,
+  );
+}
+
+export function getLegacyNavGroups(): readonly {
+  title: NavigationItem["group"];
+  items: readonly NavigationItem[];
+}[] {
+  const items = getLegacyNavItems();
+  return GROUP_ORDER.map((group) => ({
+    title: group,
+    items: items.filter((item) => item.group === group),
+  }));
+}
+
+export function isLegacyNavItemActive(
+  itemHref: string,
+  pathname: string | null,
+): boolean {
+  if (itemHref === "/" || itemHref === "/legado") {
+    return pathname === "/" || pathname === "/legado";
+  }
+  return pathname === itemHref;
+}
+
 export function getNavItemByPathname(pathname: string): NavigationItem {
-  const matched = NAV_ITEMS.find((item) => item.href === pathname);
-  return matched ?? NAV_ITEMS[0]!;
+  if (pathname === "/legado") {
+    return getLegacyNavItems()[0]!;
+  }
+  const matched = getLegacyNavItems().find((item) => item.href === pathname);
+  return matched ?? getLegacyNavItems()[0]!;
 }

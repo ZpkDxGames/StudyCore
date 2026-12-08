@@ -1,14 +1,26 @@
 (function () {
   try {
+    var root = document.documentElement;
+    var pathname =
+      window.location && typeof window.location.pathname === "string"
+        ? window.location.pathname
+        : "";
+
     if (
-      window.location &&
-      typeof window.location.pathname === "string" &&
-      (window.location.pathname === "/scheduler-preview" ||
-        window.location.pathname.indexOf("/scheduler-preview/") === 0)
+      pathname === "/scheduler-preview" ||
+      pathname.indexOf("/scheduler-preview/") === 0
     ) {
       return;
     }
-    var root = document.documentElement;
+
+    if (
+      root &&
+      root.getAttribute("data-sc5-root-detached") === "1" &&
+      (pathname === "/" || pathname === "")
+    ) {
+      return;
+    }
+
     var raw = window.localStorage.getItem("studycore:v1");
     var theme = "system";
 
