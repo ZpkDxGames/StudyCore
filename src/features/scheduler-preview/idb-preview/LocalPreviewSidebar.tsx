@@ -538,7 +538,8 @@ export function LocalPreviewSidebar({
           </span>
         </div>
         <p className="mt-0.5 text-[11px] leading-snug text-[var(--sc5-text-muted)]">
-          Revisão #{currentRevision} · sem studycore:v1
+          Revisão #{currentRevision}
+          {isProduction ? null : " · sem studycore:v1"}
         </p>
       </div>
     </aside>

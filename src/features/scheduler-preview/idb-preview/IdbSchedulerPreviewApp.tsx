@@ -140,7 +140,15 @@ import type {
 
 const RELEASE_COPY = {
   ...PT_BR_COPY,
-  controls: { ...PT_BR_COPY.controls, loadFixture: "Abrir demonstração fictícia" },
+  storage: {
+    ...PT_BR_COPY.storage,
+    fictionalCaption: "Seus registros ficam neste navegador",
+  },
+  controls: {
+    ...PT_BR_COPY.controls,
+    loadFixture: "Abrir demonstração fictícia",
+    themeLabel: "Tema da interface",
+  },
 };
 
 const DESKTOP_MEDIA_QUERY = "(min-width: 1024px)";
