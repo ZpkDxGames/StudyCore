@@ -1,5 +1,7 @@
 # StudyCore 5.0 — Fatia 01: Resolução de Conflito na Grade (`/scheduler-preview`)
 
+> **Registro histórico da Fatia 01.** Para o comportamento atual e os links públicos, consulte as [notas da versão 5.0](../../RELEASE_5_0.md).
+
 **Status:** Candidato local isolado (somente em memória, aguardando inspeção do coordenador e Gate 2).  
 **Branch local:** `redesign/5.0-scheduler-slice`  
 **Commit base verificado:** `13942c123dd43d7399c1d8df42f328ad4f0f305f` (`redesign/sc1-motion-detail`)  

@@ -6,7 +6,7 @@ import { useRef } from "react";
 import { usePathname } from "next/navigation";
 import { BrandMark, useDialogFocusRestore } from "@/components/ui";
 import { NavigationLinkItem } from "./NavigationItem";
-import { NAV_GROUPS } from "./navigation";
+import { getLegacyNavGroups, isLegacyNavItemActive } from "./navigation";
 
 export interface MobileNavDrawerProps {
   open: boolean;
@@ -17,6 +17,7 @@ export function MobileNavDrawer({ open, onOpenChange }: MobileNavDrawerProps) {
   const selectedRoute = useRef(false);
   const pathname = usePathname();
   const handleCloseAutoFocus = useDialogFocusRestore(open);
+  const navGroups = getLegacyNavGroups();
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -52,7 +53,7 @@ export function MobileNavDrawer({ open, onOpenChange }: MobileNavDrawerProps) {
           </div>
 
           <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Navegação móvel">
-            {NAV_GROUPS.map((group) => (
+            {navGroups.map((group) => (
               <div key={group.title} className="space-y-1">
                 <p className="px-3 text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                   {group.title}
@@ -62,7 +63,7 @@ export function MobileNavDrawer({ open, onOpenChange }: MobileNavDrawerProps) {
                     <NavigationLinkItem
                       key={item.href}
                       item={item}
-                      isActive={pathname === item.href}
+                      isActive={isLegacyNavItemActive(item.href, pathname)}
                       density="mobile"
                       onSelect={() => { selectedRoute.current = true; onOpenChange(false); }}
                     />

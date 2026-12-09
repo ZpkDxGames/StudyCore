@@ -1,6 +1,6 @@
 {
   "name": "studycore",
-  "version": "2.0.0",
+  "version": "5.0.0",
   "description": "Local-first personal academic organization web app for university students (subjects, assignments, assessments, calendar, study sessions, and performance analytics).",
   "license": "MIT",
   "private": true,

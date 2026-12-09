@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "redesign/5.0-beta": false
+      "redesign/5.0-beta": false,
+      "redesign/5.0-release-candidate": false
     }
   }
 }

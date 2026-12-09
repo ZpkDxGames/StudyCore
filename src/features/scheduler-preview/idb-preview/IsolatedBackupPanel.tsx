@@ -10,7 +10,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { useRef, useState, type ChangeEvent } from "react";
+import { useRef, type ChangeEvent } from "react";
 import type {
   IdbImportPlan,
   IdbWorkspaceDataOrigin,
@@ -26,6 +26,7 @@ const DATA_ORIGIN_LABELS: Record<IdbWorkspaceDataOrigin | "uninitialized", strin
 };
 
 export interface IsolatedBackupPanelProps {
+  readonly isProduction?: boolean;
   readonly originLabel: string;
   readonly record: IdbWorkspaceSnapshotRecord | null;
   readonly busy: boolean;
@@ -39,10 +40,11 @@ export interface IsolatedBackupPanelProps {
   readonly onCancelImportPlan: () => void;
   readonly onDownloadSyntheticLegacyV1: () => void;
   readonly onDownloadSyntheticFullV5: () => void;
-  readonly onRequestClearDb: () => void;
+  readonly onRequestClearDb: (triggerEl?: HTMLElement | null) => void;
 }
 
 export function IsolatedBackupPanel({
+  isProduction = false,
   originLabel,
   record,
   busy,
@@ -59,9 +61,19 @@ export function IsolatedBackupPanel({
   onRequestClearDb,
 }: IsolatedBackupPanelProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
 
   const originKey = record ? record.dataOrigin : "uninitialized";
+  const hasStoredRecords =
+    record !== null &&
+    (record.academic.subjects.length > 0 ||
+      record.academic.assignments.length > 0 ||
+      record.academic.assessments.length > 0 ||
+      record.academic.studySessions.length > 0 ||
+      record.schedule.items.length > 0);
+  const originDisplayLabel =
+    originKey === "empty" && hasStoredRecords
+      ? "Registros locais salvos"
+      : DATA_ORIGIN_LABELS[originKey];
   const revision = record ? record.revision : 0;
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -76,24 +88,24 @@ export function IsolatedBackupPanel({
 
   return (
     <section
-      aria-label="Backup e armazenamento isolado em IndexedDB"
+      aria-label={isProduction ? "Backup e armazenamento do StudyCore 5.0" : "Backup e armazenamento isolado em IndexedDB"}
       className="sc5-panel rounded-2xl p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--sc5-border)] pb-3.5">
         <div className="min-w-0">
           <p className="text-[10px] font-semibold tracking-[0.09em] uppercase text-[var(--sc5-text-muted)]">
-            INDEXEDDB ISOLADO · SOMENTE PRÉVIA LOCAL
+            {isProduction ? "DADOS NESTE NAVEGADOR" : "INDEXEDDB ISOLADO · SOMENTE PRÉVIA LOCAL"}
           </p>
           <h2 className="mt-0.5 text-base font-semibold tracking-tight text-[var(--sc5-text)]">
             Backup 5.0 e importação compatível (v1 / 5.0)
           </h2>
           <p className="mt-0.5 text-xs text-[var(--sc5-text-muted)]">
-            Origem dedicada: <code className="font-mono">{originLabel}</code> ·
+            {isProduction ? "Armazenamento local" : "Origem dedicada"}: <code className="font-mono">{originLabel}</code> ·
             Revisão comprometida:{" "}
             <strong className="tabular-nums text-[var(--sc5-text)]">
               #{revision}
             </strong>{" "}
-            · {DATA_ORIGIN_LABELS[originKey]}
+            · {originDisplayLabel}
           </p>
         </div>
 
@@ -153,6 +165,7 @@ export function IsolatedBackupPanel({
         <button
           type="button"
           disabled={busy || record === null}
+          data-sc5-idb-export-trigger
           onClick={onExportFullV5}
           className="sc5-focus-ring inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--sc5-accent)] px-4 py-2 text-xs font-semibold text-[var(--sc5-accent-ink)] transition-colors hover:bg-[var(--sc5-accent-hover)] disabled:opacity-50"
         >
@@ -164,6 +177,7 @@ export function IsolatedBackupPanel({
           ref={fileInputRef}
           type="file"
           accept="application/json,.json"
+          data-sc5-idb-import-input
           aria-label="Selecionar arquivo JSON de backup (legado v1 ou completo 5.0)"
           onChange={(e) => {
             void handleFileChange(e);
@@ -173,6 +187,7 @@ export function IsolatedBackupPanel({
         <button
           type="button"
           disabled={busy}
+          data-sc5-idb-import-trigger
           onClick={() => fileInputRef.current?.click()}
           className="sc5-focus-ring inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--sc5-border-strong)] bg-[var(--sc5-surface)] px-4 py-2 text-xs font-semibold text-[var(--sc5-text)] transition-colors hover:bg-[var(--sc5-surface-subtle)] disabled:opacity-50"
         >
@@ -181,41 +196,16 @@ export function IsolatedBackupPanel({
         </button>
 
         {record !== null ? (
-          !clearConfirmOpen ? (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => setClearConfirmOpen(true)}
-              className="sc5-focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--sc5-border)] px-3.5 py-2 text-xs font-medium text-[var(--sc5-text-muted)] transition-colors hover:bg-[var(--sc5-surface-subtle)] hover:text-[var(--sc5-text)] disabled:opacity-50"
-            >
-              <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Limpar banco isolado</span>
-            </button>
-          ) : (
-            <div className="flex flex-wrap items-center gap-1.5 rounded-full border border-[var(--sc5-conflict-border)] bg-[var(--sc5-conflict-surface)] px-3 py-1">
-              <span className="text-xs font-semibold text-[var(--sc5-conflict-heading)]">
-                Limpar prévia?
-              </span>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  setClearConfirmOpen(false);
-                  onRequestClearDb();
-                }}
-                className="sc5-focus-ring inline-flex min-h-9 items-center rounded-full bg-[var(--sc5-conflict-marker)] px-3 text-xs font-semibold text-white"
-              >
-                Confirmar limpeza
-              </button>
-              <button
-                type="button"
-                onClick={() => setClearConfirmOpen(false)}
-                className="sc5-focus-ring inline-flex min-h-9 items-center rounded-full border border-[var(--sc5-border)] bg-[var(--sc5-surface)] px-3 text-xs font-medium text-[var(--sc5-text)]"
-              >
-                Cancelar
-              </button>
-            </div>
-          )
+          <button
+            type="button"
+            disabled={busy}
+            data-sc5-idb-clear-trigger="backup-panel"
+            onClick={(event) => onRequestClearDb(event.currentTarget)}
+            className="sc5-focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--sc5-border)] px-3.5 py-2 text-xs font-medium text-[var(--sc5-text-muted)] transition-colors hover:bg-[var(--sc5-surface-subtle)] hover:text-[var(--sc5-text)] disabled:opacity-50"
+          >
+            <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Limpar banco isolado</span>
+          </button>
         ) : null}
       </div>
 
@@ -318,7 +308,7 @@ export function IsolatedBackupPanel({
       ) : null}
 
       {/* Test-only synthetic backup fixtures (opt-in, honestly labeled for QA) */}
-      <div className="mt-4 border-t border-[var(--sc5-border)] pt-3.5">
+      {!isProduction ? <div className="mt-4 border-t border-[var(--sc5-border)] pt-3.5">
         <p className="text-[10px] font-semibold tracking-[0.09em] uppercase text-[var(--sc5-text-muted)]">
           FIXTURES SINTÉTICOS SOMENTE PARA TESTES QA (OPT-IN · DADOS FICTÍCIOS)
         </p>
@@ -344,7 +334,7 @@ export function IsolatedBackupPanel({
             <span>Baixar fixture sintético completo 5.0</span>
           </button>
         </div>
-      </div>
+      </div> : null}
     </section>
   );
 }

@@ -6,6 +6,15 @@ O formato é inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ---
 
+## [5.0.0] — Planejador acadêmico
+
+- A raiz abre o espaço de trabalho 5.0 com persistência local em IndexedDB. A demonstração acadêmica continua em `/scheduler-preview`, em memória e com dados fictícios por opção.
+- Grade semanal no desktop, agenda diária em telas menores, aulas recorrentes, resolução reversível de conflitos de horário e calendário mensal.
+- Disciplinas, atividades, notas ponderadas, sessões de estudo e indicadores acadêmicos integrados ao novo espaço.
+- Transferência guiada no mesmo navegador, sem modificar os registros de origem nem sobrescrever automaticamente o destino preenchido. A versão anterior fica em `/legado` para recuperação.
+- Exportação de backup 5.0 e restauração confirmada, com suporte ao formato legado válido. Sem cadastro, backend de dados ou sincronização remota.
+- [Notas da versão](docs/RELEASE_5_0.md) e [documentação acadêmica](docs/README.md) separam o produto atual, a demonstração e as evidências históricas.
+
 ## [2.0.0] — Caderno de Semestre
 
 - Agenda móvel de sete dias com entregas e avaliações, atrasos fixados, atalho para o dia no Calendário e indicação de minutos estudados.
